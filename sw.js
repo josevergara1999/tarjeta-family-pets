@@ -3,7 +3,7 @@
 // El sello lo escribe build.mjs con la huella del index.html: cada cambio real
 // estrena cache y borra la anterior. Cuando era un numero a mano, se olvidaba —
 // y una version vieja servida desde la cache parece que el cambio no se subio.
-var VERSION = 'fp-v6';
+var VERSION = 'fp-v7';
 
 var GUARDAR = [
   './',
@@ -82,12 +82,12 @@ self.addEventListener('fetch', function (e) {
     caches.match(req).then(function (hit) {
       if (hit) {
         // Se sirve lo guardado y se busca lo nuevo por detrás, sin hacer esperar.
-        fetch(req).then(function (res) {
+        fetch(new Request(req.url, { cache: 'no-cache' })).then(function (res) {
           if (res && res.ok) caches.open(VERSION).then(function (c) { c.put(req, res); });
         }).catch(function () {});
         return hit;
       }
-      return fetch(req).then(function (res) {
+      return fetch(new Request(req.url, { cache: 'no-cache' })).then(function (res) {
         if (res && res.ok && res.type === 'basic') {
           var copia = res.clone();
           caches.open(VERSION).then(function (c) { c.put(req, copia); });
