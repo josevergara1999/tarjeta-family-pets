@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>Tarjeta Family Pet's</title>
 <link rel="stylesheet" href="./alta/alta.css">
+<script src="./perro/perro.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -279,10 +280,10 @@ class Component extends DCLogic {
   cardWrapRef = React.createRef();
   qrRef = React.createRef();
   cards = [
-    { id: 'aussie', name: 'Aussie', img: 'assets/fp-card-1.png', light: true, emblem: false },
-    { id: 'golden', name: 'Golden', img: 'assets/fp-card-2.png', light: false, emblem: false },
-    { id: 'beagle', name: 'Beagle', img: 'assets/fp-card-4.png', light: true, emblem: false },
-    { id: 'pug', name: 'Pug', img: 'assets/fp-card-3.png', light: false, emblem: false },
+    { id: 'aussie', name: 'Aussie', img: window.fpCardImg('1'), light: true, emblem: false },
+    { id: 'golden', name: 'Golden', img: window.fpCardImg('2'), light: false, emblem: false },
+    { id: 'beagle', name: 'Beagle', img: window.fpCardImg('4'), light: true, emblem: false },
+    { id: 'pug', name: 'Pug', img: window.fpCardImg('3'), light: false, emblem: false },
   ];
   state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false }, this.saved());
   saved() {
