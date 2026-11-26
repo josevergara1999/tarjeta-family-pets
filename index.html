@@ -529,16 +529,16 @@ class Component extends DCLogic {
     return {
       
       logo: {
-        position: 'absolute', top: '6.5%', left: '8%', color: col,
+        position: 'absolute', top: '6.5%', left: '8%', color: col, display: 'none',
         
-        display: 'flex', flexDirection: 'column', gap: 1, alignItems: 'center',
+        flexDirection: 'column', gap: 1, alignItems: 'center',
         fontSize: 16 * k, lineHeight: 1, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, pointerEvents: 'none',
         transform: 'translate(' + (tx * 7) + 'px,' + (ty * 6) + 'px)', transition: tt,
       },
       emb: {
         position: 'absolute', top: '29.5%', left: '50%',
         transform: 'translateX(-50%) translate(' + (tx * 15) + 'px,' + (ty * 13) + 'px)',
-        width: 92 * k, height: 92 * k, opacity: card.emblem ? 1 : 0,
+        width: 92 * k, height: 92 * k, display: 'none', opacity: 0,
         backgroundImage: 'url("' + (card.light ? 'assets/fp-mark-n.png' : 'assets/fp-mark-w.png') + '")', backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
         pointerEvents: 'none', transition: tt,
         filter: 'drop-shadow(0 2px 8px rgba(0,0,40,.28))',
