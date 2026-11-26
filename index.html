@@ -279,17 +279,16 @@ class Component extends DCLogic {
   cardWrapRef = React.createRef();
   qrRef = React.createRef();
   cards = [
-    { id: 'marino', name: 'Marino', img: 'assets/fp-card-1.png', light: false, emblem: true },
-    { id: 'cielo', name: 'Cielo', img: 'assets/fp-card-2.png', light: true, emblem: true },
-    { id: 'huellas', name: 'Huellas', img: 'assets/fp-card-3.png', light: false, emblem: true },
-    { id: 'ondas', name: 'Ondas', img: 'assets/fp-card-4.png', light: false, emblem: true },
-    { id: 'celeste', name: 'Celeste', img: 'assets/fp-card-5.png', light: false, emblem: true },
+    { id: 'aussie', name: 'Aussie', img: 'assets/fp-card-1.png', light: true, emblem: true },
+    { id: 'golden', name: 'Golden', img: 'assets/fp-card-2.png', light: true, emblem: true },
+    { id: 'pug', name: 'Pug', img: 'assets/fp-card-3.png', light: true, emblem: true },
+    { id: 'beagle', name: 'Beagle', img: 'assets/fp-card-4.png', light: true, emblem: true },
   ];
   state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false }, this.saved());
   saved() {
     try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null');
-      if (s && s.done) return { phase: 'home', sel: s.sel || 0, name: s.name || '', email: s.email || '', dob: s.dob || '', stamps: Math.min(s.stamps || 0, 8) };
+      if (s && s.done) return { phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', stamps: Math.min(s.stamps || 0, 8) };
     } catch (e) {}
     return {};
   }
@@ -420,7 +419,7 @@ class Component extends DCLogic {
     this._qrImg = new Image(); this._qrImg.src = 'assets/qr-fp.png';
     try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null');
-      if (s && s.done) this.setState({ phase: 'home', sel: s.sel || 0, name: s.name || '', email: s.email || '', dob: s.dob || '', stamps: Math.min(s.stamps || 0, this.req()) });
+      if (s && s.done) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', stamps: Math.min(s.stamps || 0, this.req()) });
     } catch (e) {}
   }
   componentWillUnmount() { this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
