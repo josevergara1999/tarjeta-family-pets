@@ -148,7 +148,7 @@ input[type="date"]{color-scheme:light}
   <div style="position:relative;margin-top:24px;animation:hm-rise .85s .25s cubic-bezier(.22,1,.36,1) both">
     <div style="position:absolute;inset:-34px;background:radial-gradient(closest-side,rgba(125,184,255,.4),rgba(125,184,255,0));border-radius:50%;animation:hm-glow 2.6s ease-in-out infinite"></div>
     <div style="{{ celTiltStyle }}" onPointerMove="{{ celMove }}" onPointerLeave="{{ celLeave }}">
-      <sc-if value="{{ chosenReady }}" hint-placeholder-val="{{ false }}"><div style="{{ celImgStyle }}"></div></sc-if>
+      <sc-if value="{{ chosenReady }}" hint-placeholder-val="{{ false }}"><div style="{{ celImgStyle }}"></div><div style="{{ celAnStyle }}"></div><div style="{{ celTxStyle }}"></div></sc-if>
       <div style="{{ celCh.logo }}">Family Pet’s</div>
       <div style="{{ celCh.emb }}"></div>
       <div style="{{ celCh.club }}">CLUB FAMILY PET’S<div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.98em;letter-spacing:.01em;margin-top:3px;opacity:.88">Fidelización</div></div>
@@ -180,7 +180,7 @@ input[type="date"]{color-scheme:light}
     <div style="{{ homeTiltStyle }}">
     <div style="{{ flipInnerStyle }}">
       <div style="position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 56px -18px rgba(0,0,70,.5)">
-        <sc-if value="{{ chosenReady }}" hint-placeholder-val="{{ false }}"><div style="{{ homeImgStyle }}"></div></sc-if>
+        <sc-if value="{{ chosenReady }}" hint-placeholder-val="{{ false }}"><div style="{{ homeImgStyle }}"></div><div style="{{ homeAnStyle }}"></div><div style="{{ homeTxStyle }}"></div></sc-if>
         <div style="{{ homeCh.logo }}">Family Pet’s</div>
         <div style="{{ homeCh.emb }}"></div>
         <div style="{{ homeCh.club }}">CLUB FAMILY PET’S<div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.98em;letter-spacing:.01em;margin-top:3px;opacity:.88">Fidelización</div></div>
@@ -195,7 +195,7 @@ input[type="date"]{color-scheme:light}
         </div>
         <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px;letter-spacing:.01em;color:#f4f4ff;margin-top:16px">Estampillas</div>
         <div style="font-size:11px;font-weight:300;color:rgba(244,244,255,.55);margin-top:3px;line-height:1.5">{{ goalLine }}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:13px;margin-top:18px;justify-content:center">
+        <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;justify-content:center">
           <sc-for list="{{ stampItems }}" as="st" hint-placeholder-count="5">
             <div style="{{ st.style }}">
               <div style="{{ st.imgStyle }}"></div>
@@ -294,10 +294,10 @@ class Component extends DCLogic {
   cardWrapRef = React.createRef();
   qrRef = React.createRef();
   cards = [
-    { id: 'aussie', name: 'Aussie', img: window.fpCardImg('1'), light: true, emblem: false },
-    { id: 'golden', name: 'Golden', img: window.fpCardImg('2'), light: false, emblem: false },
-    { id: 'gato', name: 'Gato', img: window.fpCardImg('3'), light: false, emblem: false },
-    { id: 'gatonaranja', name: 'Gato naranja', img: window.fpCardImg('4'), light: true, emblem: false },
+    { id: 'aussie', name: 'Aussie', img: window.fpCardImg('1'), layers: window.fpCardLayers('1'), light: true, emblem: false },
+    { id: 'golden', name: 'Golden', img: window.fpCardImg('2'), layers: window.fpCardLayers('2'), light: false, emblem: false },
+    { id: 'gato', name: 'Gato', img: window.fpCardImg('3'), layers: window.fpCardLayers('3'), light: false, emblem: false },
+    { id: 'gatonaranja', name: 'Gato naranja', img: window.fpCardImg('4'), layers: window.fpCardLayers('4'), light: true, emblem: false },
   ];
   state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '' }, this.saved());
   saved() {
@@ -431,6 +431,53 @@ class Component extends DCLogic {
     this.setState({ [key]: { x: Math.max(-.5, Math.min(.5, x)), y: Math.max(-.5, Math.min(.5, y)), on: true } });
   }
   tiltEnd(key) { this.setState({ [key]: { x: 0, y: 0, on: false } }); }
+  // Capa del animal: se mueve al reves que el fondo, mas fuerte (profundidad).
+  animalLayer(card, t) {
+    const L = card.layers, b = L.box;
+    return {
+      position: 'absolute', left: b.left + '%', top: b.top + '%', width: b.width + '%', height: b.height + '%',
+      backgroundImage: 'url("' + L.an + '")', backgroundSize: L.custom ? 'contain' : 'cover', backgroundPosition: L.custom ? 'center bottom' : 'center', backgroundRepeat: 'no-repeat',
+      filter: L.custom ? 'drop-shadow(0 8px 12px rgba(0,0,40,.28))' : 'none',
+      transform: 'translate(' + (t.x * 13) + 'px,' + (t.y * 10) + 'px) scale(' + this.pz(t) + ')', transformOrigin: 'center bottom',
+      transition: this.tTrans(t), pointerEvents: 'none',
+    };
+  }
+  // Capa de textos y logo: encima de todo, casi quieta (sin zoom, para que no se corte el logo).
+  // Zoom de las capas: 1 en reposo (diseno identico al original), crece al inclinar para no mostrar bordes.
+  pz(t) { return (1 + 0.08 * Math.min(1, Math.hypot(t.x, t.y) * 2.2)).toFixed(3); }
+  textLayer(card, t) {
+    return {
+      position: 'absolute', inset: 0, width: '100%', height: '100%',
+      backgroundImage: 'url("' + card.layers.tx + '")', backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat',
+      transform: 'translate(' + (t.x * 4) + 'px,' + (t.y * 3) + 'px)',
+      transition: this.tTrans(t), pointerEvents: 'none',
+    };
+  }
+  // Parallax con el movimiento del celular (giroscopio). iPhone pide permiso con un toque.
+  startGyro() {
+    if (this._gyro) return; this._gyro = true;
+    let raf = 0, nx = 0, ny = 0, b0 = null;
+    const apply = () => { raf = 0; const v = { x: nx, y: ny, on: true }; this.setState({ th: v, tc: v }); };
+    this._ori = e => {
+      if (e.gamma == null || e.beta == null || this._vdrag) return;
+      if (b0 == null) b0 = e.beta;
+      nx = Math.max(-.5, Math.min(.5, e.gamma / 40));
+      ny = Math.max(-.5, Math.min(.5, (e.beta - b0) / 40));
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    window.addEventListener('deviceorientation', this._ori);
+  }
+  initGyro() {
+    const D = window.DeviceOrientationEvent;
+    if (!D) return;
+    if (typeof D.requestPermission === 'function') {
+      const ask = () => {
+        document.removeEventListener('click', ask, true);
+        D.requestPermission().then(r => { if (r === 'granted') this.startGyro(); }).catch(() => {});
+      };
+      document.addEventListener('click', ask, true);
+    } else this.startGyro();
+  }
   tTrans(t) { return t.on ? 'transform .09s ease-out' : 'transform .65s cubic-bezier(.22,1,.36,1)'; }
 
   req() { return Math.min(8, Math.max(3, this.state.meta || this.props.requiredStamps || 8)); }
@@ -445,7 +492,7 @@ class Component extends DCLogic {
       this._refreshing = false;
       const s = this.state, meta = Math.min(8, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
       const up = { meta, code: this.fmtCode(e.socio.codigo6), welcome: (e.cupon && e.cupon.estado === 'activo') ? (e.cupon.descripcion || '') : '', sorteoTxt: e.sorteoTexto || '' };
-      up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ': pídelo en caja en esta compra'
+      up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ' · en caja, código ' + this.fmtCode(e.socio.codigo6)
         : (e.sorteo ? '🎟️ Participas en el sorteo mensual de una giftcard' : '');
       const subio = n > s.stamps;
       if (n !== s.stamps) { up.stamps = n; up.justStamped = subio ? n - 1 : -1; this._rewardOff = false; }
@@ -459,6 +506,7 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
+    this.initGyro();
     this.cards.forEach(c => { const im = new Image(); im.src = c.img; });
     try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'), c = window.FP.cred();
@@ -669,7 +717,7 @@ class Component extends DCLogic {
         num: j + 1,
         img: 'assets/stamp-c' + ((j % 5) + 1) + '.png',
         style: {
-          width: 52, height: 52, borderRadius: '50%', position: 'relative',
+          width: 38, height: 38, borderRadius: '50%', position: 'relative',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: filled ? 'radial-gradient(circle at 35% 28%, #6db6ff, #2f86ea)' : 'transparent',
           border: filled ? '1.5px solid rgba(140,195,255,.9)' : '1.4px dashed rgba(244,244,255,.32)',
@@ -677,8 +725,8 @@ class Component extends DCLogic {
           boxSizing: 'border-box',
         },
         imgStyle: {
-          position: 'absolute', left: '50%', top: '50%', width: 36, height: 36,
-          margin: '-18px 0 0 -18px', borderRadius: '50%',
+          position: 'absolute', left: '50%', top: '50%', width: 26, height: 26,
+          margin: '-13px 0 0 -13px', borderRadius: '50%',
           backgroundImage: 'url("assets/fp-mark-w.png")',
           backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
           filter: 'drop-shadow(0 1px 2px rgba(0,0,60,.4))',
@@ -687,7 +735,7 @@ class Component extends DCLogic {
         },
         numStyle: {
           display: filled ? 'none' : 'block',
-          fontSize: 13, fontWeight: 300, color: 'rgba(244,244,255,.4)',
+          fontSize: 11, fontWeight: 300, color: 'rgba(244,244,255,.4)',
         },
       });
     }
@@ -780,10 +828,12 @@ class Component extends DCLogic {
         transition: this.tTrans(s.tc),
       },
       celImgStyle: {
-        position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.img + '")', backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: 17,
-        transform: 'translate(' + (-s.tc.x * 9) + 'px,' + (-s.tc.y * 8) + 'px) scale(1.07)',
+        position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.layers.bg + '")', backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: 17,
+        transform: 'translate(' + (-s.tc.x * 7) + 'px,' + (-s.tc.y * 6) + 'px) scale(' + this.pz(s.tc) + ')',
         transition: this.tTrans(s.tc),
       },
+      celAnStyle: this.animalLayer(chosen, s.tc),
+      celTxStyle: this.textLayer(chosen, s.tc),
       celShine: {
         position: 'absolute', inset: 0, borderRadius: 17, pointerEvents: 'none',
         background: 'radial-gradient(circle at ' + (50 + s.tc.x * 70) + '% ' + (42 + s.tc.y * 60) + '%, rgba(255,255,255,.26), rgba(255,255,255,0) 56%)',
@@ -802,10 +852,12 @@ class Component extends DCLogic {
         };
       })(),
       homeImgStyle: {
-        position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.img + '")', backgroundSize: 'cover', backgroundPosition: 'center',
-        transform: 'translate(' + (-s.th.x * 9) + 'px,' + (-s.th.y * 8) + 'px) scale(1.07)',
+        position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.layers.bg + '")', backgroundSize: 'cover', backgroundPosition: 'center',
+        transform: 'translate(' + (-s.th.x * 7) + 'px,' + (-s.th.y * 6) + 'px) scale(' + this.pz(s.th) + ')',
         transition: this.tTrans(s.th),
       },
+      homeAnStyle: this.animalLayer(chosen, s.th),
+      homeTxStyle: this.textLayer(chosen, s.th),
       homeShine: {
         position: 'absolute', inset: 0, pointerEvents: 'none',
         background: 'radial-gradient(circle at ' + (50 + s.th.x * 70) + '% ' + (42 + s.th.y * 60) + '%, rgba(255,255,255,.24), rgba(255,255,255,0) 56%)',
@@ -848,7 +900,7 @@ class Component extends DCLogic {
       simulateScan: () => {},
       qrDataUrl: this._qrData || '',
       welcomeMain: s.welcome || 'Descuento de bienvenida',
-      welcomeSub: 'Pídelo en caja, en la compra que estás haciendo ahora.' + (s.sorteoTxt ? ' Además participas en el sorteo mensual: ' + s.sorteoTxt + '.' : '') + ' Cada visita suma un sello.',
+      welcomeSub: 'En caja, muestra tu código' + (s.code ? ': ' + s.code : '') + (s.sorteoTxt ? ' · Participas en el sorteo mensual' : ''),
       perkLine: s.perk || '',
       qrLine: 'Se renueva solo · muéstralo en caja',
       vDockLabel: s.vPhase === 'in' ? 'Lector listo' : s.vPhase === 'scan' ? 'Grabando tu código…' : s.vPhase === 'out' ? 'Código listo' : s.qr ? 'Código listo · muéstralo en caja' : vglow >= 1 ? 'Suelta para registrar tu visita' : 'Arrastra tu tarjeta al lector',

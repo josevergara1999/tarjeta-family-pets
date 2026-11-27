@@ -19,10 +19,10 @@
 (function () {
   var W = 750, H = 1224;
   var ZONAS = {
-    1: [0, 494, 610, 1224],
-    2: [32, 460, 569, 1204],
-    3: [30, 549, 710, 1224],
-    4: [259, 542, 711, 1220]
+    1: [70, 483, 635, 1224],
+    2: [77, 404, 574, 1178],
+    3: [44, 537, 660, 1217],
+    4: [183, 508, 671, 1197]
   };
   var LIB = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
 
@@ -31,6 +31,21 @@
   // La app lo llama al armar las tarjetas (antes de que exista la pantalla).
   window.fpCardImg = function (n) {
     return get('fp_card_' + n) || 'assets/fp-card-' + n + '.png';
+  };
+
+  // Capas de cada tarjeta para el parallax: fondo (con los textos) y animal.
+  // Sin foto propia, el animal es la capa assets/fp-an-N.png (tarjeta completa).
+  // Con foto propia, se ubica en la zona del animal de muestra, igual que en componer().
+  window.fpCardLayers = function (n) {
+    var bg = 'assets/fp-bg-' + n + '.jpg';
+    var cut = get('fp_cut'), wh = (get('fp_cut_wh') || '').split(','), sc = parseFloat(get('fp_cut_sc')) || 1;
+    var cw = +wh[0], ch = +wh[1], z = ZONAS[n];
+    var tx = 'assets/fp-tx-' + n + '.png';
+    if (!cut || !cw || !ch || !z) return { bg: bg, an: 'assets/fp-an-' + n + '.png', tx: tx, box: { left: 0, top: 0, width: 100, height: 100 }, custom: false };
+    var zw = z[2] - z[0], zh = z[3] - z[1];
+    var s = Math.min(zw / cw, zh / ch) * sc, w = cw * s, h = ch * s;
+    return { bg: bg, an: cut, tx: tx, custom: true,
+      box: { left: (z[0] + (zw - w) / 2) / W * 100, top: (z[3] - h) / H * 100, width: w / W * 100, height: h / H * 100 } };
   };
 
   var estado = { cut: null, scale: 1, urls: {} };
@@ -81,7 +96,7 @@
   }
 
   var css = '' +
-    '#fp-pp-btn{position:fixed;left:12px;bottom:12px;z-index:8000;border:0;border-radius:999px;padding:11px 16px;font:600 14px Outfit,system-ui,sans-serif;color:#fff;background:#00008b;box-shadow:0 6px 18px rgba(0,0,80,.35);cursor:pointer}' +
+    '#fp-pp-btn{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:8000;border:0;border-radius:999px;padding:9px 13px;font:600 13px Outfit,system-ui,sans-serif;color:#fff;background:#00008b;box-shadow:0 6px 18px rgba(0,0,80,.35);cursor:pointer}' +
     '#fp-pp{position:fixed;inset:0;z-index:9500;background:rgba(10,10,60,.78);display:none;align-items:center;justify-content:center;font-family:Outfit,system-ui,sans-serif}' +
     '#fp-pp.on{display:flex}' +
     '#fp-pp .box{background:#f4f4ff;color:#14145e;width:min(94vw,520px);max-height:94vh;overflow:auto;border-radius:20px;padding:18px 16px 16px}' +
@@ -98,7 +113,7 @@
 
   function ui() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    var btn = document.createElement('button'); btn.id = 'fp-pp-btn'; btn.textContent = '🐶 Pon a tu perro';
+    var btn = document.createElement('button'); btn.id = 'fp-pp-btn'; btn.textContent = '🐾 Pon a tu mascota';
     var ov = document.createElement('div'); ov.id = 'fp-pp';
     ov.innerHTML =
       '<div class="box"><h2>Pon a tu perro en la tarjeta</h2>' +
@@ -175,15 +190,18 @@
     $('fp-usar').onclick = function () {
       try {
         [1, 2, 3, 4].forEach(function (n) { localStorage.setItem('fp_card_' + n, estado.res[n]); });
+        localStorage.setItem('fp_cut', estado.cut.toDataURL('image/png'));
+        localStorage.setItem('fp_cut_wh', estado.cut.width + ',' + estado.cut.height);
+        localStorage.setItem('fp_cut_sc', String(estado.scale));
       } catch (e) { msg('No hay espacio para guardar la foto en este celular.', true); return; }
       location.reload();
     };
     $('fp-reset').onclick = function () {
       [1, 2, 3, 4].forEach(function (n) { try { localStorage.removeItem('fp_card_' + n); } catch (e) {} });
+      ['fp_cut', 'fp_cut_wh', 'fp_cut_sc'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       location.reload();
     };
   }
 
-  // DESACTIVADO (fp-v13): las tarjetas nuevas no tienen fondo sin perro ni zona definida.
-  // if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
 })();
