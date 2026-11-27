@@ -29,6 +29,10 @@
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   // La app lo llama al armar las tarjetas (antes de que exista la pantalla).
+  // Tarjetas guardadas con versiones anteriores (sin letras encima): se descartan.
+  if (get('fp_cut_v') !== '2') {
+    ['fp_card_1', 'fp_card_2', 'fp_card_3', 'fp_card_4', 'fp_cut', 'fp_cut_wh', 'fp_cut_sc', 'fp_cut_pos'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  }
   window.fpCardImg = function (n) {
     return get('fp_card_' + n) || 'assets/fp-card-' + n + '.png';
   };
@@ -44,11 +48,12 @@
     if (!cut || !cw || !ch || !z) return { bg: bg, an: 'assets/fp-an-' + n + '.png', tx: tx, box: { left: 0, top: 0, width: 100, height: 100 }, custom: false };
     var zw = z[2] - z[0], zh = z[3] - z[1];
     var s = Math.min(zw / cw, zh / ch) * sc, w = cw * s, h = ch * s;
+    var of = []; try { of = (JSON.parse(get('fp_cut_pos') || '{}'))[n] || []; } catch (e) {}
     return { bg: bg, an: cut, tx: tx, custom: true,
-      box: { left: (z[0] + (zw - w) / 2) / W * 100, top: (z[3] - h) / H * 100, width: w / W * 100, height: h / H * 100 } };
+      box: { left: (z[0] + (zw - w) / 2 + (of[0] || 0)) / W * 100, top: (z[3] - h + (of[1] || 0)) / H * 100, width: w / W * 100, height: h / H * 100 } };
   };
 
-  var estado = { cut: null, scale: 1, urls: {} };
+  var estado = { cut: null, scale: 1, urls: {}, off: {} };
 
   function cargarImg(src) {
     return new Promise(function (ok, no) {
@@ -59,12 +64,44 @@
     });
   }
 
+  // Deja solo la mancha más grande, rellena huecos chicos y suaviza el borde.
+  function limpiar(c, x) {
+    var w = c.width, h = c.height, im = x.getImageData(0, 0, w, h), d = im.data, N = w * h;
+    var lab = new Int32Array(N), best = 0, bestN = 0, cur = 0, st = [];
+    for (var i = 0; i < N; i++) {
+      if (lab[i] || d[i * 4 + 3] <= 24) continue;
+      cur++; var n = 0; st.push(i); lab[i] = cur;
+      while (st.length) {
+        var p = st.pop(); n++; var px = p % w, py = (p / w) | 0;
+        [[px - 1, py], [px + 1, py], [px, py - 1], [px, py + 1]].forEach(function (q) {
+          if (q[0] < 0 || q[1] < 0 || q[0] >= w || q[1] >= h) return;
+          var j = q[1] * w + q[0];
+          if (!lab[j] && d[j * 4 + 3] > 24) { lab[j] = cur; st.push(j); }
+        });
+      }
+      if (n > bestN) { bestN = n; best = cur; }
+    }
+    for (var k = 0; k < N; k++) if (lab[k] !== best) d[k * 4 + 3] = 0;
+    // borde: erosiona 1px (quita el halo del fondo) y difumina el alfa
+    var a2 = new Uint8ClampedArray(N);
+    for (var y = 1; y < h - 1; y++) for (var xx = 1; xx < w - 1; xx++) {
+      var o = y * w + xx, m = d[o * 4 + 3];
+      a2[o] = Math.min(m, d[(o - 1) * 4 + 3], d[(o + 1) * 4 + 3], d[(o - w) * 4 + 3], d[(o + w) * 4 + 3]);
+    }
+    for (var y2 = 1; y2 < h - 1; y2++) for (var x2 = 1; x2 < w - 1; x2++) {
+      var o2 = y2 * w + x2;
+      d[o2 * 4 + 3] = (a2[o2] * 4 + a2[o2 - 1] + a2[o2 + 1] + a2[o2 - w] + a2[o2 + w]) / 8;
+    }
+    x.putImageData(im, 0, 0);
+  }
+
   // Recorta el PNG transparente a la caja real del perro.
   function recortar(img) {
     var c = document.createElement('canvas');
     var s = Math.min(1, 900 / Math.max(img.width, img.height));
     c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
     var x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+    limpiar(c, x);
     var d = x.getImageData(0, 0, c.width, c.height).data;
     var x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
     for (var y = 0; y < c.height; y++) for (var xx = 0; xx < c.width; xx++) {
@@ -80,18 +117,20 @@
   }
 
   // Dibuja el perro del cliente en la zona de la tarjeta N.
-  function componer(n, fondo, cut, escala) {
+  function componer(n, fondo, tx, cut, escala, off) {
     var z = ZONAS[n], zw = z[2] - z[0], zh = z[3] - z[1];
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
     x.drawImage(fondo, 0, 0, W, H);
     var s = Math.min(zw / cut.width, zh / cut.height) * escala;
     var w = cut.width * s, h = cut.height * s;
-    var px = z[0] + (zw - w) / 2, py = z[3] - h; // pegado al piso de la zona
+    off = off || [0, 0];
+    var px = z[0] + (zw - w) / 2 + off[0], py = z[3] - h + off[1];
     x.save();
     x.shadowColor = 'rgba(0,0,40,.28)'; x.shadowBlur = 26; x.shadowOffsetY = 10;
     x.drawImage(cut, px, py, w, h);
     x.restore();
+    if (tx) x.drawImage(tx, 0, 0, W, H);
     return c;
   }
 
@@ -107,7 +146,7 @@
     '#fp-pp button.b.g{background:#dcdcf5;color:#14145e}' +
     '#fp-pp button.b[disabled]{opacity:.45}' +
     '#fp-pp .tira{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}' +
-    '#fp-pp .tira img{height:300px;border-radius:12px;scroll-snap-align:center;box-shadow:0 6px 16px rgba(0,0,70,.25);flex:none}' +
+    '#fp-pp .tira canvas{height:300px;width:auto;cursor:grab;border-radius:12px;scroll-snap-align:center;box-shadow:0 6px 16px rgba(0,0,70,.25);flex:none}' +
     '#fp-pp .est{font-size:13px;margin:8px 0;min-height:18px;font-weight:500}' +
     '#fp-pp input[type=range]{width:100%}';
 
@@ -117,7 +156,7 @@
     var ov = document.createElement('div'); ov.id = 'fp-pp';
     ov.innerHTML =
       '<div class="box"><h2>Pon a tu perro en la tarjeta</h2>' +
-      '<p>Elige una foto de tu perro (mejor de cuerpo entero y con buena luz). Le quitamos el fondo y lo ponemos en el mismo lugar del perro de muestra.</p>' +
+      '<p>Elige una foto de tu perro (mejor de cuerpo entero y con buena luz).</p>' +
       '<input id="fp-file" type="file" accept="image/*" style="display:none">' +
       '<div class="est" id="fp-est"></div>' +
       '<div class="tira" id="fp-tira"></div>' +
@@ -133,16 +172,31 @@
 
     function msg(t, mal) { var e = $('fp-est'); e.textContent = t || ''; e.style.color = mal ? '#b3261e' : '#14145e'; }
 
+    var tops = {};
+    function dibujar(n) {
+      var c = componer(n, fondos[n], tops[n], estado.cut, estado.scale, estado.off[n]);
+      var cv = estado.cv[n];
+      if (!cv) {
+        cv = estado.cv[n] = document.createElement('canvas');
+        cv.width = 375; cv.height = 612; cv.style.touchAction = 'none';
+        var d = null;
+        cv.onpointerdown = function (e) { d = { x: e.clientX, y: e.clientY, o: (estado.off[n] || [0, 0]).slice() }; cv.setPointerCapture(e.pointerId); };
+        cv.onpointermove = function (e) {
+          if (!d) return;
+          var k = W / cv.getBoundingClientRect().width;
+          estado.off[n] = [d.o[0] + (e.clientX - d.x) * k, d.o[1] + (e.clientY - d.y) * k];
+          dibujar(n);
+        };
+        cv.onpointerup = cv.onpointercancel = function () { d = null; };
+      }
+      var g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 0, 0, cv.width, cv.height);
+      estado.res[n] = c.toDataURL('image/jpeg', 0.88);
+    }
     function pintar() {
       if (!estado.cut || !fondos) return;
-      var t = $('fp-tira'); t.innerHTML = '';
-      estado.res = {};
-      [1, 2, 3, 4].forEach(function (n) {
-        var c = componer(n, fondos[n], estado.cut, estado.scale);
-        var u = c.toDataURL('image/jpeg', 0.88);
-        estado.res[n] = u;
-        var im = new Image(); im.src = u; t.appendChild(im);
-      });
+      var t = $('fp-tira');
+      if (!estado.cv) { estado.cv = {}; estado.res = {}; t.innerHTML = ''; }
+      [1, 2, 3, 4].forEach(function (n) { dibujar(n); if (!estado.cv[n].parentNode) t.appendChild(estado.cv[n]); });
     }
 
     function abrir() {
@@ -151,7 +205,9 @@
         fondos = {};
         Promise.all([1, 2, 3, 4].map(function (n) {
           return cargarImg('assets/fp-bg-' + n + '.jpg').then(function (im) { fondos[n] = im; });
-        })).catch(function () { msg('No pude cargar las tarjetas base.', true); });
+        }).concat([1, 2, 3, 4].map(function (n) {
+          return cargarImg('assets/fp-tx-' + n + '.png').then(function (im) { tops[n] = im; });
+        }))).catch(function () { msg('No pude cargar las tarjetas base.', true); });
       }
     }
     btn.onclick = abrir;
@@ -163,12 +219,21 @@
       var f = this.files && this.files[0]; this.value = '';
       if (!f) return;
       $('fp-usar').disabled = true;
+      var prog = {}, pmax = 0;
       msg('Quitando el fondo… la primera vez baja el modelo (unas decenas de MB) y puede tardar un rato.');
       import(LIB).then(function (m) {
         var rb = m.removeBackground || (m.default && m.default.removeBackground) || m.default;
         return rb(f, {
+          model: 'isnet',
+          output: { format: 'image/png', quality: 1 },
           progress: function (key, cur, tot) {
-            if (tot) msg('Descargando modelo… ' + Math.round(cur / tot * 100) + '%');
+            if (!tot) return;
+            if (/fetch|download/i.test(key || '')) {
+              prog[key] = [cur, tot];
+              var a = 0, b = 0; for (var k in prog) { a += prog[k][0]; b += prog[k][1]; }
+              pmax = Math.max(pmax, Math.round(a / b * 100));
+              msg('Descargando modelo… ' + pmax + '%');
+            } else msg('Quitando el fondo…');
           }
         });
       }).then(function (blob) {
@@ -176,11 +241,11 @@
       }).then(function (im) {
         var cut = recortar(im);
         if (!cut) throw new Error('No encontré al perro en la foto.');
-        estado.cut = cut; estado.scale = 1; $('fp-esc').value = 100;
+        estado.cut = cut; estado.scale = 1; estado.off = {}; estado.cv = null; $('fp-esc').value = 100;
         $('fp-ctl').style.display = 'block';
         return (fondos ? Promise.resolve() : new Promise(function (r) { setTimeout(r, 800); })).then(function () {
           pintar(); $('fp-usar').disabled = false;
-          msg('Así queda en cada tarjeta. Desliza para verlas.');
+          msg('Arrastra al perro en cada tarjeta. Desliza para ver las otras.');
         });
       }).catch(function (e) {
         msg('No se pudo quitar el fondo: ' + (e && e.message || e), true);
@@ -193,12 +258,14 @@
         localStorage.setItem('fp_cut', estado.cut.toDataURL('image/png'));
         localStorage.setItem('fp_cut_wh', estado.cut.width + ',' + estado.cut.height);
         localStorage.setItem('fp_cut_sc', String(estado.scale));
+        localStorage.setItem('fp_cut_pos', JSON.stringify(estado.off));
+        localStorage.setItem('fp_cut_v', '2');
       } catch (e) { msg('No hay espacio para guardar la foto en este celular.', true); return; }
       location.reload();
     };
     $('fp-reset').onclick = function () {
       [1, 2, 3, 4].forEach(function (n) { try { localStorage.removeItem('fp_card_' + n); } catch (e) {} });
-      ['fp_cut', 'fp_cut_wh', 'fp_cut_sc'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      ['fp_cut', 'fp_cut_wh', 'fp_cut_sc', 'fp_cut_pos', 'fp_cut_v'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       location.reload();
     };
   }

@@ -203,7 +203,7 @@ input[type="date"]{color-scheme:light}
             </div>
           </sc-for>
         </div>
-        <div style="margin-top:auto">
+        <div style="margin-top:auto;padding-bottom:{{ qrGap }}px">
           <div style="height:3px;border-radius:2px;background:rgba(244,244,255,.14);overflow:hidden">
             <div style="{{ progressBarStyle }}"></div>
           </div>
@@ -438,18 +438,18 @@ class Component extends DCLogic {
       position: 'absolute', left: b.left + '%', top: b.top + '%', width: b.width + '%', height: b.height + '%',
       backgroundImage: 'url("' + L.an + '")', backgroundSize: L.custom ? 'contain' : 'cover', backgroundPosition: L.custom ? 'center bottom' : 'center', backgroundRepeat: 'no-repeat',
       filter: L.custom ? 'drop-shadow(0 8px 12px rgba(0,0,40,.28))' : 'none',
-      transform: 'translate(' + (t.x * 13) + 'px,' + (t.y * 10) + 'px) scale(' + this.pz(t) + ')', transformOrigin: 'center bottom',
+      transform: 'translate(' + (t.x * 5) + 'px,' + (t.y * 4) + 'px) scale(' + this.pz(t) + ')', transformOrigin: 'center bottom',
       transition: this.tTrans(t), pointerEvents: 'none',
     };
   }
   // Capa de textos y logo: encima de todo, casi quieta (sin zoom, para que no se corte el logo).
   // Zoom de las capas: 1 en reposo (diseno identico al original), crece al inclinar para no mostrar bordes.
-  pz(t) { return (1 + 0.08 * Math.min(1, Math.hypot(t.x, t.y) * 2.2)).toFixed(3); }
+  pz(t) { return (1 + 0.035 * Math.min(1, Math.hypot(t.x, t.y) * 2.2)).toFixed(3); }
   textLayer(card, t) {
     return {
       position: 'absolute', inset: 0, width: '100%', height: '100%',
       backgroundImage: 'url("' + card.layers.tx + '")', backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat',
-      transform: 'translate(' + (t.x * 4) + 'px,' + (t.y * 3) + 'px)',
+      transform: 'translate(' + (t.x * 1.5) + 'px,' + (t.y * 1) + 'px)',
       transition: this.tTrans(t), pointerEvents: 'none',
     };
   }
@@ -457,12 +457,12 @@ class Component extends DCLogic {
   startGyro() {
     if (this._gyro) return; this._gyro = true;
     let raf = 0, nx = 0, ny = 0, b0 = null;
-    const apply = () => { raf = 0; const v = { x: nx, y: ny, on: true }; this.setState({ th: v, tc: v }); };
+    const apply = () => { raf = 0; const v = { x: nx, y: ny, on: true }; this.setState({ th: v, tc: { x: Math.max(-.5, Math.min(.5, nx * 1.6)), y: Math.max(-.5, Math.min(.5, ny * 1.6)), on: true } }); };
     this._ori = e => {
       if (e.gamma == null || e.beta == null || this._vdrag) return;
       if (b0 == null) b0 = e.beta;
-      nx = Math.max(-.5, Math.min(.5, e.gamma / 40));
-      ny = Math.max(-.5, Math.min(.5, (e.beta - b0) / 40));
+      const tx = Math.max(-.5, Math.min(.5, e.gamma / 50)), ty = Math.max(-.5, Math.min(.5, (e.beta - b0) / 50));
+      nx += (tx - nx) * 0.15; ny += (ty - ny) * 0.15; // suavizado
       if (!raf) raf = requestAnimationFrame(apply);
     };
     window.addEventListener('deviceorientation', this._ori);
@@ -659,10 +659,10 @@ class Component extends DCLogic {
   engrave(light, size) {
     return {
       position: 'absolute', left: 0, right: 0, top: '92%', textAlign: 'center',
-      fontFamily: 'Outfit,sans-serif', fontWeight: 300, fontSize: size || 12,
+      fontFamily: 'Outfit,sans-serif', fontWeight: 600, fontSize: size || 12,
       letterSpacing: '0.3em', textTransform: 'uppercase', pointerEvents: 'none',
-      color: light ? 'rgba(20,20,94,.85)' : 'rgba(255,255,255,.92)',
-      textShadow: light ? '0 1px 0 rgba(255,255,255,.5)' : '0 1px 1px rgba(0,0,0,.5), 0 -1px 1px rgba(255,255,255,.12)',
+      color: light ? '#0b0b4a' : '#fff',
+      textShadow: light ? '0 0 3px #fff, 0 0 6px #fff, 0 0 10px rgba(255,255,255,.9)' : '0 0 3px rgba(0,0,40,.95), 0 0 6px rgba(0,0,40,.9), 0 0 10px rgba(0,0,40,.8)',
     };
   }
 
@@ -824,12 +824,12 @@ class Component extends DCLogic {
         position: 'relative', width: 232, height: 379, borderRadius: 17,
         boxShadow: '0 34px 60px -20px rgba(0,0,70,.55)', touchAction: 'none',
         overflow: 'hidden',
-        transform: 'perspective(950px) rotateX(' + (-s.tc.y * 12) + 'deg) rotateY(' + (s.tc.x * 14) + 'deg)' + (s.tc.on ? ' scale(1.025)' : ''),
+        transform: 'perspective(950px) rotateX(' + (-s.tc.y * 5) + 'deg) rotateY(' + (s.tc.x * 6) + 'deg)' + (s.tc.on ? ' scale(1.01)' : ''),
         transition: this.tTrans(s.tc),
       },
       celImgStyle: {
         position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.layers.bg + '")', backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: 17,
-        transform: 'translate(' + (-s.tc.x * 7) + 'px,' + (-s.tc.y * 6) + 'px) scale(' + this.pz(s.tc) + ')',
+        transform: 'translate(' + (-s.tc.x * 3) + 'px,' + (-s.tc.y * 2.5) + 'px) scale(' + this.pz(s.tc) + ')',
         transition: this.tTrans(s.tc),
       },
       celAnStyle: this.animalLayer(chosen, s.tc),
@@ -846,14 +846,14 @@ class Component extends DCLogic {
         const vt = s.vDragging || s.vPhase;
         return {
           width: '100%', height: '100%', transformStyle: vt ? 'flat' : 'preserve-3d', touchAction: 'none',
-          transform: vt ? 'translateY(' + s.vdy + 'px) scale(' + (1 - Math.min(s.vdy / 900, 0.07)) + ')' : 'rotateX(' + (-s.th.y * 10) + 'deg) rotateY(' + (s.th.x * 12) + 'deg)',
+          transform: vt ? 'translateY(' + s.vdy + 'px) scale(' + (1 - Math.min(s.vdy / 900, 0.07)) + ')' : 'rotateX(' + (-s.th.y * 4) + 'deg) rotateY(' + (s.th.x * 5) + 'deg)',
           opacity: s.vCopy ? 0 : 1,
           transition: (s.vDragging || s.vCopy) ? 'none' : this.tTrans(s.th),
         };
       })(),
       homeImgStyle: {
         position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.layers.bg + '")', backgroundSize: 'cover', backgroundPosition: 'center',
-        transform: 'translate(' + (-s.th.x * 7) + 'px,' + (-s.th.y * 6) + 'px) scale(' + this.pz(s.th) + ')',
+        transform: 'translate(' + (-s.th.x * 3) + 'px,' + (-s.th.y * 2.5) + 'px) scale(' + this.pz(s.th) + ')',
         transition: this.tTrans(s.th),
       },
       homeAnStyle: this.animalLayer(chosen, s.th),
@@ -894,10 +894,10 @@ class Component extends DCLogic {
       vCh: this.chrome(chosen, 1.21),
       vEngrave: this.engrave(chosen.light, 13),
       visitDown: e => this.startVisitDrag(e),
-      qr: s.qr,
+      qr: s.qr, qrGap: s.qr ? 112 : 0,
       qrClose: e => { e.stopPropagation(); this.closeQR(); },
-      demoScanOn: false,
-      simulateScan: () => {},
+      demoScanOn: !!s.qr && (function () { try { return localStorage.getItem('fp_demo') === '1'; } catch (e) { return false; } })(),
+      simulateScan: () => this.simulateScan(),
       qrDataUrl: this._qrData || '',
       welcomeMain: s.welcome || 'Descuento de bienvenida',
       welcomeSub: 'En caja, muestra tu código' + (s.code ? ': ' + s.code : '') + (s.sorteoTxt ? ' · Participas en el sorteo mensual' : ''),
@@ -924,7 +924,7 @@ class Component extends DCLogic {
       progressLine: s.stamps >= req ? 'Colección completa — premio de regalo' : s.stamps + ' de ' + req + ' visitas',
       holderCaps: (holder || 'Miembro').toUpperCase(),
       flipHint: s.qr ? 'Muestra el código o toca la tarjeta para ampliar el QR' : s.flipped ? 'Toca para ver el frente' : 'Toca la tarjeta para ver tus estampillas',
-      demoOn: false,   // el botón "Reiniciar demo" ya no existe: la tarjeta es real y borrarla dejaría al cliente sin sus sellos
+      demoOn: (function () { try { if (/[?&]demo/.test(location.search)) localStorage.setItem('fp_demo', '1'); if (/[?&]demo=0/.test(location.search)) localStorage.removeItem('fp_demo'); return localStorage.getItem('fp_demo') === '1'; } catch (e) { return false; } })(),   // demo: abre la app con ?demo=1 para ver 'Reiniciar demo'; ?demo=0 lo oculta
       addStamp: () => this.addStamp(),
       stampBtnStyle: {
         padding: '13px 30px', borderRadius: 999, border: '1px solid #00008b',
@@ -937,7 +937,7 @@ class Component extends DCLogic {
       // El premio se canjea en caja (el cajero descuenta los sellos en el servidor). Aquí solo se cierra el aviso.
       redeem: () => { this._rewardOff = true; this.fade(this.screenEl('Recompensa'), 300, () => this.setState({ reward: false, flipped: false })); },
       reset: () => {
-        try { localStorage.setItem(this.KEY, '{}'); } catch (e) {}
+        try { localStorage.setItem(this.KEY, '{}'); Object.keys(localStorage).filter(k => k.indexOf('fp_cred_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
         this.go('intro', { name: '', email: '', dob: '', sel: 1, stamps: 0, justStamped: -1, reward: false, flipped: false, dx: 0, dy: 0, mode: null, docking: false, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false });
       },
     };
