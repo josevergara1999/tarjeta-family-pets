@@ -14,6 +14,8 @@
 <title>Tarjeta Family Pet's</title>
 <link rel="stylesheet" href="./alta/alta.css">
 <script src="./perro/perro.js"></script>
+<script src="./qrcode.js"></script>
+<script src="./fp-server.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -72,6 +74,16 @@ input[type="date"]{color-scheme:light}
       <span style="font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;color:#6a6fa8">Fecha de nacimiento</span>
       <input type="date" value="{{ dob }}" onChange="{{ onDob }}" style="background:transparent;border:none;border-bottom:1px solid rgba(0,0,139,.3);padding:9px 2px;font-size:16px;font-family:Outfit,sans-serif;font-weight:400;color:#14145e;border-radius:0" style-focus="border-bottom-color:#00008b">
     </label>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:-6px">
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:12px;font-weight:300;line-height:1.45;color:#565b8c">
+        <input type="checkbox" checked="{{ consent }}" onChange="{{ onConsent }}" style="margin-top:2px;width:18px;height:18px;flex:none;accent-color:#00008b">
+        <span>Acepto la <a href="privacidad.html" target="_blank" rel="noopener" style="color:#00008b">política de privacidad</a> y el uso de mis datos para mi tarjeta de socio.</span>
+      </label>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:12px;font-weight:300;line-height:1.45;color:#565b8c">
+        <input type="checkbox" checked="{{ sorteo }}" onChange="{{ onSorteo }}" style="margin-top:2px;width:18px;height:18px;flex:none;accent-color:#00008b">
+        <span>Quiero participar en el sorteo mensual (opcional).</span>
+      </label>
+    </div>
     <button onClick="{{ submit }}" style="{{ submitStyle }}">Crear mi tarjeta</button>
     <div style="font-size:11px;font-weight:300;color:rgba(86,91,140,.65);text-align:center;margin-top:-8px">Tus datos solo se usan para personalizar tu tarjeta.</div>
   </div>
@@ -148,8 +160,8 @@ input[type="date"]{color-scheme:light}
   </div>
   <div style="margin-top:auto;text-align:center;animation:hm-fadeUp .7s .9s both;width:100%">
     <div style="width:44px;height:1px;background:rgba(0,0,139,.35);margin:0 auto"></div>
-    <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:21px;letter-spacing:.01em;color:#14145e;margin-top:14px">Snack de regalo para tu mascota</div>
-    <div style="font-size:12.5px;font-weight:300;color:#565b8c;margin-top:5px;line-height:1.5">Por tu primer escaneo · preséntala en tu próxima visita</div>
+    <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:21px;letter-spacing:.01em;color:#14145e;margin-top:14px">{{ welcomeMain }}</div>
+    <div style="font-size:12.5px;font-weight:300;color:#565b8c;margin-top:5px;line-height:1.5">{{ welcomeSub }}</div>
     <button onClick="{{ toHome }}" style="margin-top:20px;width:100%;padding:16px;border-radius:999px;border:none;background:#00008b;color:#f4f4ff;font-family:Outfit,sans-serif;font-size:13px;letter-spacing:2.2px;text-transform:uppercase;cursor:pointer;box-shadow:0 14px 30px -8px rgba(0,0,90,.5)">Ver mi tarjeta</button>
   </div>
 </div>
@@ -196,6 +208,7 @@ input[type="date"]{color-scheme:light}
             <div style="{{ progressBarStyle }}"></div>
           </div>
           <div style="font-size:11px;color:rgba(244,244,255,.6);margin-top:8px">{{ progressLine }}</div>
+          <div style="font-size:10.5px;color:#7db8ff;margin-top:5px;line-height:1.35">{{ perkLine }}</div>
           <div style="display:flex;justify-content:space-between;margin-top:14px">
             <span style="font-size:9.5px;letter-spacing:2px;color:rgba(244,244,255,.5)">{{ holderCaps }}</span>
             <span style="font-size:9.5px;letter-spacing:2px;color:rgba(244,244,255,.35)">MIEMBRO 2026</span>
@@ -221,7 +234,7 @@ input[type="date"]{color-scheme:light}
       <button onClick="{{ simulateScan }}" style="padding:12px 30px;border-radius:999px;border:1px solid rgba(36,112,208,.8);background:transparent;color:#00008b;font-family:Outfit,sans-serif;font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;cursor:pointer;animation:hm-fadeUp .4s both">Simular escáner</button>
     </sc-if>
     <sc-if value="{{ qr }}" hint-placeholder-val="{{ false }}"><span onClick="{{ qrClose }}" style="font-size:11.5px;color:#00008b;text-decoration:underline;cursor:pointer">Cancelar código</span></sc-if>
-    <span onClick="{{ reset }}" style="font-size:10.5px;color:rgba(0,0,139,.5);text-decoration:underline;cursor:pointer">Reiniciar demo</span>
+    <sc-if value="{{ demoOn }}" hint-placeholder-val="{{ false }}"><span onClick="{{ reset }}" style="font-size:10.5px;color:rgba(0,0,139,.5);text-decoration:underline;cursor:pointer">Reiniciar demo</span></sc-if>
   </div>
   <div style="position:absolute;left:0;right:0;bottom:0;height:112px;background:linear-gradient(180deg,#000070,#00004f);display:flex;flex-direction:column;align-items:center;padding-top:30px;box-sizing:border-box;z-index:140">
     <div style="position:absolute;left:0;bottom:0;top:-30px;width:calc(50% - 96px);background:linear-gradient(180deg,#000070,#000070 40px,transparent 80px);border-radius:30px 0 0 0;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 30px,100% 100%,0 100%)"></div>
@@ -260,7 +273,7 @@ input[type="date"]{color-scheme:light}
 
 <sc-if value="{{ qrZoom }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ qrZoomOff }}" style="position:absolute;inset:0;z-index:260;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(0,0,60,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:hm-fadeIn .3s both;cursor:zoom-out">
-  <div style="background:#fff;border-radius:22px;padding:18px;box-shadow:0 30px 70px -20px rgba(0,0,40,.7);animation:hm-rise .45s cubic-bezier(.22,1,.36,1) both"><img src="assets/qr-fp.png" alt="Código QR" style="width:230px;height:230px;display:block;image-rendering:pixelated"></div>
+  <div style="background:#fff;border-radius:22px;padding:18px;box-shadow:0 30px 70px -20px rgba(0,0,40,.7);animation:hm-rise .45s cubic-bezier(.22,1,.36,1) both"><img data-fpqr="1" alt="Código QR" style="width:230px;height:230px;display:block;image-rendering:pixelated"></div>
   <div style="font:800 34px/1 'Baloo 2',sans-serif;letter-spacing:.08em;color:#fff;font-variant-numeric:tabular-nums">{{ code }}</div>
   <div style="font:400 12px/1 Outfit,sans-serif;color:rgba(244,244,255,.8)">{{ qrLine }} · toca para cerrar</div>
 </div>
@@ -286,7 +299,7 @@ class Component extends DCLogic {
     { id: 'beagle', name: 'Beagle', img: window.fpCardImg('4'), light: true, emblem: false },
     { id: 'pug', name: 'Pug', img: window.fpCardImg('3'), light: false, emblem: false },
   ];
-  state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false }, this.saved());
+  state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '' }, this.saved());
   saved() {
     try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null');
@@ -315,8 +328,16 @@ class Component extends DCLogic {
   }
 
   componentDidUpdate(pp, ps) {
+    // El QR ampliado se rellena por código: con `src="{{ ... }}"` el navegador pedía la plantilla literal (404).
+    if (this._qrData) document.querySelectorAll('img[data-fpqr]').forEach(im => { if (im.getAttribute('src') !== this._qrData) im.setAttribute('src', this._qrData); });
     const was = ps && ps.qr;
-    if (!was && this.state.qr && !this._qrShown) { this._qrShown = true; this._qrAt = Date.now(); clearInterval(this._qrTick); this._qrTick = setInterval(() => { if (Date.now() - this._qrAt >= 300000) this.closeQR(); else this.forceUpdate(); }, 1000); requestAnimationFrame(() => this.drawQR()); }
+    if (!was && this.state.qr && !this._qrShown) { this._qrShown = true; this._qrAt = Date.now(); clearInterval(this._qrTick); this._qrTick = setInterval(() => {
+      if (Date.now() - this._qrAt >= 300000) { this.closeQR(); return; }
+      this._tk = (this._tk || 0) + 1;
+      if (this._tk % 4 === 0) this.refresh();                                            // ¿el cajero ya sumó el sello?
+      if (this._qrDrawn && window.FP.ventana() !== this._qrWin) this.drawQR(0, true);    // el QR se renueva solo
+      this.forceUpdate();
+    }, 1000); this._qrDrawn = false; requestAnimationFrame(() => this.drawQR()); }
     if (!this.state.qr) { this._qrShown = false; clearInterval(this._qrTick); this._qrTick = null; }
   }
 
@@ -360,7 +381,7 @@ class Component extends DCLogic {
     this.setState({ vPhase: 'in', vDragging: false, vAnim: 'in', vdy: 0 });
     setTimeout(() => this.setState({ vPhase: 'scan' }), 600);
     setTimeout(() => this.setState({ vAnim: 'out', vPhase: 'out' }), 1950);
-    setTimeout(() => { const n = String(100000 + Math.floor(Math.random() * 900000)); this.setState({ vPhase: null, vAnim: null, vCopy: null, vdy: 0, qr: true, flipped: true, code: n.slice(0, 3) + ' ' + n.slice(3) }); }, 2650);
+    setTimeout(() => { const c = window.FP && window.FP.cred(); this.setState({ vPhase: null, vAnim: null, vCopy: null, vdy: 0, qr: true, flipped: true, code: c ? this.fmtCode(c.codigo6) : this.state.code }); }, 2650);
   }
   simulateScan() {
     this.closeQR(() => {
@@ -368,23 +389,21 @@ class Component extends DCLogic {
       else this.addStamp();
     });
   }
-  drawQR(tries) {
+  // El QR es REAL y cambia solo (ventana de unos minutos). `quiet`: redibujo de la rotación, sin animación.
+  drawQR(tries, quiet) {
     const cv = this.qrRef.current;
-    if (!cv) { if ((tries || 0) < 25) setTimeout(() => this.drawQR((tries || 0) + 1), 60); return; }
-    const qi = this._qrImg || (this._qrImg = new Image());
-    if (!qi.complete || !qi.naturalWidth) {
-      qi.onload = () => this.drawQR();
-      if (!qi.src) qi.src = 'assets/qr-fp.png';
-      return;
-    }
-    const o = document.createElement('canvas'); o.width = 220; o.height = 220;
-    const oc = o.getContext('2d');
-    oc.fillStyle = '#ffffff'; oc.fillRect(0, 0, 220, 220);
-    oc.imageSmoothingEnabled = false;
-    oc.drawImage(qi, 6, 6, 208, 208);
-    // grabado línea por línea
+    if (!cv) { if ((tries || 0) < 25) setTimeout(() => this.drawQR((tries || 0) + 1, quiet), 60); return; }
+    window.FP.qrText().then(texto => {
+      const o = window.FP.qrCanvas(texto, 220);
+      this._qrData = o.toDataURL('image/png'); this._qrWin = window.FP.ventana(); this._qrDrawn = true;
+      this.drawQRAnim(cv, o, quiet);
+      this.forceUpdate();
+    }).catch(() => {});
+  }
+  drawQRAnim(cv, o, quiet) {
     const ctx = cv.getContext('2d');
     cancelAnimationFrame(this._qra);
+    if (quiet) { ctx.drawImage(o, 0, 0, 220, 220); return; }
     const t0 = performance.now(), dur = 1350;
     const tick = t => {
       const p = Math.min(1, (t - t0) / dur);
@@ -414,17 +433,43 @@ class Component extends DCLogic {
   tiltEnd(key) { this.setState({ [key]: { x: 0, y: 0, on: false } }); }
   tTrans(t) { return t.on ? 'transform .09s ease-out' : 'transform .65s cubic-bezier(.22,1,.36,1)'; }
 
-  req() { return Math.min(8, Math.max(3, this.props.requiredStamps ?? 5)); }
+  req() { return Math.min(8, Math.max(3, this.state.meta || this.props.requiredStamps || 8)); }
+
+  // Estado real desde el servidor: sellos, descuento de bienvenida y premio. Los sellos los suma
+  // el cajero al escanear el QR; aquí solo se leen.
+  fmtCode(c) { return c ? String(c).slice(0, 3) + ' ' + String(c).slice(3) : ''; }
+  refresh() {
+    if (!window.FP || !window.FP.cred() || this._refreshing) return;
+    this._refreshing = true;
+    window.FP.estado().then(e => {
+      this._refreshing = false;
+      const s = this.state, meta = Math.min(8, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
+      const up = { meta, code: this.fmtCode(e.socio.codigo6), welcome: (e.cupon && e.cupon.estado === 'activo') ? (e.cupon.descripcion || '') : '', sorteoTxt: e.sorteoTexto || '' };
+      up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ': pídelo en caja en esta compra'
+        : (e.sorteo ? '🎟️ Participas en el sorteo mensual de una giftcard' : '');
+      const subio = n > s.stamps;
+      if (n !== s.stamps) { up.stamps = n; up.justStamped = subio ? n - 1 : -1; this._rewardOff = false; }
+      const premio = !!e.puedeCanjear && !this._rewardOff;
+      if (premio && !s.reward) up.reward = true; else if (!e.puedeCanjear && s.reward) up.reward = false;
+      this.persist({ stamps: n });
+      const aplicar = () => { this.setState(up); if (up.reward) setTimeout(() => this.startConfetti(4200), 600); };
+      if (subio && s.qr) this.closeQR(() => { up.flipped = true; aplicar(); });
+      else aplicar();
+    }).catch(() => { this._refreshing = false; });
+  }
 
   componentDidMount() {
     this.cards.forEach(c => { const im = new Image(); im.src = c.img; });
-    this._qrImg = new Image(); this._qrImg.src = 'assets/qr-fp.png';
     try {
-      const s = JSON.parse(localStorage.getItem(this.KEY) || 'null');
-      if (s && s.done) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', stamps: Math.min(s.stamps || 0, this.req()) });
+      const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'), c = window.FP.cred();
+      // Solo cuenta como registrada si el servidor le dio su tarjeta (codigo + clave).
+      if (s && s.done && c) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', stamps: Math.min(s.stamps || 0, this.req()), meta: c.meta || 8, code: this.fmtCode(c.codigo6) });
     } catch (e) {}
+    this.refresh();
+    this._vis = () => { if (!document.hidden) this.refresh(); };
+    document.addEventListener('visibilitychange', this._vis);
   }
-  componentWillUnmount() { this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
+  componentWillUnmount() { document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
 
   persist(extra) {
     const { sel, name, email, dob, stamps } = this.state;
@@ -490,10 +535,20 @@ class Component extends DCLogic {
   dock() {
     this.setState({ docking: true, dragging: false, mode: 'pull', pressed: false });
     requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ dockAnim: 'in' })));
+    // Mientras corre la animación se crea la tarjeta de verdad en el servidor.
+    const s0 = this.state;
+    const reg = window.FP.cred() ? Promise.resolve() : window.FP.registrar({ nombre: s0.name, email: s0.email, tarjeta: this.cards[s0.sel].id, acepta: !!s0.consent, sorteo: !!s0.sorteo });
     setTimeout(() => {
-      this.persist({ stamps: 0 });
-      this.go('celebrate', { docking: false, dockCopy: null, dockAnim: null, dy: 0, dx: 0, mode: null });
-      setTimeout(() => this.startConfetti(4200), 600);
+      reg.then(() => {
+        const c = window.FP.cred();
+        this.persist({ stamps: 0 });
+        this.go('celebrate', { docking: false, dockCopy: null, dockAnim: null, dy: 0, dx: 0, mode: null, meta: c ? c.meta : 8, code: c ? this.fmtCode(c.codigo6) : '' });
+        setTimeout(() => this.startConfetti(4200), 600);
+        setTimeout(() => this.refresh(), 500);
+      }).catch(err => {
+        alert(err && err.message ? err.message : 'No se pudo crear tu tarjeta. Revisa tu conexión e intenta de nuevo.');
+        this.setState({ docking: false, dockAnim: null, dockCopy: null, dy: 0, dx: 0, mode: null });
+      });
     }, 1030);
   }
 
@@ -645,6 +700,9 @@ class Component extends DCLogic {
       onName: e => this.setState({ name: e.target.value }),
       onEmail: e => this.setState({ email: e.target.value }),
       onDob: e => this.setState({ dob: e.target.value }),
+      consent: !!s.consent, sorteo: !!s.sorteo,
+      onConsent: e => this.setState({ consent: !!e.target.checked }),
+      onSorteo: e => this.setState({ sorteo: !!e.target.checked }),
       submit: () => { if (this.canSubmit()) this.go('select'); },
       submitStyle: {
         width: '100%', padding: 16, borderRadius: 999, border: 'none',
@@ -786,9 +844,13 @@ class Component extends DCLogic {
       visitDown: e => this.startVisitDrag(e),
       qr: s.qr,
       qrClose: e => { e.stopPropagation(); this.closeQR(); },
-      demoScanOn: s.qr && (this.props.showDemo ?? true),
-      simulateScan: () => this.simulateScan(),
-      qrLine: 'Válido por ' + Math.floor(qrLeft / 60) + ':' + String(qrLeft % 60).padStart(2, '0'),
+      demoScanOn: false,
+      simulateScan: () => {},
+      qrDataUrl: this._qrData || '',
+      welcomeMain: s.welcome || 'Descuento de bienvenida',
+      welcomeSub: 'Pídelo en caja, en la compra que estás haciendo ahora.' + (s.sorteoTxt ? ' Además participas en el sorteo mensual: ' + s.sorteoTxt + '.' : '') + ' Cada visita suma un sello.',
+      perkLine: s.perk || '',
+      qrLine: 'Se renueva solo · muéstralo en caja',
       vDockLabel: s.vPhase === 'in' ? 'Lector listo' : s.vPhase === 'scan' ? 'Grabando tu código…' : s.vPhase === 'out' ? 'Código listo' : s.qr ? 'Código listo · muéstralo en caja' : vglow >= 1 ? 'Suelta para registrar tu visita' : 'Arrastra tu tarjeta al lector',
       vSlotStyle: { position: 'absolute', left: '50%', top: -1, width: 192, height: 2, transform: 'translateX(-50%)', background: 'rgba(125,184,255,' + (0.35 + 0.65 * vglow) + ')', boxShadow: '0 -2px 10px rgba(125,184,255,' + (0.3 + 0.6 * vglow) + ')', transition: 'background .25s ease' },
       vMouthGlow: { position: 'absolute', left: '4%', right: '4%', bottom: -2, height: '90%', background: 'radial-gradient(ellipse at 50% 100%, rgba(205,228,255,.95), rgba(125,184,255,.6) 30%, rgba(90,169,245,.2) 58%, rgba(90,169,245,0) 80%)', filter: 'blur(4px)', opacity: 0.45 + 0.55 * vglow, transition: 'opacity .3s ease', animation: s.vPhase === 'scan' ? 'hm-pulse 1.1s ease-in-out infinite' : 'none' },
@@ -810,7 +872,7 @@ class Component extends DCLogic {
       progressLine: s.stamps >= req ? 'Colección completa — premio de regalo' : s.stamps + ' de ' + req + ' visitas',
       holderCaps: (holder || 'Miembro').toUpperCase(),
       flipHint: s.qr ? 'Muestra el código o toca la tarjeta para ampliar el QR' : s.flipped ? 'Toca para ver el frente' : 'Toca la tarjeta para ver tus estampillas',
-      demoOn: this.props.showDemo ?? true,
+      demoOn: false,   // el botón "Reiniciar demo" ya no existe: la tarjeta es real y borrarla dejaría al cliente sin sus sellos
       addStamp: () => this.addStamp(),
       stampBtnStyle: {
         padding: '13px 30px', borderRadius: 999, border: '1px solid #00008b',
@@ -820,7 +882,8 @@ class Component extends DCLogic {
         opacity: s.stamps >= req && !s.reward ? 0.35 : 1, transition: 'opacity .3s',
       },
       reqStamps: req,
-      redeem: () => { this.persist({ stamps: 0 }); this.fade(this.screenEl('Recompensa'), 300, () => this.setState({ reward: false, stamps: 0, justStamped: -1, flipped: false })); },
+      // El premio se canjea en caja (el cajero descuenta los sellos en el servidor). Aquí solo se cierra el aviso.
+      redeem: () => { this._rewardOff = true; this.fade(this.screenEl('Recompensa'), 300, () => this.setState({ reward: false, flipped: false })); },
       reset: () => {
         try { localStorage.setItem(this.KEY, '{}'); } catch (e) {}
         this.go('intro', { name: '', email: '', dob: '', sel: 1, stamps: 0, justStamped: -1, reward: false, flipped: false, dx: 0, dy: 0, mode: null, docking: false, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false });
@@ -830,7 +893,7 @@ class Component extends DCLogic {
 
   canSubmit() {
     const s = this.state;
-    return s.name.trim().length >= 2 && /.+@.+\..+/.test(s.email) && !!s.dob;
+    return s.name.trim().length >= 2 && /.+@.+\..+/.test(s.email) && !!s.dob && !!s.consent;
   }
   addStamp() {
     const req = this.req(), s = this.state;
