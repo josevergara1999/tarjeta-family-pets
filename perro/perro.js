@@ -184,5 +184,6 @@
     };
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
+  // DESACTIVADO (fp-v13): las tarjetas nuevas no tienen fondo sin perro ni zona definida.
+  // if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
 })();

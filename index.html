@@ -296,8 +296,8 @@ class Component extends DCLogic {
   cards = [
     { id: 'aussie', name: 'Aussie', img: window.fpCardImg('1'), light: true, emblem: false },
     { id: 'golden', name: 'Golden', img: window.fpCardImg('2'), light: false, emblem: false },
-    { id: 'beagle', name: 'Beagle', img: window.fpCardImg('4'), light: true, emblem: false },
-    { id: 'pug', name: 'Pug', img: window.fpCardImg('3'), light: false, emblem: false },
+    { id: 'gato', name: 'Gato', img: window.fpCardImg('3'), light: false, emblem: false },
+    { id: 'gatonaranja', name: 'Gato naranja', img: window.fpCardImg('4'), light: true, emblem: false },
   ];
   state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '' }, this.saved());
   saved() {
@@ -601,7 +601,7 @@ class Component extends DCLogic {
         filter: 'drop-shadow(0 2px 8px rgba(0,0,40,.28))',
       },
       club: {
-        position: 'absolute', left: 0, right: 0, bottom: '7.5%', textAlign: 'center',
+        position: 'absolute', left: 0, right: 0, bottom: '7.5%', textAlign: 'center', display: 'none',
         color: col, fontFamily: 'Outfit,sans-serif', fontWeight: 400,
         fontSize: 12 * k, letterSpacing: (2.4 * k) + 'px', pointerEvents: 'none',
         transform: 'translate(' + (tx * 7) + 'px,' + (ty * 6) + 'px)', transition: tt,
@@ -610,7 +610,7 @@ class Component extends DCLogic {
   }
   engrave(light, size) {
     return {
-      position: 'absolute', left: 0, right: 0, top: '62.5%', textAlign: 'center',
+      position: 'absolute', left: 0, right: 0, top: '92%', textAlign: 'center',
       fontFamily: 'Outfit,sans-serif', fontWeight: 300, fontSize: size || 12,
       letterSpacing: '0.3em', textTransform: 'uppercase', pointerEvents: 'none',
       color: light ? 'rgba(20,20,94,.85)' : 'rgba(255,255,255,.92)',
