@@ -1,4 +1,5 @@
 {
+  "id": "/tarjeta-family-pets/?app=admin",
   "name": "Admin Family Pet's",
   "short_name": "Admin FP",
   "start_url": "./",

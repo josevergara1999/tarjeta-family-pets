@@ -11,30 +11,65 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#05060B;color:#f2f4fa;font-family:-apple-system,Segoe UI,Roboto,Inter,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:18px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
-.sub{color:#8e93a6;font-size:14px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
-.tabs button{background:#12162a;border:0;color:#c8cde0;padding:10px 16px;border-radius:99px;cursor:pointer;font:inherit}
-.tabs button.on{background:#6FE7F2;color:#05060B;font-weight:700}
-.card{background:#0e1220;border-radius:16px;padding:16px;margin-bottom:14px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.kpi b{display:block;font-size:28px}.kpi span{color:#8e93a6;font-size:13px}
+:root{--az:#1c2a8a;--az2:#2f44d6;--bg:#eef1f9;--tx:#1a1f36;--mu:#6b7390;--bd:#e3e7f3;--ok:#14935f;--mal:#d23b4f;--am:#c98a0b}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,Segoe UI,Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.top{background:linear-gradient(135deg,#141f6e,#2f44d6);color:#fff;padding:18px 18px 64px}
+.top .in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top img{height:38px;filter:brightness(0) invert(1)}.top .ttl{flex:1;min-width:160px}
+.top h1{font-size:20px;margin:0}.top .sub{color:#cfd6ff;font-size:13px}
+.top .acc{display:flex;gap:8px;flex-wrap:wrap}
+.top a.pill{background:rgba(255,255,255,.16);color:#fff;text-decoration:none;padding:9px 14px;border-radius:99px;font-size:14px;font-weight:600}
+.top a.pill:hover{background:rgba(255,255,255,.28)}
+.wrap{max-width:1000px;margin:-46px auto 40px;padding:0 14px}
+.wrap.solo{margin-top:30px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 4px}h3{font-size:14px;margin:0 0 6px}
+.sub{color:var(--mu);font-size:14px}
+.nav{display:flex;gap:4px;overflow-x:auto;background:#fff;border-radius:16px;padding:6px;box-shadow:0 6px 22px rgba(28,42,138,.12);margin-bottom:16px}
+.nav button{flex:1;white-space:nowrap;background:none;border:0;color:var(--mu);padding:11px 12px;border-radius:11px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;display:flex;gap:7px;align-items:center;justify-content:center}
+.nav button.on{background:var(--az);color:#fff}
+.nav button:not(.on):hover{background:#f0f3fc}
+.card{background:#fff;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(28,42,138,.06)}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(28,42,138,.06);margin:0}
+.kpi .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;margin-bottom:10px}
+.kpi b{display:block;font-size:30px;line-height:1}.kpi span{color:var(--mu);font-size:13px}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:#f6f8fe;border:1px solid var(--bd)}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--az);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.step.hecho .n{background:var(--ok)}.step.hecho{opacity:.75}
+.step div{flex:1;font-size:14px}.step b{display:block}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #1b2038}th{color:#8e93a6;font-weight:600}
-input,select,textarea{font:inherit;background:#05060B;color:#fff;border:1px solid #2a3350;border-radius:10px;padding:10px;width:100%}
-label{display:block;font-size:13px;color:#8e93a6;margin:10px 0 4px}
-button.b{background:#6FE7F2;color:#05060B;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
-button.g{background:#1b2038;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.msg{padding:10px 14px;border-radius:10px;margin-bottom:12px}.msg.e{background:#4a1c24;color:#ffb3bd}.msg.g{background:#12402f;color:#9df0c8}
-.url{font-family:monospace;background:#05060B;padding:6px 10px;border-radius:8px;word-break:break-all;display:inline-block}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--bd)}
+th{color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e3e8ff;color:var(--az);font-weight:700;margin-right:10px;vertical-align:middle}
+.bar{height:8px;background:#e8ecf8;border-radius:9px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--az2),#6fa8ff)}
+.tag{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.t-alta{background:#e3e8ff;color:var(--az)}.t-sello{background:#dff5ea;color:var(--ok)}.t-canje{background:#fff1d6;color:var(--am)}.t-cupon{background:#f3e3ff;color:#8a3fd1}.t-ajuste{background:#eceef5;color:var(--mu)}
+.t-on{background:#dff5ea;color:var(--ok)}.t-off{background:#fde3e6;color:var(--mal)}
+input,select,textarea{font:inherit;background:#f6f8fe;color:var(--tx);border:1.5px solid var(--bd);border-radius:12px;padding:11px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--az2);background:#fff}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.help{font-size:12px;color:var(--mu);margin-top:4px}
+button.b{background:var(--az);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+button.b:hover{background:var(--az2)}
+button.g,a.g{background:#eef1fb;color:var(--az);border:0;border-radius:10px;padding:9px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+button.g:hover,a.g:hover{background:#dfe5fa}
+button.d{background:#fde3e6;color:var(--mal)}
+a.big{display:inline-block;background:var(--az);color:#fff;text-decoration:none;padding:14px 22px;border-radius:14px;font-weight:700;font-size:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.msg{padding:12px 16px;border-radius:12px;margin-bottom:14px;font-weight:600}.msg.e{background:#fde3e6;color:#9c2434}.msg.g{background:#dff5ea;color:#0d6e47}
+.url{font-family:monospace;font-size:13px;background:#f6f8fe;border:1px solid var(--bd);padding:8px 12px;border-radius:10px;word-break:break-all;display:block;margin:6px 0}
 .tbl{overflow-x:auto}
+.vacio{text-align:center;color:var(--mu);padding:26px 10px}
+.sec{border-top:1px solid var(--bd);margin-top:18px;padding-top:6px}
+.login{max-width:380px;margin:0 auto}
+@media(max-width:600px){.nav button{flex:none}.top .acc{width:100%}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app">Cargando…</div>
+<div id="app"><div class="wrap solo"><div class="card">Cargando…</div></div></div>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -73,17 +108,17 @@ async function cargar() {
 function pintar() {
   const m = S.msg ? `<div class="msg ${S.msg.g ? "g" : "e"}">${esc(S.msg.t)}</div>` : "";
   let h = "";
-  if (S.v === "login") h = `<h1>Administración</h1><div class="sub">Entra con tu correo y contraseña</div>${m}
-    <div class="card" style="max-width:360px"><label>Correo</label><input id="u" type="email" autocapitalize="none" autocomplete="username" value="${esc(S.u || "")}"><label>Contraseña</label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
-    <p><button class="b" onclick="login()">Entrar</button></p></div>`;
-  else if (S.v === "clave") h = `<h1>Cambia tu contraseña</h1><div class="sub">Por seguridad, antes de seguir hay que cambiar la de fábrica (mínimo 8 caracteres).</div>${m}
+  if (S.v === "login") h = `<div class="card login"><h2>Bienvenido</h2><div class="sub">Entra con tu correo y contraseña</div>${m}
+    <div><label>Correo</label><input id="u" type="email" autocapitalize="none" autocomplete="username" value="${esc(S.u || "")}"><label>Contraseña</label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+    <p><button class="b" style="width:100%" onclick="login()">Entrar</button></p></div></div>`;
+  else if (S.v === "clave") h = `<div class="card login"><h2>Cambia tu contraseña</h2><div class="sub">Por seguridad, antes de seguir hay que cambiar la de fábrica (mínimo 8 caracteres).</div>${m}
     <div class="card" style="max-width:360px"><label>Usuario</label><input id="u" autocapitalize="none"><label>Contraseña actual</label><input id="p" type="password">
-    <label>Contraseña nueva</label><input id="n" type="password"><p><button class="b" onclick="cambiarClave()">Cambiar</button></p></div>`;
+    <label>Contraseña nueva</label><input id="n" type="password"><p><button class="b" onclick="cambiarClave()">Cambiar</button></p></div></div>`;
   else if (S.v === "empresa") h = `<h1>Elige la empresa</h1>${m}<div class="card" style="max-width:360px"><label>Id de la empresa</label><input id="cid"><p><button class="b" onclick="set({cid:$('#cid').value});cargar()">Abrir</button></p></div>`;
   else if (S.v === "sinprograma") h = vistaCrear(m);
   else if (S.v === "error") h = `<h1>No se pudo cargar</h1>${m}<button class="b" onclick="cargar()">Reintentar</button>`;
   else if (S.v === "main") h = vistaMain(m);
-  $("#app").innerHTML = h;
+  $("#app").innerHTML = S.v === "main" ? h : `<div class="top"><div class="in"><img src="../assets/fp-logo.png" alt=""><div class="ttl"><h1>Family Pet's</h1><div class="sub">Panel de administración</div></div></div></div><div class="wrap">${h}</div>`;
 }
 
 function vistaCrear(m) {
@@ -98,54 +133,92 @@ function vistaCrear(m) {
 
 function vistaMain(m) {
   const d = S.d, p = d.programa, t = d.totales;
-  const tabs = [["resumen", "Resumen"], ["clientes", "Clientes"], ["cajeros", "Cajeros"], ["sorteo", "Sorteo"], ["ajustes", "Ajustes"], ["cuenta", "Mi cuenta"]];
-  const base = location.origin;
+  const tabs = [["resumen", "🏠", "Resumen"], ["clientes", "👥", "Clientes"], ["escaner", "📷", "Escáner"], ["cajeros", "🧑‍💼", "Cajeros"], ["sorteo", "🎁", "Sorteo"], ["ajustes", "⚙️", "Ajustes"], ["cuenta", "🔐", "Mi cuenta"]];
+  const ini = n => esc((String(n || "?").trim()[0] || "?").toUpperCase());
+  const vacio = x => `<div class="vacio">${x}</div>`;
+  const tipo = { alta: ["Se inscribió", "alta"], sello: ["Sello", "sello"], canje: ["Premio canjeado", "canje"], cupon: ["Descuento usado", "cupon"], ajuste: ["Ajuste", "ajuste"] };
+  const cajerosAct = d.cajeros.filter(c => c.activo).length;
   let cuerpo = "";
-  if (S.tab === "resumen") cuerpo = `<div class="kpis">
-      ${[["Clientes", t.socios], ["Sellos (últimos mov.)", t.sellos], ["Premios canjeados", t.canjes], ["Descuentos usados", t.cuponesUsados], ["Descuentos sin usar", t.cuponesActivos]].map(k => `<div class="card kpi"><b>${k[1]}</b><span>${k[0]}</span></div>`).join("")}</div>
-    <div class="card"><h2>Direcciones</h2>
-      <div class="sub">Tarjeta del cliente</div><span class="url">${esc(DIR.tarjeta)}</span>
-      <div class="sub" style="margin-top:10px">Escáner del mesón (instalar en el otro celular)</div><span class="url">${esc(DIR.caja)}</span></div>
-    <div class="card"><h2>Últimos movimientos</h2><div class="tbl"><table><tr><th>Fecha</th><th>Cliente</th><th>Qué</th><th>Cajero</th></tr>
-      ${d.eventos.slice(0, 40).map(e => `<tr><td>${fecha(e.created_at)}</td><td>${esc(e.socio)}</td><td>${esc({ alta: "Se inscribió", sello: "Sello", canje: "Premio canjeado", cupon: "Descuento usado", ajuste: "Ajuste" }[e.tipo] || e.tipo)}</td><td>${esc(e.cajero || "-")}</td></tr>`).join("")}</table></div></div>`;
-  if (S.tab === "clientes") cuerpo = `<div class="card tbl"><table><tr><th>Cliente</th><th>Código</th><th>Teléfono</th><th>Sellos</th><th>Canjes</th><th>Inscrito</th><th>Última visita</th></tr>
-      ${d.socios.map(s => `<tr><td>${esc(s.nombre)}</td><td>${esc(s.codigo6)}</td><td>${esc(s.telefono || s.email || "-")}</td><td>${s.saldo}/${p.meta}</td><td>${s.canjes}</td><td>${fecha(s.created_at)}</td><td>${fecha(s.ultima_visita)}</td></tr>`).join("")}</table></div>`;
-  if (S.tab === "cajeros") cuerpo = `<div class="card"><h2>Cajeros</h2><div class="tbl"><table><tr><th>Nombre</th><th>Estado</th><th>Último ingreso</th><th></th></tr>
-      ${d.cajeros.map(c => `<tr><td>${esc(c.nombre)}</td><td>${c.activo ? "Activo" : "Dado de baja"}</td><td>${fecha(c.ultimo_login)}</td>
-      <td><button class="g" onclick="cajeroActivo('${c.id}',${!c.activo})">${c.activo ? "Dar de baja" : "Reactivar"}</button> <button class="g" onclick="cajeroPin('${c.id}')">Cambiar PIN</button></td></tr>`).join("")}</table></div></div>
-    <div class="card"><h2>Nuevo cajero</h2><div class="row"><div><label>Nombre</label><input id="cn"></div><div><label>PIN de 6 dígitos</label><input id="cp" inputmode="numeric" maxlength="6"></div></div>
-      <p><button class="b" onclick="cajeroNuevo()">Crear</button></p></div>`;
+
+  if (S.tab === "resumen") {
+    const pasos = [
+      [cajerosAct > 0, "Crea un cajero", "Es quien usa el escáner en el mesón. Le pones un PIN de 6 dígitos.", "cajeros", "Crear cajero"],
+      [false, "Instala el escáner en el celular del mesón", "Ábrelo en ese celular y elige “Agregar a pantalla de inicio”.", "escaner", "Ver cómo"],
+      [t.socios > 0, "Comparte la tarjeta con tus clientes", "Cuando se inscriban los verás en “Clientes”.", "clientes", "Ver clientes"]];
+    const nuevo = cajerosAct === 0 || t.socios === 0;
+    cuerpo = `${nuevo ? `<div class="card"><div class="hd"><div><h2>Primeros pasos</h2><div class="sub">Lo mínimo para empezar a sellar tarjetas</div></div></div><div class="steps">
+      ${pasos.map((x, k) => `<div class="step ${x[0] ? "hecho" : ""}"><span class="n">${x[0] ? "✓" : k + 1}</span><div><b>${x[1]}</b>${x[2]}</div><button class="g" onclick="set({tab:'${x[3]}',msg:null})">${x[4]}</button></div>`).join("")}</div></div>` : ""}
+    <div class="kpis">
+      ${[["👥", "#e3e8ff", "Clientes inscritos", t.socios], ["🐾", "#dff5ea", "Sellos entregados", t.sellos], ["🏆", "#fff1d6", "Premios canjeados", t.canjes], ["✅", "#f3e3ff", "Descuentos usados", t.cuponesUsados], ["🎟️", "#fde3e6", "Descuentos por usar", t.cuponesActivos]].map(k => `<div class="kpi"><div class="ic" style="background:${k[1]}">${k[0]}</div><b>${k[3]}</b><span>${k[2]}</span></div>`).join("")}</div>
+    <div class="card"><div class="hd"><div><h2>Últimos movimientos</h2><div class="sub">Lo que ha pasado en la tarjeta, de lo más nuevo a lo más antiguo</div></div><button class="g" onclick="cargar()">↻ Actualizar</button></div>
+      ${d.eventos.length ? `<div class="tbl"><table><tr><th>Cuándo</th><th>Cliente</th><th>Qué pasó</th><th>Cajero</th></tr>
+      ${d.eventos.slice(0, 40).map(e => { const x = tipo[e.tipo] || [e.tipo, "ajuste"]; return `<tr><td>${fecha(e.created_at)}</td><td>${esc(e.socio)}</td><td><span class="tag t-${x[1]}">${esc(x[0])}</span></td><td>${esc(e.cajero || "-")}</td></tr>`; }).join("")}</table></div>` : vacio("Todavía no hay movimientos.")}</div>`;
+  }
+
+  if (S.tab === "clientes") cuerpo = `<div class="card"><div class="hd"><div><h2>Clientes</h2><div class="sub">${d.socios.length} inscritos. El código de 6 dígitos es el que el cajero puede escribir si no puede escanear.</div></div></div>
+    ${d.socios.length ? `<div class="tbl"><table><tr><th>Cliente</th><th>Código</th><th>Contacto</th><th>Sellos</th><th>Premios</th><th>Última visita</th></tr>
+      ${d.socios.map(s => `<tr><td><span class="av">${ini(s.nombre)}</span>${esc(s.nombre)}</td><td><b style="letter-spacing:.12em">${esc(s.codigo6)}</b></td><td>${esc(s.telefono || s.email || "-")}</td>
+      <td><div class="bar"><i style="width:${Math.min(100, Math.round(100 * s.saldo / p.meta))}%"></i></div><div class="help">${s.saldo} de ${p.meta}</div></td><td>${s.canjes}</td><td>${fecha(s.ultima_visita)}</td></tr>`).join("")}</table></div>` : vacio("Aún no se inscribe ningún cliente.")}</div>`;
+
+  if (S.tab === "escaner") cuerpo = `<div class="card"><div class="hd"><div><h2>📷 Escáner del mesón</h2><div class="sub">Es la pantalla que usa el cajero para dar sellos, canjear premios y marcar descuentos.</div></div></div>
+      <p><a class="big" href="${esc(DIR.caja)}" target="_blank" rel="noopener">Abrir el escáner</a></p>
+      <div class="steps" style="margin-top:16px">
+        <div class="step"><span class="n">1</span><div><b>Abre este enlace en el celular del mesón</b><span class="url">${esc(DIR.caja)}</span></div><button class="g" onclick="copiar('${esc(DIR.caja)}')">Copiar</button></div>
+        <div class="step"><span class="n">2</span><div><b>Instálalo como app</b>En el menú del navegador elige “Instalar app” o “Agregar a pantalla de inicio”. Quedará como “Caja”.</div></div>
+        <div class="step"><span class="n">3</span><div><b>Entra con el PIN del cajero</b>${cajerosAct ? `Tienes ${cajerosAct} cajero${cajerosAct > 1 ? "s" : ""} activo${cajerosAct > 1 ? "s" : ""}.` : "Todavía no tienes cajeros."} <a href="#" onclick="set({tab:'cajeros',msg:null});return false" style="color:var(--az2);font-weight:600">${cajerosAct ? "Administrar cajeros" : "Crea el primero"}</a></div></div>
+        <div class="step"><span class="n">4</span><div><b>Escanea el QR del cliente</b>Si no se puede, escribe su código de 6 dígitos (lo ves en “Clientes”).</div></div></div></div>
+    <div class="card"><h3>Tarjeta del cliente</h3><div class="sub">Este es el enlace que le compartes a tus clientes.</div><span class="url">${esc(DIR.tarjeta)}</span>
+      <p style="margin-bottom:0"><a class="g" href="${esc(DIR.tarjeta)}" target="_blank" rel="noopener">Abrir tarjeta</a> <button class="g" onclick="copiar('${esc(DIR.tarjeta)}')">Copiar enlace</button></p></div>`;
+
+  if (S.tab === "cajeros") cuerpo = `<div class="card"><div class="hd"><div><h2>Cajeros</h2><div class="sub">Personas que pueden usar el escáner. Cada una entra con su PIN.</div></div></div>
+      ${d.cajeros.length ? `<div class="tbl"><table><tr><th>Nombre</th><th>Estado</th><th>Último ingreso</th><th></th></tr>
+      ${d.cajeros.map(c => `<tr><td><span class="av">${ini(c.nombre)}</span>${esc(c.nombre)}</td><td><span class="tag ${c.activo ? "t-on" : "t-off"}">${c.activo ? "Activo" : "Dado de baja"}</span></td><td>${fecha(c.ultimo_login)}</td>
+      <td style="white-space:nowrap"><button class="g" onclick="cajeroPin('${c.id}')">Cambiar PIN</button> <button class="g ${c.activo ? "d" : ""}" onclick="cajeroActivo('${c.id}',${!c.activo})">${c.activo ? "Dar de baja" : "Reactivar"}</button></td></tr>`).join("")}</table></div>` : vacio("Aún no hay cajeros. Crea el primero aquí abajo.")}</div>
+    <div class="card"><h2>Nuevo cajero</h2><div class="sub">El PIN son 6 números y no puede repetirse con otro cajero.</div><div class="row"><div><label>Nombre</label><input id="cn" placeholder="Ej: María"></div><div><label>PIN de 6 dígitos</label><input id="cp" inputmode="numeric" maxlength="6" placeholder="••••••"></div></div>
+      <p><button class="b" onclick="cajeroNuevo()">Crear cajero</button></p></div>`;
+
   if (S.tab === "sorteo") {
     const hoy = new Date(), mes = hoy.getFullYear() + "-" + String(hoy.getMonth() + 1).padStart(2, "0");
-    cuerpo = `<div class="card"><h2>Sorteo mensual</h2><div class="sub">${esc(p.sorteo_texto || "Sin texto de premio definido en Ajustes")}</div>
-      <p>Participan los clientes inscritos hasta el fin del mes elegido.</p>
-      <div class="row"><div><label>Mes</label><input id="mes" type="month" value="${mes}"></div></div>
-      <p><button class="b" onclick="sortear()">Sortear</button></p></div>
-      <div class="card"><h2>Ganadores</h2><div class="tbl"><table><tr><th>Mes</th><th>Ganador</th><th>Teléfono</th><th>Participantes</th><th>Entregado</th></tr>
-      ${d.sorteos.map(x => `<tr><td>${esc(x.mes)}</td><td>${esc(x.ganador)}</td><td>${esc(x.telefono || "-")}</td><td>${x.participantes}</td><td><input type="checkbox" ${x.entregado ? "checked" : ""} style="width:auto" onchange="entregado('${x.id}',this.checked)"></td></tr>`).join("")}</table></div></div>`;
+    cuerpo = `<div class="card"><h2>🎁 Sorteo mensual</h2><div class="sub">Premio: <b>${esc(p.sorteo_texto || "sin definir (se cambia en Ajustes)")}</b>. ${p.sorteo_activo ? "" : "El sorteo está desactivado."}</div>
+      <p class="sub">Participan los clientes inscritos hasta el fin del mes elegido. Cada mes se sortea una sola vez.</p>
+      <div class="row"><div><label>Mes a sortear</label><input id="mes" type="month" value="${mes}"></div></div>
+      <p><button class="b" onclick="sortear()">Sortear ahora</button></p></div>
+      <div class="card"><h2>Ganadores</h2>${d.sorteos.length ? `<div class="tbl"><table><tr><th>Mes</th><th>Ganador</th><th>Teléfono</th><th>Participantes</th><th>Premio entregado</th></tr>
+      ${d.sorteos.map(x => `<tr><td>${esc(x.mes)}</td><td><b>${esc(x.ganador)}</b></td><td>${esc(x.telefono || "-")}</td><td>${x.participantes}</td><td><input type="checkbox" ${x.entregado ? "checked" : ""} style="width:20px;height:20px" onchange="entregado('${x.id}',this.checked)"></td></tr>`).join("")}</table></div>` : vacio("Todavía no se ha hecho ningún sorteo.")}</div>`;
   }
-  if (S.tab === "cuenta") cuerpo = `<div class="card" style="max-width:420px"><h2>Cambiar contraseña</h2><div class="sub">Mínimo 10 caracteres. Al cambiarla se cierran las demás sesiones.</div>
-      <label>Contraseña actual</label><input id="pa" type="password" autocomplete="current-password"><label>Contraseña nueva</label><input id="pn" type="password" autocomplete="new-password">
-      <p><button class="b" onclick="cambiarPass()">Cambiar</button> <button class="g" onclick="salirAdmin()">Cerrar sesión</button></p></div>`;
-  if (S.tab === "ajustes") cuerpo = `<div class="card"><h2>Reglas</h2><div class="row">
-      <div><label>Nombre del programa</label><input id="a_nombre" value="${esc(p.nombre)}"></div>
-      <div><label>Premio por sellos</label><input id="a_premio" value="${esc(p.premio)}"></div>
-      <div><label>Sellos para el premio</label><input id="a_meta" type="number" value="${p.meta}"></div>
-      <div><label>Horas mínimas entre sellos</label><input id="a_horas" type="number" value="${p.min_horas}"></div>
-      <div><label>Segundos que dura el QR</label><input id="a_qr" type="number" value="${p.qr_segundos}"></div>
-      <div><label>Texto del descuento de bienvenida</label><input id="a_bt" value="${esc(p.bienvenida_texto || "")}"></div>
-      <div><label>Descuento de bienvenida</label><select id="a_ba"><option value="1" ${p.bienvenida_activa ? "selected" : ""}>Activado</option><option value="0" ${p.bienvenida_activa ? "" : "selected"}>Desactivado</option></select></div>
-      <div><label>Sorteo mensual</label><select id="a_sa"><option value="1" ${p.sorteo_activo ? "selected" : ""}>Activado</option><option value="0" ${p.sorteo_activo ? "" : "selected"}>Desactivado</option></select></div>
-      <div><label>Premio del sorteo</label><input id="a_st" value="${esc(p.sorteo_texto || "")}"></div>
-      <div><label>Programa</label><select id="a_act"><option value="1" ${p.activo ? "selected" : ""}>Activo</option><option value="0" ${p.activo ? "" : "selected"}>Pausado</option></select></div></div>
-      <p><button class="b" onclick="guardarAjustes()">Guardar</button></p></div>
-      <div class="card"><h2>Diseños de tarjeta que puede elegir el cliente</h2><div class="sub">Una línea por diseño: <code>id | nombre | url de la imagen | claro o oscuro</code></div>
-      <textarea id="a_tj" rows="6">${esc((p.tarjetas || []).map(t => [t.id, t.nombre, t.img, t.claro ? "claro" : "oscuro"].join(" | ")).join("\n"))}</textarea>
-      <p><button class="b" onclick="guardarTarjetas()">Guardar diseños</button></p></div>`;
 
-  return `<h1>${esc(p.nombre)}</h1><div class="sub">Administración de fidelización</div>${m}
-    <div class="tabs">${tabs.map(t => `<button class="${S.tab === t[0] ? "on" : ""}" onclick="set({tab:'${t[0]}',msg:null})">${t[1]}</button>`).join("")}<button onclick="cargar()">↻ Actualizar</button></div>${cuerpo}`;
+  if (S.tab === "cuenta") cuerpo = `<div class="card" style="max-width:440px"><h2>Cambiar contraseña</h2><div class="sub">Mínimo 10 caracteres. Al cambiarla se cierran las demás sesiones.</div>
+      <label>Contraseña actual</label><input id="pa" type="password" autocomplete="current-password"><label>Contraseña nueva</label><input id="pn" type="password" autocomplete="new-password">
+      <p><button class="b" onclick="cambiarPass()">Cambiar contraseña</button> <button class="g" onclick="salirAdmin()">Cerrar sesión</button></p></div>`;
+
+  if (S.tab === "ajustes") {
+    const sel = (id, v, a, b) => `<select id="${id}"><option value="1" ${v ? "selected" : ""}>${a}</option><option value="0" ${v ? "" : "selected"}>${b}</option></select>`;
+    cuerpo = `<div class="card"><h2>Ajustes del programa</h2><div class="sub">Lo que cambies aquí se aplica a las tarjetas de todos los clientes.</div>
+      <h3 style="margin-top:18px">⭐ Sellos y premio</h3><div class="row">
+      <div><label>Nombre del programa</label><input id="a_nombre" value="${esc(p.nombre)}"></div>
+      <div><label>Premio al completar los sellos</label><input id="a_premio" value="${esc(p.premio)}"></div>
+      <div><label>Sellos necesarios para el premio</label><input id="a_meta" type="number" value="${p.meta}"></div>
+      <div><label>Horas mínimas entre un sello y otro</label><input id="a_horas" type="number" value="${p.min_horas}"><div class="help">Evita que alguien sume dos sellos en la misma visita.</div></div>
+      <div><label>Segundos que dura el código QR</label><input id="a_qr" type="number" value="${p.qr_segundos}"></div>
+      <div><label>Estado del programa</label>${sel("a_act", p.activo, "Activo", "Pausado")}</div></div>
+      <div class="sec"><h3 style="margin-top:14px">🎟️ Descuento de bienvenida</h3><div class="row">
+      <div><label>Descuento de bienvenida</label>${sel("a_ba", p.bienvenida_activa, "Activado", "Desactivado")}</div>
+      <div><label>Texto del descuento</label><input id="a_bt" value="${esc(p.bienvenida_texto || "")}"><div class="help">Ej: 10% de descuento en tu primera compra</div></div></div></div>
+      <div class="sec"><h3 style="margin-top:14px">🎁 Sorteo mensual</h3><div class="row">
+      <div><label>Sorteo mensual</label>${sel("a_sa", p.sorteo_activo, "Activado", "Desactivado")}</div>
+      <div><label>Premio del sorteo</label><input id="a_st" value="${esc(p.sorteo_texto || "")}"></div></div></div>
+      <p style="margin-bottom:0"><button class="b" onclick="guardarAjustes()">Guardar cambios</button></p></div>
+      <div class="card"><h2>Diseños de tarjeta</h2><div class="sub">Opciones avanzadas: los diseños que puede elegir el cliente. Una línea por diseño: <code>id | nombre | url de la imagen | claro o oscuro</code></div>
+      <textarea id="a_tj" rows="6" style="margin-top:10px;font-family:monospace;font-size:13px">${esc((p.tarjetas || []).map(t => [t.id, t.nombre, t.img, t.claro ? "claro" : "oscuro"].join(" | ")).join("\n"))}</textarea>
+      <p style="margin-bottom:0"><button class="b" onclick="guardarTarjetas()">Guardar diseños</button></p></div>`;
+  }
+
+  return `<div class="top"><div class="in"><img src="../assets/fp-logo.png" alt=""><div class="ttl"><h1>${esc(p.nombre)}</h1><div class="sub">Panel de administración</div></div>
+      <div class="acc"><a class="pill" href="${esc(DIR.caja)}" target="_blank" rel="noopener">📷 Abrir escáner</a><a class="pill" href="${esc(DIR.tarjeta)}" target="_blank" rel="noopener">💳 Ver tarjeta</a></div></div></div>
+    <div class="wrap"><div class="nav">${tabs.map(t => `<button class="${S.tab === t[0] ? "on" : ""}" onclick="set({tab:'${t[0]}',msg:null})"><span>${t[1]}</span>${t[2]}</button>`).join("")}</div>${m}${cuerpo}</div>`;
 }
+
+function copiar(u) { (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => ok("Enlace copiado"), () => mal("No se pudo copiar, selecciónalo a mano")); }
 
 function salirAdmin() { sessionStorage.removeItem("fp_admin_token"); set({ v: "login", msg: null, d: null }); }
 async function cambiarPass() {
