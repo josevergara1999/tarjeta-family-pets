@@ -23,6 +23,7 @@ button.ok{background:#1fa971}
 button.gold{background:#d99a1f}
 button:disabled{opacity:.4}
 input{font:inherit;width:100%;padding:16px;border-radius:14px;border:2px solid #2a3350;background:#0b0f1a;color:#fff;font-size:26px;text-align:center;letter-spacing:.35em}
+.spin{width:34px;height:34px;border:4px solid #2a3350;border-top-color:#3b6cff;border-radius:50%;margin:14px auto;animation:gi .8s linear infinite}@keyframes gi{to{transform:rotate(360deg)}}.cargando{text-align:center;color:#9fb0d8;font-size:15px;margin:8px 0 14px}.pad.off{opacity:.45;pointer-events:none}
 .pin{display:flex;gap:10px;justify-content:center;margin:6px 0 16px}
 .pin i{width:16px;height:16px;border-radius:50%;background:#2a3350}.pin i.on{background:#3b6cff}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -49,7 +50,7 @@ const TK = "fp_caja_token_" + slug;
 document.getElementById("mf").href = "manifest.webmanifest";
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let S = { vista: "cargando", pin: "", yo: null, socio: null, ident: null, msg: null, cam: false };
+let S = { vista: "cargando", pin: "", yo: null, socio: null, ident: null, msg: null, cam: false, carg: false };
 let stream = null, scanTimer = null, busy = false;
 
 async function api(path, body) {
@@ -65,7 +66,7 @@ function aviso(t, tipo) { set({ msg: { t, tipo } }); }
 
 async function iniciar() {
   try { const yo = await api("/api/fp/caja/yo"); set({ yo, vista: "buscar" }); }
-  catch { set({ vista: "pin" }); }
+  catch (e) { set({ vista: "pin", carg: false, msg: e.status === 401 ? null : { t: "No se pudo entrar: " + e.message, tipo: "e" } }); }
 }
 
 function pintar() {
@@ -74,8 +75,9 @@ function pintar() {
   if (S.vista === "cargando") h = `<div class="sub">Cargando…</div>`;
   else if (S.vista === "pin") {
     h = `<h1>Caja</h1><div class="sub">Escribe tu PIN de 6 dígitos</div>${m}
+      ${S.carg ? `<div class="spin"></div><div class="cargando">Verificando PIN…</div>` : ""}
       <div class="pin">${[0,1,2,3,4,5].map(i => `<i class="${i < S.pin.length ? "on" : ""}"></i>`).join("")}</div>
-      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join("")}
+      <div class="pad ${S.carg ? "off" : ""}">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join("")}
       <button data-k="b">⌫</button><button data-k="0">0</button><button data-k="ok" class="pri">Entrar</button></div>`;
   } else if (S.vista === "buscar") {
     h = `<h1>${esc(S.yo.programa)}</h1><div class="sub">Atiende: ${esc(S.yo.cajero)}</div>${m}
@@ -124,8 +126,14 @@ document.addEventListener("click", async ev => {
 
 async function entrar() {
   if (S.pin.length !== 6 || busy) return; busy = true;
-  try { await api(`/api/fp/${slug}/caja/login`, { pin: S.pin }); S.pin = ""; S.msg = null; await iniciar(); }
-  catch (e) { S.pin = ""; aviso(e.message, "e"); }
+  S.msg = null; set({ carg: true });
+  try {
+    const r = await api(`/api/fp/${slug}/caja/login`, { pin: S.pin });
+    S.pin = "";
+    // Entra directo con lo que devolvió el login; los datos extra se completan después.
+    set({ carg: false, vista: "buscar", yo: { cajero: r.cajero, programa: r.programa }, msg: null });
+    api("/api/fp/caja/yo").then(yo => { if (S.vista === "buscar") S.yo = yo; }).catch(() => {});
+  } catch (e) { S.pin = ""; set({ carg: false, msg: { t: e.message, tipo: "e" } }); }
   busy = false;
 }
 
