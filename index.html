@@ -162,6 +162,8 @@ input[type="date"]{color-scheme:light}
     <div style="width:44px;height:1px;background:rgba(0,0,139,.35);margin:0 auto"></div>
     <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:21px;letter-spacing:.01em;color:#14145e;margin-top:14px">{{ welcomeMain }}</div>
     <div style="font-size:12.5px;font-weight:300;color:#565b8c;margin-top:5px;line-height:1.5">{{ welcomeSub }}</div>
+    <div style="margin:12px auto 0;padding:10px 0;border-radius:16px;background:rgba(0,0,139,.08);border:1.5px solid rgba(0,0,139,.25)"><div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:38px;letter-spacing:.14em;color:#00008b;line-height:1;padding-left:.14em">{{ welcomeCode }}</div></div>
+    <div style="font-size:11.5px;font-weight:400;color:#565b8c;margin-top:8px;line-height:1.4">{{ welcomeSorteo }}</div>
     <button onClick="{{ toHome }}" style="margin-top:20px;width:100%;padding:16px;border-radius:999px;border:none;background:#00008b;color:#f4f4ff;font-family:Outfit,sans-serif;font-size:13px;letter-spacing:2.2px;text-transform:uppercase;cursor:pointer;box-shadow:0 14px 30px -8px rgba(0,0,90,.5)">Ver mi tarjeta</button>
   </div>
 </div>
@@ -209,6 +211,7 @@ input[type="date"]{color-scheme:light}
           </div>
           <div style="font-size:11px;color:rgba(244,244,255,.6);margin-top:8px">{{ progressLine }}</div>
           <div style="font-size:10.5px;color:#7db8ff;margin-top:5px;line-height:1.35">{{ perkLine }}</div>
+          <div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;letter-spacing:.14em;color:#fff;margin-top:2px;line-height:1.1">{{ perkCode }}</div>
           <div style="display:flex;justify-content:space-between;margin-top:14px">
             <span style="font-size:9.5px;letter-spacing:2px;color:rgba(244,244,255,.5)">{{ holderCaps }}</span>
             <span style="font-size:9.5px;letter-spacing:2px;color:rgba(244,244,255,.35)">MIEMBRO 2026</span>
@@ -492,7 +495,7 @@ class Component extends DCLogic {
       this._refreshing = false;
       const s = this.state, meta = Math.min(8, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
       const up = { meta, code: this.fmtCode(e.socio.codigo6), welcome: (e.cupon && e.cupon.estado === 'activo') ? (e.cupon.descripcion || '') : '', sorteoTxt: e.sorteoTexto || '' };
-      up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ' · en caja, código ' + this.fmtCode(e.socio.codigo6)
+      up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ' · en caja, muestra este código'
         : (e.sorteo ? '🎟️ Participas en el sorteo mensual de una giftcard' : '');
       const subio = n > s.stamps;
       if (n !== s.stamps) { up.stamps = n; up.justStamped = subio ? n - 1 : -1; this._rewardOff = false; }
@@ -675,6 +678,7 @@ class Component extends DCLogic {
     const glow = s.docking ? 1 : (s.mode === 'pull' ? Math.min(s.dy / 200, 1) : 0);
     const pos = s.sel - (s.mode === 'swipe' ? s.dx : 0) / 170;
     const chosen = this.cards[s.sel];
+    window.fpSel = s.sel;
 
     const cardItems = this.cards.map((c, i) => {
       const off = i - pos, a = Math.abs(off), isC = i === s.sel;
@@ -682,13 +686,13 @@ class Component extends DCLogic {
       let op = a > 2.6 ? 0 : 1;
       if (isC && pull) {
         const p = Math.min(s.dy / 200, 1);
-        tr = 'translate(-50%,-50%) translate(' + s.dx + 'px,' + s.dy + 'px) rotateZ(' + (s.dx * 0.05) + 'deg) scale(' + (1.05 - p * 0.12) + ')';
+        tr = 'translate(-50%,-50%) translate(' + s.dx + 'px,' + s.dy + 'px) scale(1.05)';
         z = 110;
       } else {
         const ry = Math.max(-42, Math.min(42, -off * 30));
         const sc = (isC && s.pressed) ? 1.05 : 1;
         tr = 'translate(-50%,-50%) translateX(' + (off * 148) + 'px) translateZ(' + (-a * 130) + 'px) rotateY(' + ry + 'deg) scale(' + sc + ')';
-        if (!isC) op = op * (1 - glow * 0.45);
+        
       }
       if (isC && s.dockCopy) op = 0;
       const trans = (s.docking && isC) ? 'none'
@@ -778,8 +782,8 @@ class Component extends DCLogic {
         transform: 'translate(-50%,-50%)', borderRadius: 16,
         border: '1.5px solid rgba(0,0,139,.5)', background: 'rgba(0,0,139,.05)',
         boxShadow: 'inset 0 0 26px rgba(0,0,139,.14)',
-        opacity: pull ? Math.min(s.dy / 70, 1) : 0,
-        transition: 'opacity .25s ease', zIndex: 5, pointerEvents: 'none',
+        opacity: 0,
+        transition: 'none', zIndex: 5, pointerEvents: 'none',
       },
       haloStyle: (() => {
         const hp = pull ? Math.min(s.dy / 200, 1) : 0;
@@ -789,7 +793,7 @@ class Component extends DCLogic {
           transform: 'translate(-50%,-50%) translate(' + hx + 'px,' + hy + 'px) scale(' + ((s.pressed || pull) ? 1.04 : 0.88) + ')',
           background: 'radial-gradient(closest-side, rgba(125,184,255,.55), rgba(125,184,255,.16) 55%, rgba(125,184,255,0) 74%)',
           filter: 'blur(13px)',
-          opacity: s.docking ? 0 : (s.pressed || pull) ? Math.max(0.35, 0.95 - hp * 0.5) : 0,
+          opacity: 0,
           transition: (s.dragging && s.mode) ? 'opacity .3s ease' : 'opacity .35s ease, transform .5s cubic-bezier(.22,1,.36,1)',
           zIndex: 20, pointerEvents: 'none',
         };
@@ -804,7 +808,7 @@ class Component extends DCLogic {
         const cx = rootW / 2 - 103 - dc.x;
         const tr = s.dockAnim === 'in' ? 'translate(' + cx + 'px,' + dist + 'px) scale(.96)'
           : s.dockAnim === 'back' ? 'translate(0px,0px) scale(1)'
-          : 'translate(' + s.dx + 'px,' + s.dy + 'px) scale(' + (1.05 - Math.min(s.dy / 200, 1) * 0.12) + ')';
+          : 'translate(' + s.dx + 'px,' + s.dy + 'px) scale(1.05)';
         return {
           position: 'absolute', left: dc.x, top: dc.y, width: 206, height: 336, borderRadius: 16,
           boxShadow: '0 26px 50px -18px rgba(0,0,70,.5)',
@@ -900,8 +904,11 @@ class Component extends DCLogic {
       simulateScan: () => this.simulateScan(),
       qrDataUrl: this._qrData || '',
       welcomeMain: s.welcome || 'Descuento de bienvenida',
-      welcomeSub: 'En caja, muestra tu código' + (s.code ? ': ' + s.code : '') + (s.sorteoTxt ? ' · Participas en el sorteo mensual' : ''),
+      welcomeSub: 'En caja, muestra este código',
+      welcomeCode: s.code || '',
+      welcomeSorteo: s.sorteoTxt ? 'Participas en el sorteo mensual' : '',
       perkLine: s.perk || '',
+      perkCode: s.perk ? (s.code || '') : '',
       qrLine: 'Se renueva solo · muéstralo en caja',
       vDockLabel: s.vPhase === 'in' ? 'Lector listo' : s.vPhase === 'scan' ? 'Grabando tu código…' : s.vPhase === 'out' ? 'Código listo' : s.qr ? 'Código listo · muéstralo en caja' : vglow >= 1 ? 'Suelta para registrar tu visita' : 'Arrastra tu tarjeta al lector',
       vSlotStyle: { position: 'absolute', left: '50%', top: -1, width: 192, height: 2, transform: 'translateX(-50%)', background: 'rgba(125,184,255,' + (0.35 + 0.65 * vglow) + ')', boxShadow: '0 -2px 10px rgba(125,184,255,' + (0.3 + 0.6 * vglow) + ')', transition: 'background .25s ease' },

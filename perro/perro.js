@@ -31,7 +31,7 @@
   // La app lo llama al armar las tarjetas (antes de que exista la pantalla).
   // Tarjetas guardadas con versiones anteriores (sin letras encima): se descartan.
   if (get('fp_cut_v') !== '2') {
-    ['fp_card_1', 'fp_card_2', 'fp_card_3', 'fp_card_4', 'fp_cut', 'fp_cut_wh', 'fp_cut_sc', 'fp_cut_pos'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    ['fp_card_1', 'fp_card_2', 'fp_card_3', 'fp_card_4', 'fp_cut', 'fp_cut_wh', 'fp_cut_sc', 'fp_cut_scs', 'fp_cut_pos'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   }
   window.fpCardImg = function (n) {
     return get('fp_card_' + n) || 'assets/fp-card-' + n + '.png';
@@ -42,7 +42,7 @@
   // Con foto propia, se ubica en la zona del animal de muestra, igual que en componer().
   window.fpCardLayers = function (n) {
     var bg = 'assets/fp-bg-' + n + '.jpg';
-    var cut = get('fp_cut'), wh = (get('fp_cut_wh') || '').split(','), sc = parseFloat(get('fp_cut_sc')) || 1;
+    var cut = get('fp_cut'), wh = (get('fp_cut_wh') || '').split(','), sc = 1; try { sc = (JSON.parse(get('fp_cut_scs') || '{}'))[n] || parseFloat(get('fp_cut_sc')) || 1; } catch (e) {}
     var cw = +wh[0], ch = +wh[1], z = ZONAS[n];
     var tx = 'assets/fp-tx-' + n + '.png';
     if (!cut || !cw || !ch || !z) return { bg: bg, an: 'assets/fp-an-' + n + '.png', tx: tx, box: { left: 0, top: 0, width: 100, height: 100 }, custom: false };
@@ -53,7 +53,7 @@
       box: { left: (z[0] + (zw - w) / 2 + (of[0] || 0)) / W * 100, top: (z[3] - h + (of[1] || 0)) / H * 100, width: w / W * 100, height: h / H * 100 } };
   };
 
-  var estado = { cut: null, scale: 1, urls: {}, off: {} };
+  var estado = { cut: null, sc: {}, urls: {}, off: {} };
 
   function cargarImg(src) {
     return new Promise(function (ok, no) {
@@ -145,8 +145,10 @@
     '#fp-pp button.b{flex:1;min-width:120px;border:0;border-radius:12px;padding:12px;font:600 14px Outfit,sans-serif;cursor:pointer;background:#00008b;color:#fff}' +
     '#fp-pp button.b.g{background:#dcdcf5;color:#14145e}' +
     '#fp-pp button.b[disabled]{opacity:.45}' +
-    '#fp-pp .tira{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}' +
-    '#fp-pp .tira canvas{height:300px;width:auto;cursor:grab;border-radius:12px;scroll-snap-align:center;box-shadow:0 6px 16px rgba(0,0,70,.25);flex:none}' +
+    '#fp-pp .tira{display:flex;justify-content:center;padding:4px 2px 8px}' +
+    '#fp-pp .tira canvas{height:min(62vh,520px);width:auto;max-width:100%;cursor:grab;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,70,.25);touch-action:none;user-select:none}' +
+    '#fp-pp .zm{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;color:#4a4f8a}' +
+    '#fp-pp .zm button{width:40px;height:40px;border:0;border-radius:50%;font:700 22px Outfit,sans-serif;background:#dcdcf5;color:#14145e;cursor:pointer}' +
     '#fp-pp .est{font-size:13px;margin:8px 0;min-height:18px;font-weight:500}' +
     '#fp-pp input[type=range]{width:100%}';
 
@@ -156,11 +158,11 @@
     var ov = document.createElement('div'); ov.id = 'fp-pp';
     ov.innerHTML =
       '<div class="box"><h2>Pon a tu perro en la tarjeta</h2>' +
-      '<p>Elige una foto de tu perro (mejor de cuerpo entero y con buena luz).</p>' +
+      '<p>Elige una foto de tu perro (mejor de cuerpo entero y con buena luz). Se pone en la tarjeta que tienes elegida.</p>' +
       '<input id="fp-file" type="file" accept="image/*" style="display:none">' +
       '<div class="est" id="fp-est"></div>' +
       '<div class="tira" id="fp-tira"></div>' +
-      '<div id="fp-ctl" style="display:none"><label style="font-size:12px">Tamaño del perro</label><input id="fp-esc" type="range" min="70" max="115" value="100"></div>' +
+      '<div id="fp-ctl" class="zm" style="display:none"><button id="fp-menos" type="button">−</button><button id="fp-mas" type="button">+</button><span style="flex-basis:100%;text-align:center">Pellizca con 2 dedos para el tamaño · arrastra para mover</span></div>' +
       '<div class="row"><button class="b" id="fp-elegir">📷 Elegir foto</button>' +
       '<button class="b" id="fp-usar" disabled>Usar en mis tarjetas</button></div>' +
       '<div class="row"><button class="b g" id="fp-reset">Volver a los de muestra</button>' +
@@ -173,34 +175,56 @@
     function msg(t, mal) { var e = $('fp-est'); e.textContent = t || ''; e.style.color = mal ? '#b3261e' : '#14145e'; }
 
     var tops = {};
+    var MINS = 0.05, MAXS = 40;
+    function actual() { var n = parseInt(window.fpSel, 10); n = isFinite(n) ? n + 1 : 1; return (n >= 1 && n <= 4) ? n : 1; }
     function dibujar(n) {
-      var c = componer(n, fondos[n], tops[n], estado.cut, estado.scale, estado.off[n]);
-      var cv = estado.cv[n];
+      var c = componer(n, fondos[n], tops[n], estado.cut, estado.sc[n] || 1, estado.off[n]);
+      var cv = estado.cv;
       if (!cv) {
-        cv = estado.cv[n] = document.createElement('canvas');
-        cv.width = 375; cv.height = 612; cv.style.touchAction = 'none';
-        var d = null;
-        cv.onpointerdown = function (e) { d = { x: e.clientX, y: e.clientY, o: (estado.off[n] || [0, 0]).slice() }; cv.setPointerCapture(e.pointerId); };
-        cv.onpointermove = function (e) {
-          if (!d) return;
-          var k = W / cv.getBoundingClientRect().width;
-          estado.off[n] = [d.o[0] + (e.clientX - d.x) * k, d.o[1] + (e.clientY - d.y) * k];
-          dibujar(n);
+        cv = estado.cv = document.createElement('canvas');
+        cv.width = 500; cv.height = 816;
+        var P = {}, d = null, pin = null;
+        function k() { return W / cv.getBoundingClientRect().width; }
+        function dist() { var a = Object.keys(P).map(function (i) { return P[i]; }); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
+        function zoom(f) { var m = estado.n; estado.sc[m] = Math.max(MINS, Math.min(MAXS, (estado.sc[m] || 1) * f)); dibujar(m); }
+        estado.zoom = zoom;
+        cv.onpointerdown = function (e) {
+          P[e.pointerId] = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId);
+          var ids = Object.keys(P);
+          if (ids.length === 1) { d = { x: e.clientX, y: e.clientY, o: (estado.off[estado.n] || [0, 0]).slice() }; pin = null; }
+          else if (ids.length === 2) { pin = { d0: dist(), s0: estado.sc[estado.n] || 1 }; d = null; }
         };
-        cv.onpointerup = cv.onpointercancel = function () { d = null; };
+        cv.onpointermove = function (e) {
+          if (!P[e.pointerId]) return;
+          P[e.pointerId] = { x: e.clientX, y: e.clientY };
+          if (pin && Object.keys(P).length >= 2) {
+            var m = estado.n; estado.sc[m] = Math.max(MINS, Math.min(MAXS, pin.s0 * dist() / pin.d0)); dibujar(m);
+          } else if (d) {
+            estado.off[estado.n] = [d.o[0] + (e.clientX - d.x) * k(), d.o[1] + (e.clientY - d.y) * k()];
+            dibujar(estado.n);
+          }
+        };
+        cv.onpointerup = cv.onpointercancel = function (e) {
+          delete P[e.pointerId]; pin = null;
+          var ids = Object.keys(P);
+          if (ids.length === 1) { var q = P[ids[0]]; d = { x: q.x, y: q.y, o: (estado.off[estado.n] || [0, 0]).slice() }; } else d = null;
+        };
+        cv.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.08 : 1 / 1.08); }, { passive: false });
       }
       var g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 0, 0, cv.width, cv.height);
-      estado.res[n] = c.toDataURL('image/jpeg', 0.88);
     }
     function pintar() {
       if (!estado.cut || !fondos) return;
       var t = $('fp-tira');
-      if (!estado.cv) { estado.cv = {}; estado.res = {}; t.innerHTML = ''; }
-      [1, 2, 3, 4].forEach(function (n) { dibujar(n); if (!estado.cv[n].parentNode) t.appendChild(estado.cv[n]); });
+      if (!estado.cv) t.innerHTML = '';
+      dibujar(estado.n);
+      if (!estado.cv.parentNode) t.appendChild(estado.cv);
     }
 
     function abrir() {
       ov.classList.add('on'); msg('');
+      var nn = actual();
+      if (estado.n !== nn) { estado.n = nn; if (estado.cut) pintar(); }
       if (!fondos) {
         fondos = {};
         Promise.all([1, 2, 3, 4].map(function (n) {
@@ -213,7 +237,8 @@
     btn.onclick = abrir;
     $('fp-cerrar').onclick = function () { ov.classList.remove('on'); };
     $('fp-elegir').onclick = function () { $('fp-file').click(); };
-    $('fp-esc').oninput = function () { estado.scale = this.value / 100; pintar(); };
+    $('fp-mas').onclick = function () { if (estado.zoom) estado.zoom(1.15); };
+    $('fp-menos').onclick = function () { if (estado.zoom) estado.zoom(1 / 1.15); };
 
     $('fp-file').onchange = function () {
       var f = this.files && this.files[0]; this.value = '';
@@ -241,11 +266,11 @@
       }).then(function (im) {
         var cut = recortar(im);
         if (!cut) throw new Error('No encontré al perro en la foto.');
-        estado.cut = cut; estado.scale = 1; estado.off = {}; estado.cv = null; $('fp-esc').value = 100;
+        estado.cut = cut; estado.sc = {}; estado.off = {}; estado.cv = null; estado.n = actual();
         $('fp-ctl').style.display = 'block';
         return (fondos ? Promise.resolve() : new Promise(function (r) { setTimeout(r, 800); })).then(function () {
           pintar(); $('fp-usar').disabled = false;
-          msg('Arrastra al perro en cada tarjeta. Desliza para ver las otras.');
+          msg('');
         });
       }).catch(function (e) {
         msg('No se pudo quitar el fondo: ' + (e && e.message || e), true);
@@ -254,10 +279,10 @@
 
     $('fp-usar').onclick = function () {
       try {
-        [1, 2, 3, 4].forEach(function (n) { localStorage.setItem('fp_card_' + n, estado.res[n]); });
+        [1, 2, 3, 4].forEach(function (n) { localStorage.setItem('fp_card_' + n, componer(n, fondos[n], tops[n], estado.cut, estado.sc[n] || 1, estado.off[n]).toDataURL('image/jpeg', 0.88)); });
         localStorage.setItem('fp_cut', estado.cut.toDataURL('image/png'));
         localStorage.setItem('fp_cut_wh', estado.cut.width + ',' + estado.cut.height);
-        localStorage.setItem('fp_cut_sc', String(estado.scale));
+        localStorage.setItem('fp_cut_scs', JSON.stringify(estado.sc));
         localStorage.setItem('fp_cut_pos', JSON.stringify(estado.off));
         localStorage.setItem('fp_cut_v', '2');
       } catch (e) { msg('No hay espacio para guardar la foto en este celular.', true); return; }
@@ -265,7 +290,7 @@
     };
     $('fp-reset').onclick = function () {
       [1, 2, 3, 4].forEach(function (n) { try { localStorage.removeItem('fp_card_' + n); } catch (e) {} });
-      ['fp_cut', 'fp_cut_wh', 'fp_cut_sc', 'fp_cut_pos', 'fp_cut_v'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      ['fp_cut', 'fp_cut_wh', 'fp_cut_sc', 'fp_cut_scs', 'fp_cut_pos', 'fp_cut_v'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       location.reload();
     };
   }
