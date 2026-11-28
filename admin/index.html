@@ -169,7 +169,7 @@ function pintar() {
   else if (S.v === "sinprograma") h = vistaCrear(m);
   else if (S.v === "error") h = `<h1>No se pudo cargar</h1>${m}<button class="b" onclick="cargar()">Reintentar</button>`;
   else if (S.v === "main") h = vistaMain(m);
-  $("#app").innerHTML = S.v === "main" ? h : `<div class="top"><div class="in"><img src="../assets/fp-logo.png" alt=""><div class="ttl"><h1>Family Pet's</h1><div class="sub">Panel de administración</div></div></div></div><div class="wrap">${h}</div>`;
+  $("#app").innerHTML = S.v === "main" ? h : `<div class="top"><div class="in"><img src="../assets/fp-logo.png" alt=""><div class="ttl"><div class="sub">Panel de administración</div></div></div></div><div class="wrap">${h}</div>`;
 }
 
 function vistaCrear(m) {
