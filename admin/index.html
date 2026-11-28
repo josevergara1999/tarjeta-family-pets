@@ -76,10 +76,14 @@ a.big{display:inline-block;background:var(--az);color:#fff;text-decoration:none;
 .msg{padding:12px 16px;border-radius:12px;margin-bottom:14px;font-weight:600}.msg.e{background:#fde3e6;color:#9c2434}.msg.g{background:#dff5ea;color:#0d6e47}
 .url{font-family:monospace;font-size:13px;background:#f6f8fe;border:1px solid var(--bd);padding:8px 12px;border-radius:10px;word-break:break-all;display:block;margin:6px 0}
 .tbl{overflow-x:auto}
-.cjs{display:grid;gap:10px}.cj{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;background:#fbfcff}
-.cjh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cjh b{flex:1;min-width:0;word-break:break-word}
-.cjm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0;font-size:14px}.cjm span{display:block;font-size:12px;color:var(--mu)}
-.cja{display:flex;gap:8px;flex-wrap:wrap}
+.pg{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(30,40,120,.08)}.pg h2{margin:0 0 4px}
+.cjs{display:grid;gap:12px;margin-bottom:14px}.cj{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(30,40,120,.08)}.cj.off{opacity:.8}
+.cjh{display:flex;align-items:center;gap:12px}.cjh .av{width:44px;height:44px;font-size:18px;flex:none}
+.cjn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.cjn b{font-size:17px;word-break:break-word}
+.cjl{margin:14px 0;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.cjr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;font-size:14px}.cjr+.cjr{border-top:1px solid var(--bd)}
+.cjr .k{color:var(--mu);flex:none}.cjr .v{font-weight:600;text-align:right}
+.cja{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cja button{width:100%;padding:11px 8px}
 .vacio{text-align:center;color:var(--mu);padding:26px 10px}
 .sec{border-top:1px solid var(--bd);margin-top:18px;padding-top:6px}
 .login{max-width:380px;margin:0 auto}
@@ -217,12 +221,14 @@ function vistaMain(m) {
     <div class="card"><h3>Tarjeta del cliente</h3><div class="sub">Este es el enlace que le compartes a tus clientes.</div><span class="url">${esc(DIR.tarjeta)}</span>
       <p style="margin-bottom:0"><a class="g" href="${esc(DIR.tarjeta)}" target="_blank" rel="noopener">Abrir tarjeta</a> <button class="g" onclick="copiar('${esc(DIR.tarjeta)}')">Copiar enlace</button></p></div>`;
 
-  if (S.tab === "cajeros") cuerpo = `<div class="card"><div class="hd"><div><h2>Cajeros</h2><div class="sub">Personas que pueden usar el escáner. Cada una entra con su PIN.</div></div></div>
-      ${d.cajeros.length ? `<div class="cjs">${d.cajeros.map(c => `<div class="cj"><div class="cjh"><span class="av">${ini(c.nombre)}</span><b>${esc(c.nombre)}</b><span class="tag ${c.activo ? "t-on" : "t-off"}">${c.activo ? "Activo" : "Dado de baja"}</span></div>
-        <div class="cjm"><div><span>Último ingreso</span>${fecha(c.ultimo_login)}</div><div><span>Celular</span>${c.ultimo_dispositivo ? ic("phone") + " " + esc(c.ultimo_dispositivo) : "-"}</div></div>
-        <div class="cja"><button class="g" onclick="cajeroPin('${c.id}')">Cambiar PIN</button> <button class="g ${c.activo ? "d" : ""}" onclick="cajeroActivo('${c.id}',${!c.activo})">${c.activo ? "Dar de baja" : "Reactivar"}</button></div></div>`).join("")}</div>` : vacio("Aún no hay cajeros. Crea el primero aquí abajo.")}</div>
-    <div class="card"><h2>Nuevo cajero</h2><div class="sub">El PIN son 6 números y no puede repetirse con otro cajero.</div><div class="row"><div><label>Nombre</label><input id="cn" placeholder="Ej: María"></div><div><label>PIN de 6 dígitos</label><input id="cp" inputmode="numeric" maxlength="6" placeholder="••••••"></div></div>
-      <p><button class="b" onclick="cajeroNuevo()">Crear cajero</button></p></div>`;
+  if (S.tab === "cajeros") cuerpo = `<div class="pg"><h2>Cajeros</h2><div class="sub">Quienes usan el escáner en el mesón. Cada uno entra con su PIN de 6 dígitos.</div></div>
+      ${d.cajeros.length ? `<div class="cjs">${d.cajeros.map(c => `<div class="cj ${c.activo ? "" : "off"}">
+        <div class="cjh"><span class="av">${ini(c.nombre)}</span><div class="cjn"><b>${esc(c.nombre)}</b><span class="tag ${c.activo ? "t-on" : "t-off"}">${c.activo ? "Activo" : "Dado de baja"}</span></div></div>
+        <div class="cjl"><div class="cjr"><span class="k">Último ingreso</span><span class="v">${c.ultimo_login ? fecha(c.ultimo_login) : "Aún no ha entrado"}</span></div>
+          <div class="cjr"><span class="k">Celular</span><span class="v">${c.ultimo_dispositivo ? ic("phone") + " " + esc(c.ultimo_dispositivo) : "Sin registro"}</span></div></div>
+        <div class="cja"><button class="g" onclick="cajeroPin('${c.id}')">Cambiar PIN</button><button class="g ${c.activo ? "d" : ""}" onclick="cajeroActivo('${c.id}',${!c.activo})">${c.activo ? "Dar de baja" : "Reactivar"}</button></div></div>`).join("")}</div>` : `<div class="card">${vacio("Aún no hay cajeros. Crea el primero aquí abajo.")}</div>`}
+    <div class="card"><h2>Agregar cajero</h2><div class="sub">Nombre y un PIN de 6 números que no se repita con otro cajero.</div><div class="row"><div><label>Nombre</label><input id="cn" placeholder="Ej: María"></div><div><label>PIN de 6 dígitos</label><input id="cp" inputmode="numeric" maxlength="6" placeholder="••••••"></div></div>
+      <p><button class="b" style="width:100%" onclick="cajeroNuevo()">Crear cajero</button></p></div>`;
 
   if (S.tab === "sorteo") {
     const hoy = new Date(), mes = hoy.getFullYear() + "-" + String(hoy.getMonth() + 1).padStart(2, "0");
