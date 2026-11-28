@@ -207,9 +207,9 @@ function vistaMain(m) {
   }
 
   if (S.tab === "clientes") cuerpo = `<div class="card"><div class="hd"><div><h2>Clientes</h2><div class="sub">${d.socios.length} inscritos. El código de 6 dígitos es el que el cajero puede escribir si no puede escanear.</div></div></div>
-    ${d.socios.length ? `<div class="tbl"><table><tr><th>Cliente</th><th>Código</th><th>Contacto</th><th>Sellos</th><th>Premios</th><th>Última visita</th></tr>
+    ${d.socios.length ? `<div class="tbl"><table><tr><th>Cliente</th><th>Código</th><th>Contacto</th><th>Sellos</th><th>Premios</th><th>Última visita</th><th></th></tr>
       ${d.socios.map(s => `<tr><td><span class="av">${ini(s.nombre)}</span>${esc(s.nombre)}</td><td><b style="letter-spacing:.12em">${esc(s.codigo6)}</b></td><td>${esc(s.telefono || s.email || "-")}</td>
-      <td><div class="bar"><i style="width:${Math.min(100, Math.round(100 * s.saldo / p.meta))}%"></i></div><div class="help">${s.saldo} de ${p.meta}</div></td><td>${s.canjes}</td><td>${fecha(s.ultima_visita)}</td></tr>`).join("")}</table></div>` : vacio("Aún no se inscribe ningún cliente.")}</div>`;
+      <td><div class="bar"><i style="width:${Math.min(100, Math.round(100 * s.saldo / p.meta))}%"></i></div><div class="help">${s.saldo} de ${p.meta}</div></td><td>${s.canjes}</td><td>${fecha(s.ultima_visita)}</td><td><button class="g d" title="Eliminar cliente" onclick="socioBorrar('${s.id}')">Eliminar</button></td></tr>`).join("")}</table></div><div style="margin-top:14px;text-align:right"><button class="g d" onclick="sociosBorrarTodos()">Eliminar todos los clientes</button></div>` : vacio("Aún no se inscribe ningún cliente.")}</div>`;
 
   if (S.tab === "escaner") cuerpo = `<div class="card"><div class="hd"><div><h2>${ic("scan")} Escáner del mesón</h2><div class="sub">Es la pantalla que usa el cajero para dar sellos, canjear premios y marcar descuentos.</div></div></div>
       <p><a class="big" href="${esc(DIR.caja)}" target="_blank" rel="noopener">Abrir el escáner</a></p>
@@ -314,6 +314,16 @@ async function guardarTarjetas() {
 }
 async function cajeroNuevo() {
   try { await api("/api/fp/admin/cajeros", { nombre: $("#cn").value, pin: $("#cp").value }); await cargar(); set({ tab: "cajeros" }); ok("Cajero creado"); } catch (e) { mal(e.message); }
+}
+async function socioBorrar(id) {
+  const s = (S.d && S.d.socios || []).find(x => x.id === id);
+  if (!confirm("¿Eliminar a " + (s ? s.nombre : "este cliente") + "? Se borran también sus sellos y movimientos. No se puede deshacer.")) return;
+  try { await api("/api/fp/admin/socios/borrar", { id }); await cargar(); set({ tab: "clientes" }); ok("Cliente eliminado"); } catch (e) { mal(e.message); }
+}
+async function sociosBorrarTodos() {
+  if (!confirm("¿Eliminar TODOS los clientes? Se borran sus sellos, premios y movimientos. No se puede deshacer.")) return;
+  if (!confirm("Última confirmación: se vacía toda la lista de clientes.")) return;
+  try { await api("/api/fp/admin/socios/borrar", { todos: true }); await cargar(); set({ tab: "clientes" }); ok("Clientes eliminados"); } catch (e) { mal(e.message); }
 }
 async function cajeroActivo(id, activo) { try { await api("/api/fp/admin/cajeros", { id, activo }); await cargar(); set({ tab: "cajeros" }); } catch (e) { mal(e.message); } }
 async function cajeroPin(id) {
