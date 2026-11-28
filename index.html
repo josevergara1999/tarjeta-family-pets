@@ -75,6 +75,14 @@ input[type="date"]{color-scheme:light}
       <span style="font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;color:#6a6fa8">Fecha de nacimiento</span>
       <input type="date" value="{{ dob }}" onChange="{{ onDob }}" style="background:transparent;border:none;border-bottom:1px solid rgba(0,0,139,.3);padding:9px 2px;font-size:16px;font-family:Outfit,sans-serif;font-weight:400;color:#14145e;border-radius:0" style-focus="border-bottom-color:#00008b">
     </label>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;color:#6a6fa8">¿Qué mascota tienes?</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <sc-for list="{{ petItems }}" as="pt" hint-placeholder-count="0">
+          <button type="button" onClick="{{ pt.onPick }}" style="{{ pt.style }}">{{ pt.label }}</button>
+        </sc-for>
+      </div>
+    </div>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:-6px">
       <label style="display:flex;gap:10px;align-items:flex-start;font-size:12px;font-weight:300;line-height:1.45;color:#565b8c">
         <input type="checkbox" checked="{{ consent }}" onChange="{{ onConsent }}" style="margin-top:2px;width:18px;height:18px;flex:none;accent-color:#00008b">
@@ -303,11 +311,11 @@ class Component extends DCLogic {
     { id: 'gato', name: 'Gato', img: window.fpCardImg('3'), layers: window.fpCardLayers('3'), light: false, emblem: false },
     { id: 'gatonaranja', name: 'Gato naranja', img: window.fpCardImg('4'), layers: window.fpCardLayers('4'), light: true, emblem: false },
   ];
-  state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '' }, this.saved());
+  state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', pet: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '' }, this.saved());
   saved() {
     try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null');
-      if (s && s.done) return { phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', stamps: Math.min(s.stamps || 0, 8) };
+      if (s && s.done) return { phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, 8) };
     } catch (e) {}
     return {};
   }
@@ -515,7 +523,7 @@ class Component extends DCLogic {
     try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'), c = window.FP.cred();
       // Solo cuenta como registrada si el servidor le dio su tarjeta (codigo + clave).
-      if (s && s.done && c) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', stamps: Math.min(s.stamps || 0, this.req()), meta: c.meta || 8, code: this.fmtCode(c.codigo6) });
+      if (s && s.done && c) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, this.req()), meta: c.meta || 8, code: this.fmtCode(c.codigo6) });
     } catch (e) {}
     this.refresh();
     this._vis = () => { if (!document.hidden) this.refresh(); };
@@ -524,8 +532,8 @@ class Component extends DCLogic {
   componentWillUnmount() { document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
 
   persist(extra) {
-    const { sel, name, email, dob, stamps } = this.state;
-    try { localStorage.setItem(this.KEY, JSON.stringify(Object.assign({ done: true, sel, name, email, dob, stamps }, extra || {}))); } catch (e) {}
+    const { sel, name, email, dob, pet, stamps } = this.state;
+    try { localStorage.setItem(this.KEY, JSON.stringify(Object.assign({ done: true, sel, name, email, dob, pet, stamps }, extra || {}))); } catch (e) {}
   }
 
   rmListeners() {
@@ -589,7 +597,7 @@ class Component extends DCLogic {
     requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ dockAnim: 'in' })));
     // Mientras corre la animación se crea la tarjeta de verdad en el servidor.
     const s0 = this.state;
-    const reg = window.FP.cred() ? Promise.resolve() : window.FP.registrar({ nombre: s0.name, email: s0.email, tarjeta: this.cards[s0.sel].id, acepta: !!s0.consent, nacimiento: s0.dob, sorteo: !!s0.sorteo });
+    const reg = window.FP.cred() ? Promise.resolve() : window.FP.registrar({ nombre: s0.name, email: s0.email, tarjeta: this.cards[s0.sel].id, acepta: !!s0.consent, nacimiento: s0.dob, mascota: s0.pet, sorteo: !!s0.sorteo });
     setTimeout(() => {
       reg.then(() => {
         const c = window.FP.cred();
@@ -753,6 +761,11 @@ class Component extends DCLogic {
       onName: e => this.setState({ name: e.target.value }),
       onEmail: e => this.setState({ email: e.target.value }),
       onDob: e => this.setState({ dob: e.target.value }),
+      petItems: [['perro', 'Perro'], ['gato', 'Gato'], ['ambos', 'Perro y gato'], ['otro', 'Otro']].map(([v, label]) => ({
+        label, onPick: () => this.setState({ pet: v }),
+        style: 'padding:12px 8px;border-radius:14px;font-family:Outfit,sans-serif;font-size:15px;cursor:pointer;transition:all .2s;' +
+          (s.pet === v ? 'background:#00008b;color:#f4f4ff;border:1px solid #00008b' : 'background:transparent;color:#14145e;border:1px solid rgba(0,0,139,.3)'),
+      })),
       consent: !!s.consent, sorteo: !!s.sorteo,
       onConsent: e => this.setState({ consent: !!e.target.checked }),
       onSorteo: e => this.setState({ sorteo: !!e.target.checked }),
@@ -946,14 +959,14 @@ class Component extends DCLogic {
       redeem: () => { this._rewardOff = true; this.fade(this.screenEl('Recompensa'), 300, () => this.setState({ reward: false, flipped: false })); },
       reset: () => {
         try { localStorage.setItem(this.KEY, '{}'); Object.keys(localStorage).filter(k => k.indexOf('fp_cred_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-        this.go('intro', { name: '', email: '', dob: '', sel: 1, stamps: 0, justStamped: -1, reward: false, flipped: false, dx: 0, dy: 0, mode: null, docking: false, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false });
+        this.go('intro', { name: '', email: '', dob: '', pet: '', sel: 1, stamps: 0, justStamped: -1, reward: false, flipped: false, dx: 0, dy: 0, mode: null, docking: false, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false });
       },
     };
   }
 
   canSubmit() {
     const s = this.state;
-    return s.name.trim().length >= 2 && /.+@.+\..+/.test(s.email) && !!s.dob && !!s.consent;
+    return s.name.trim().length >= 2 && /.+@.+\..+/.test(s.email) && !!s.dob && !!s.pet && !!s.consent;
   }
   addStamp() {
     const req = this.req(), s = this.state;

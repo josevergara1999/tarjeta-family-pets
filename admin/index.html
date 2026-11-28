@@ -265,16 +265,18 @@ function vistaMain(m) {
         <div class="chips">${plantillas.map((x, i) => `<button class="chip" onclick="plantilla(${i})">${x[0]}</button>`).join("")}</div>
         <label>Título</label><input maxlength="60" value="${esc(f.t)}" oninput="S.f.t=this.value" placeholder="Ej: Recuerda comprarle comida a tu regalón">
         <label>Mensaje <span class="cnt" id="cnt1">${(f.c || "").length}/180</span></label><textarea rows="3" maxlength="180" oninput="S.f.c=this.value;$('#cnt1').textContent=this.value.length+'/180'" placeholder="Ej: Pasa por Family Pet's, te esperamos hasta las 20:00.">${esc(f.c)}</textarea>
-        <p style="display:flex;gap:8px"><button class="b" style="flex:1" onclick="avisoEnviar()">Enviar a ${a.suscritos} cliente${a.suscritos === 1 ? "" : "s"}</button><button class="g" onclick="avisoProgramar()">Programar…</button></p></div>
+        <label>¿A quién?</label><div class="chips">${[["todos", "Todos"], ["perro", "Con perro"], ["gato", "Con gato"], ["otro", "Otra mascota"]].map(([k, l]) => `<button class="chip ${f.publico === k ? "on" : ""}" style="${f.publico === k ? "background:#00008b;color:#fff" : ""}" onclick="set({f:{...S.f,publico:'${k}'}})">${l} (${a.publicos ? a.publicos[k] : 0})</button>`).join("")}</div>
+        <div class="sub" style="font-size:13px">«Con perro» y «Con gato» incluyen a quienes tienen ambos. Cuenta solo a quienes activaron los avisos y dijeron qué mascota tienen.</div>
+        <p style="display:flex;gap:8px"><button class="b" style="flex:1" onclick="avisoEnviar()">Enviar a ${a.publicos ? a.publicos[f.publico] : a.suscritos} cliente${(a.publicos ? a.publicos[f.publico] : a.suscritos) === 1 ? "" : "s"}</button><button class="g" onclick="avisoProgramar()">Programar…</button></p></div>
 
-      <div class="card" id="prog"><h2>${ic("refresh")} Programar</h2><div class="sub">Usa el título y el mensaje de arriba. La hora es la de Chile.</div>
+      <div class="card" id="prog"><h2>${ic("refresh")} Programar</h2><div class="sub">Usa el título, el mensaje y el público de arriba. La hora es la de Chile.</div>
         <div class="seg"><button class="${f.tipo === "unico" ? "on" : ""}" onclick="set({f:{...S.f,tipo:'unico'}})">Un día</button><button class="${f.tipo === "repetido" ? "on" : ""}" onclick="set({f:{...S.f,tipo:'repetido'}})">Se repite</button></div>
         ${f.tipo === "unico" ? `<label>Fecha</label><input type="date" value="${esc(f.fecha)}" oninput="S.f.fecha=this.value">` : `<label>Días</label><div class="dias">${DIAS.map(([n, l]) => `<button class="${f.dias.includes(n) ? "on" : ""}" onclick="diaTog(${n})">${l}</button>`).join("")}</div>`}
         <label>Hora</label><input type="time" value="${esc(f.hora)}" oninput="S.f.hora=this.value">
         <p><button class="b" style="width:100%" onclick="avisoGuardar()">Programar aviso</button></p></div>
 
       <div class="card"><h2>Avisos programados</h2>
-        ${a.avisos.length ? `<div class="lst">${a.avisos.map(x => `<div class="li ${x.activo ? "" : "off"}"><div><b>${esc(x.titulo)}</b><div class="sub">${esc(x.cuerpo)}</div><div class="when">${ic("refresh")} ${esc(hum(x))}${x.activo ? "" : " · terminado o en pausa"}</div></div>
+        ${a.avisos.length ? `<div class="lst">${a.avisos.map(x => `<div class="li ${x.activo ? "" : "off"}"><div><b>${esc(x.titulo)}</b><div class="sub">${esc(x.cuerpo)}</div><div class="when">${ic("refresh")} ${esc(hum(x))}${x.publico && x.publico !== "todos" ? " · " + ({ perro: "con perro", gato: "con gato", otro: "otra mascota" })[x.publico] : ""}${x.activo ? "" : " · terminado o en pausa"}</div></div>
           <div class="acts">${x.tipo === "repetido" ? `<button class="g" onclick="avisoPausa('${x.id}',${!x.activo})">${x.activo ? "Pausar" : "Activar"}</button>` : ""}<button class="g d" onclick="avisoBorrar('${x.id}')">Borrar</button></div></div>`).join("")}</div>` : vacio("No hay avisos programados.")}</div>
 
       <div class="card"><h2>Avisos automáticos</h2><div class="sub">Se envían solos. Actívalos y cambia el texto si quieres. Variables: <b>{nombre}</b>, <b>{premio}</b>, <b>{beneficio}</b>.</div>
@@ -399,7 +401,7 @@ async function entregado(id, v) { try { await api("/api/fp/admin/sorteo/entregad
 
 function ir(t) { set({ tab: t, msg: null, mas: false }); scrollTo(0, 0); if (t === "avisos") cargarAvisos(); }
 async function cargarAvisos() { try { S.av = await api("/api/fp/admin/avisos"); } catch (e) { mal(e.message); return; } pintar(); }
-const F0 = () => ({ t: "", c: "", tipo: "unico", fecha: "", hora: "18:30", dias: [] });
+const F0 = () => ({ t: "", c: "", publico: "todos", tipo: "unico", fecha: "", hora: "18:30", dias: [] });
 function plantilla(i) {
   const x = [["Recuerda comprarle comida a tu regalón", "Pasa por Family Pet's, te esperamos hasta las 20:00."], ["Este fin de semana en Family Pet's", "Ven a ver las novedades para tu regalón."], ["Llegó algo nuevo para tu regalón", "Pasa a conocerlo en la tienda."]][i];
   set({ f: { ...S.f, t: x[0], c: x[1] } });
@@ -407,13 +409,14 @@ function plantilla(i) {
 function diaTog(n) { const d = S.f.dias; set({ f: { ...S.f, dias: d.includes(n) ? d.filter(i => i !== n) : [...d, n] } }); }
 async function avisoEnviar() {
   const f = S.f; if (!f.t.trim() || !f.c.trim()) return mal("Escribe el título y el mensaje");
-  if (!confirm("¿Enviar este aviso ahora a " + S.av.suscritos + " cliente(s)?")) return;
-  try { const r = await api("/api/fp/admin/avisos/enviar", { titulo: f.t, cuerpo: f.c }); S.f = F0(); await cargarAvisos(); ok("Enviado: llegó a " + r.enviados + (r.fallidos ? " y falló en " + r.fallidos : "")); } catch (e) { mal(e.message); }
+  const n = S.av.publicos ? S.av.publicos[f.publico] : S.av.suscritos;
+  if (!confirm("¿Enviar este aviso ahora a " + n + " cliente(s)?")) return;
+  try { const r = await api("/api/fp/admin/avisos/enviar", { titulo: f.t, cuerpo: f.c, publico: f.publico }); S.f = F0(); await cargarAvisos(); ok("Enviado: llegó a " + r.enviados + (r.fallidos ? " y falló en " + r.fallidos : "")); } catch (e) { mal(e.message); }
 }
 function avisoProgramar() { const e = $("#prog"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }
 async function avisoGuardar() {
   const f = S.f; if (!f.t.trim() || !f.c.trim()) return mal("Escribe el título y el mensaje arriba");
-  try { await api("/api/fp/admin/avisos/guardar", { titulo: f.t, cuerpo: f.c, tipo: f.tipo, fecha: f.fecha, hora: f.hora, dias: f.dias }); S.f = F0(); await cargarAvisos(); ok("Aviso programado"); } catch (e) { mal(e.message); }
+  try { await api("/api/fp/admin/avisos/guardar", { titulo: f.t, cuerpo: f.c, publico: f.publico, tipo: f.tipo, fecha: f.fecha, hora: f.hora, dias: f.dias }); S.f = F0(); await cargarAvisos(); ok("Aviso programado"); } catch (e) { mal(e.message); }
 }
 async function avisoPausa(id, activo) {
   const x = S.av.avisos.find(v => v.id === id); if (!x) return;
