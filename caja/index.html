@@ -136,6 +136,7 @@ function pintar() {
     H(e.socio.nombre || "Cliente","Código "+e.socio.codigo6); h = `${m}
       <div class="card"><div class="big">${e.socio.saldo} / ${meta} sellos</div><div class="dots">${pts}</div>
         <div class="sub" style="margin:0">Premio: ${esc(e.premio)}</div></div>
+      ${e.cumple ? `<div class="card" style="border:2px solid #f5b301;background:#fffbea"><b>¡Hoy está de cumpleaños!</b><div style="margin-top:6px">${esc(e.cumple.texto)}</div></div>` : ""}
       ${cu ? `<div class="card"><span class="tag ${cu.estado === "activo" ? "a" : "u"}">${cu.estado === "activo" ? "DESCUENTO DISPONIBLE" : "Descuento " + esc(cu.estado)}</span>
         <div style="margin:8px 0 12px">${esc(cu.descripcion || "Descuento de bienvenida")}</div>
         ${cu.estado === "activo" ? `<button class="gold" data-a="cupon">Aplicar descuento de bienvenida</button>` : ""}</div>` : ""}

@@ -197,7 +197,10 @@ function vistaMain(m) {
       [false, "Instala el escáner en el celular del mesón", "Ábrelo en ese celular y elige “Agregar a pantalla de inicio”.", "escaner", "Ver cómo"],
       [t.socios > 0, "Comparte la tarjeta con tus clientes", "Cuando se inscriban los verás en “Clientes”.", "clientes", "Ver clientes"]];
     const nuevo = cajerosAct === 0 || t.socios === 0;
-    cuerpo = `${nuevo ? `<div class="card"><div class="hd"><div><h2>Primeros pasos</h2><div class="sub">Lo mínimo para empezar a sellar tarjetas</div></div></div><div class="steps">
+    const hoyCL = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).slice(5, 10);
+    const cumples = (S.d.socios || []).filter(x => x.nacimiento && String(x.nacimiento).slice(5, 10) === hoyCL);
+    const cumpleCard = p.cumple_activo === false || !cumples.length ? "" : `<div class="card" style="border:2px solid #f5b301;background:#fffbea"><div class="hd"><div><h2>Cumpleaños de hoy (${cumples.length})</h2><div class="sub">Beneficio: ${esc(p.cumple_texto || "sin definir (configúralo en Ajustes)")}</div></div></div>${cumples.map(x => `<div style="padding:8px 0;border-top:1px solid #f0e2a8"><b>${esc(x.nombre || "Cliente")}</b> · código ${esc(x.codigo6)}${x.telefono ? " · " + esc(x.telefono) : ""}</div>`).join("")}</div>`;
+    cuerpo = `${cumpleCard}${nuevo ? `<div class="card"><div class="hd"><div><h2>Primeros pasos</h2><div class="sub">Lo mínimo para empezar a sellar tarjetas</div></div></div><div class="steps">
       ${pasos.map((x, k) => `<div class="step ${x[0] ? "hecho" : ""}"><span class="n">${x[0] ? ic("check") : k + 1}</span><div><b>${x[1]}</b>${x[2]}</div><button class="g" onclick="set({tab:'${x[3]}',msg:null})">${x[4]}</button></div>`).join("")}</div></div>` : ""}
     <div class="kpis">
       ${[["users", "#e3e8ff;color:#2d46c9", "Clientes inscritos", t.socios], ["paw", "#dff5ea;color:#16875a", "Sellos entregados", t.sellos], ["trophy", "#fff1d6;color:#b97a06", "Premios canjeados", t.canjes], ["checkc", "#f3e3ff;color:#8a3bc4", "Descuentos usados", t.cuponesUsados], ["ticket", "#fde3e6;color:#cf3a4e", "Descuentos por usar", t.cuponesActivos]].map(k => `<div class="kpi"><div class="ic" style="background:${k[1]}">${ic(k[0])}</div><b>${k[3]}</b><span>${k[2]}</span></div>`).join("")}</div>
@@ -257,6 +260,9 @@ function vistaMain(m) {
       <div class="sec"><h3 style="margin-top:14px">${ic("ticket")} Descuento de bienvenida</h3><div class="row">
       <div><label>Descuento de bienvenida</label>${sel("a_ba", p.bienvenida_activa, "Activado", "Desactivado")}</div>
       <div><label>Texto del descuento</label><input id="a_bt" value="${esc(p.bienvenida_texto || "")}"><div class="help">Ej: 10% de descuento en tu primera compra</div></div></div></div>
+      <div class="sec"><h3 style="margin-top:14px">${ic("gift")} Beneficio de cumpleaños</h3><div class="row">
+      <div><label>Aviso de cumpleaños</label>${sel("a_ca", p.cumple_activo !== false, "Activado", "Desactivado")}</div>
+      <div><label>Beneficio del día</label><input id="a_ct" value="${esc(p.cumple_texto || "")}"><div class="help">Ej: 15% de descuento en el día de tu cumpleaños. Se avisa aquí y en la caja.</div></div></div></div>
       <div class="sec"><h3 style="margin-top:14px">${ic("gift")} Sorteo mensual</h3><div class="row">
       <div><label>Sorteo mensual</label>${sel("a_sa", p.sorteo_activo, "Activado", "Desactivado")}</div>
       <div><label>Premio del sorteo</label><input id="a_st" value="${esc(p.sorteo_texto || "")}"></div></div></div>
@@ -304,7 +310,7 @@ async function crear() {
 async function guardarAjustes() {
   try {
     await api("/api/fp/admin/programa", { nombre: $("#a_nombre").value, premio: $("#a_premio").value, meta: $("#a_meta").value, min_horas: $("#a_horas").value, qr_segundos: $("#a_qr").value,
-      bienvenida_texto: $("#a_bt").value, bienvenida_activa: $("#a_ba").value === "1", sorteo_activo: $("#a_sa").value === "1", sorteo_texto: $("#a_st").value, activo: $("#a_act").value === "1" });
+      bienvenida_texto: $("#a_bt").value, bienvenida_activa: $("#a_ba").value === "1", sorteo_activo: $("#a_sa").value === "1", sorteo_texto: $("#a_st").value, cumple_activo: $("#a_ca").value === "1", cumple_texto: $("#a_ct").value, activo: $("#a_act").value === "1" });
     await cargar(); ok("Guardado");
   } catch (e) { mal(e.message); }
 }

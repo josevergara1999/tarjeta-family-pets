@@ -588,7 +588,7 @@ class Component extends DCLogic {
     requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ dockAnim: 'in' })));
     // Mientras corre la animación se crea la tarjeta de verdad en el servidor.
     const s0 = this.state;
-    const reg = window.FP.cred() ? Promise.resolve() : window.FP.registrar({ nombre: s0.name, email: s0.email, tarjeta: this.cards[s0.sel].id, acepta: !!s0.consent, sorteo: !!s0.sorteo });
+    const reg = window.FP.cred() ? Promise.resolve() : window.FP.registrar({ nombre: s0.name, email: s0.email, tarjeta: this.cards[s0.sel].id, acepta: !!s0.consent, nacimiento: s0.dob, sorteo: !!s0.sorteo });
     setTimeout(() => {
       reg.then(() => {
         const c = window.FP.cred();
