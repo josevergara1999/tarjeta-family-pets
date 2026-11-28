@@ -261,10 +261,7 @@ function vistaMain(m) {
         ${a.configurado ? "" : `<div class="msg e" style="margin-top:10px">Falta configurar las claves del servidor: todavía no se pueden enviar.</div>`}
         <div class="sub" style="margin-top:8px;font-size:13px">Puedes usar <b>{nombre}</b> en el texto y se cambia por el nombre de cada cliente. En iPhone solo les llega a quienes instalaron la tarjeta.</div></div>
 
-      <div class="card"><h2>${ic("bell")} Avisarme de los canjes</h2>
-        <div class="sub">Recibe una notificación en <b>este celular</b> cada vez que un cliente canjee un premio en la caja. ${S.pa && S.pa.total ? `Hay <b>${S.pa.total}</b> ${S.pa.total === 1 ? "celular activado" : "celulares activados"}.` : ""}</div>
-        <div class="sub" style="font-size:13px;margin-top:6px">En iPhone funciona solo si instalaste el admin en la pantalla de inicio.</div>
-        <p style="display:flex;gap:8px"><button class="b" style="flex:1" id="btnPA" onclick="paToggle()">${S.paOn ? "Desactivar en este celular" : "Activar en este celular"}</button>${S.paOn ? `<button class="g" onclick="paPrueba()">Probar</button>` : ""}</p></div>
+      ${S.paOn ? "" : tarjetaPA()}
       <div class="card"><h2>${ic("bell")} Enviar ahora</h2>
         <div class="chips">${plantillas.map((x, i) => `<button class="chip" onclick="plantilla(${i})">${x[0]}</button>`).join("")}</div>
         <label>Título</label><input maxlength="60" value="${esc(f.t)}" oninput="S.f.t=this.value" placeholder="Ej: Recuerda comprarle comida a tu regalón">
@@ -330,7 +327,8 @@ function vistaMain(m) {
       <p style="margin-bottom:0"><button class="b" onclick="guardarAjustes()">Guardar cambios</button></p></div>
       <div class="card"><h2>Diseños de tarjeta</h2><div class="sub">Opciones avanzadas: los diseños que puede elegir el cliente. Una línea por diseño: <code>id | nombre | url de la imagen | claro o oscuro</code></div>
       <textarea id="a_tj" rows="6" style="margin-top:10px;font-family:monospace;font-size:13px">${esc((p.tarjetas || []).map(t => [t.id, t.nombre, t.img, t.claro ? "claro" : "oscuro"].join(" | ")).join("\n"))}</textarea>
-      <p style="margin-bottom:0"><button class="b" onclick="guardarTarjetas()">Guardar diseños</button></p></div>`;
+      <p style="margin-bottom:0"><button class="b" onclick="guardarTarjetas()">Guardar diseños</button></p></div>
+      ${tarjetaPA()}`;
   }
 
   return `<div class="top"><div class="in"><img src="../assets/fp-logo.png" alt=""><div class="ttl"><div class="sub">Panel de administración</div></div>
@@ -403,11 +401,21 @@ async function sortear() {
 }
 async function entregado(id, v) { try { await api("/api/fp/admin/sorteo/entregado", { id, entregado: v }); } catch (e) { mal(e.message); } }
 
-function ir(t) { set({ tab: t, msg: null, mas: false }); scrollTo(0, 0); if (t === "avisos") cargarAvisos(); }
+function tarjetaPA() {
+  return `<div class="card"><h2>${ic("bell")} Avisarme de los canjes</h2>
+        <div class="sub">Recibe una notificación en <b>este celular</b> cada vez que un cliente canjee un premio en la caja. ${S.pa && S.pa.total ? `Hay <b>${S.pa.total}</b> ${S.pa.total === 1 ? "celular activado" : "celulares activados"}.` : ""}</div>
+        <div class="sub" style="font-size:13px;margin-top:6px">En iPhone funciona solo si instalaste el admin en la pantalla de inicio.</div>
+        <p style="display:flex;gap:8px"><button class="b" style="flex:1" id="btnPA" onclick="paToggle()">${S.paOn ? "Desactivar en este celular" : "Activar en este celular"}</button>${S.paOn ? `<button class="g" onclick="paPrueba()">Probar</button>` : ""}</p></div>`;
+}
+function ir(t) { set({ tab: t, msg: null, mas: false }); scrollTo(0, 0); if (t === "avisos") cargarAvisos(); if (t === "ajustes") cargarPA(); }
 async function cargarAvisos() {
   try { S.av = await api("/api/fp/admin/avisos"); } catch (e) { mal(e.message); return; }
-  try { S.pa = await api("/api/fp/admin/push/estado"); const reg = "serviceWorker" in navigator && await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); S.paOn = !!sub; } catch (e) { S.paOn = false; }
+  await cargarPA(false);
   pintar();
+}
+async function cargarPA(pinta = true) {
+  try { S.pa = await api("/api/fp/admin/push/estado"); const reg = "serviceWorker" in navigator && await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); S.paOn = !!sub; } catch (e) { S.paOn = false; }
+  if (pinta) pintar();
 }
 const b64u = t => { const p = "=".repeat((4 - t.length % 4) % 4), r = atob((t + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
 async function paToggle() {
@@ -415,14 +423,14 @@ async function paToggle() {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error("Este navegador no admite avisos. En iPhone instala el admin en la pantalla de inicio.");
     const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(() => navigator.serviceWorker.ready);
     const cur = await reg.pushManager.getSubscription();
-    if (cur) { await api("/api/fp/admin/push/baja", { endpoint: cur.endpoint }); await cur.unsubscribe(); ok("Avisos desactivados en este celular"); }
+    if (cur) { await api("/api/fp/admin/push/baja", { endpoint: cur.endpoint }); await cur.unsubscribe(); S.paOn = false; ok("Avisos desactivados en este celular"); }
     else {
       if (await Notification.requestPermission() !== "granted") throw new Error("Debes permitir las notificaciones");
       const k = await api("/api/fp/admin/push/estado"); if (!k.clave) throw new Error("El servidor aún no tiene las claves de avisos");
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.clave) });
-      await api("/api/fp/admin/push/suscribir", { sub: sub.toJSON() }); ok("Listo: te avisaremos de cada canje en este celular");
+      await api("/api/fp/admin/push/suscribir", { sub: sub.toJSON() }); S.paOn = true; ok("Listo: te avisaremos de cada canje en este celular");
     }
-    await cargarAvisos();
+    const on = S.paOn; S.tab === "avisos" ? await cargarAvisos() : await cargarPA(false); S.paOn = on; pintar();
   } catch (e) { mal(e.message); }
 }
 async function paPrueba() { try { await api("/api/fp/admin/push/prueba", {}); ok("Enviada: debería llegar en unos segundos"); } catch (e) { mal(e.message); } }
