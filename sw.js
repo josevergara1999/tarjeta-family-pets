@@ -3,13 +3,14 @@
 // El sello lo escribe build.mjs con la huella del index.html: cada cambio real
 // estrena cache y borra la anterior. Cuando era un numero a mano, se olvidaba —
 // y una version vieja servida desde la cache parece que el cambio no se subio.
-var VERSION = 'fp-v28';
+var VERSION = 'fp-v29';
 
 var GUARDAR = [
   './',
   './index.html',
   './ios-frame.jsx',
   './manifest.webmanifest',
+  './push.js',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -96,4 +97,26 @@ self.addEventListener('fetch', function (e) {
       });
     })
   );
+});
+
+// ── Avisos (notificaciones push) ────────────────────────────────────────────
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Family Pet\'s', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Family Pet\'s', {
+    body: d.body || '',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: d.tag || 'fp',
+    data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var destino = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if (cs[i].url.indexOf(self.registration.scope) === 0 && 'focus' in cs[i]) return cs[i].focus(); }
+    return self.clients.openWindow(destino);
+  }));
 });

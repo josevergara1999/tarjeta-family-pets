@@ -77,6 +77,15 @@ a.big{display:inline-block;background:var(--az);color:#fff;text-decoration:none;
 .url{font-family:monospace;font-size:13px;background:#f6f8fe;border:1px solid var(--bd);padding:8px 12px;border-radius:10px;word-break:break-all;display:block;margin:6px 0}
 .tbl{overflow-x:auto}
 .pg{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(30,40,120,.08)}.pg h2{margin:0 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.chip{border:1.5px solid var(--bd);background:#f6f8fe;color:var(--az);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.cnt{float:right;font-weight:400;color:var(--mu)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef1fb;border-radius:12px;padding:4px;margin:12px 0 4px}.seg button{border:0;background:none;border-radius:9px;padding:10px;font:inherit;font-weight:600;color:var(--az);cursor:pointer}.seg button.on{background:#fff;box-shadow:0 1px 6px rgba(30,40,120,.15)}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dias button{border:1.5px solid var(--bd);background:#f6f8fe;border-radius:10px;padding:11px 0;font:inherit;font-weight:700;color:var(--az);cursor:pointer}.dias button.on{background:var(--az);color:#fff;border-color:var(--az)}
+.lst{display:grid;gap:10px;margin-top:10px}.li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border:1px solid var(--bd);border-radius:14px;padding:12px}.li.off{opacity:.65}.li .sub{font-size:13px}.when{font-size:12.5px;color:var(--az);margin-top:5px;font-weight:600}.when .i{width:13px;height:13px}.acts{display:flex;flex-direction:column;gap:6px;flex:none}.acts button{padding:7px 11px;font-size:13px}
+.au{border-top:1px solid var(--bd);padding:14px 0 6px}.auh{display:flex;gap:12px;align-items:center;margin-bottom:8px}.au textarea{margin-top:8px}
+.sw{position:relative;display:inline-block;width:46px;height:26px;flex:none;margin:0}.sw input{opacity:0;width:0;height:0;position:absolute}.sw span{position:absolute;inset:0;background:#cdd3ea;border-radius:99px;transition:.2s}.sw span:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--az2)}.sw input:checked+span:before{transform:translateX(20px)}
+.dvs{display:grid;gap:10px;margin-top:10px}.dv{border:1px solid var(--bd);border-radius:14px;padding:12px}.dvh{display:flex;align-items:center;gap:8px}.dvh .i{width:18px;height:18px;color:var(--az)}.dvh b{flex:1;word-break:break-word;font-size:15px}.dvt{background:var(--az);color:#fff;border-radius:99px;padding:3px 12px;font-weight:700}
+.dvd{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:14px}.dvf{font-size:12.5px;color:var(--mu)}
 .cjs{display:grid;gap:12px;margin-bottom:14px}.cj{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(30,40,120,.08)}.cj.off{opacity:.8}
 .cjh{display:flex;align-items:center;gap:12px}.cjh .av{width:44px;height:44px;font-size:18px;flex:none}
 .cjn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.cjn b{font-size:17px;word-break:break-word}
@@ -118,6 +127,7 @@ const IC = {
   phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18h3"/>',
   note: '<path d="M6.5 3h8l4 4v13a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14.5 3v4h4M9 12.5h6M9 16.5h4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  bell: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.3-4"/><path d="M4.5 4.5v3.5H8"/><path d="M4 13a8 8 0 0 0 14.3 4"/><path d="M19.5 19.5V16H16"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
@@ -138,6 +148,7 @@ async function api(path, body) {
   return d;
 }
 const q = () => "";
+S.f = { t: "", c: "", tipo: "unico", fecha: "", hora: "18:30", dias: [] };
 const set = p => { Object.assign(S, p); pintar(); };
 const ok = t => set({ msg: { t, g: 1 } }), mal = t => set({ msg: { t } });
 
@@ -184,7 +195,7 @@ function vistaCrear(m) {
 
 function vistaMain(m) {
   const d = S.d, p = d.programa, t = d.totales;
-  const tabs = [["resumen", "home", "Resumen"], ["clientes", "users", "Clientes"], ["escaner", "scan", "Escáner"], ["cajeros", "cashier", "Cajeros"], ["sorteo", "gift", "Sorteo"], ["ajustes", "sliders", "Ajustes"], ["cuenta", "lock", "Mi cuenta"]];
+  const tabs = [["resumen", "home", "Resumen"], ["clientes", "users", "Clientes"], ["avisos", "bell", "Avisos"], ["cajeros", "cashier", "Cajeros"], ["escaner", "scan", "Escáner"], ["sorteo", "gift", "Sorteo"], ["ajustes", "sliders", "Ajustes"], ["cuenta", "lock", "Mi cuenta"]];
   const ini = n => esc((String(n || "?").trim()[0] || "?").toUpperCase());
   const vacio = x => `<div class="vacio">${x}</div>`;
   const tipo = { alta: ["Se inscribió", "alta"], sello: ["Sello", "sello"], canje: ["Premio canjeado", "canje"], cupon: ["Descuento usado", "cupon"], ajuste: ["Ajuste", "ajuste"] };
@@ -199,7 +210,7 @@ function vistaMain(m) {
     const nuevo = cajerosAct === 0 || t.socios === 0;
     const hoyCL = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).slice(5, 10);
     const cumples = (S.d.socios || []).filter(x => x.nacimiento && String(x.nacimiento).slice(5, 10) === hoyCL);
-    const cumpleCard = p.cumple_activo === false || !cumples.length ? "" : `<div class="card" style="border:2px solid #f5b301;background:#fffbea"><div class="hd"><div><h2>Cumpleaños de hoy (${cumples.length})</h2><div class="sub">Beneficio: ${esc(p.cumple_texto || "sin definir (configúralo en Ajustes)")}</div></div></div>${cumples.map(x => `<div style="padding:8px 0;border-top:1px solid #f0e2a8"><b>${esc(x.nombre || "Cliente")}</b> · código ${esc(x.codigo6)}${x.telefono ? " · " + esc(x.telefono) : ""}</div>`).join("")}</div>`;
+    const cumpleCard = p.cumple_activo === false || !cumples.length ? "" : `<div class="card" style="padding:0;overflow:hidden;border:1px solid #f1d98a"><div style="background:linear-gradient(135deg,#1c2a8a,#2f44d6);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px"><div style="width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none"><span style="width:24px;height:24px;display:block;color:#ffd35c">${ic("gift")}</span></div><div style="min-width:0"><div style="font-size:17px;font-weight:800;line-height:1.2">${cumples.length === 1 ? "Hoy cumple años 1 cliente" : "Hoy cumplen años " + cumples.length + " clientes"}</div><div style="font-size:13px;opacity:.85;margin-top:2px">Salúdalo y dale su beneficio</div></div></div><div style="padding:6px 18px 4px;background:#fff">${cumples.map(x => `<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eef0f7"><div style="width:38px;height:38px;border-radius:50%;background:#e8ecff;color:#1c2a8a;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">${esc((x.nombre || "C").trim().charAt(0).toUpperCase())}</div><div style="min-width:0;flex:1"><div style="font-weight:700">${esc(x.nombre || "Cliente")}</div><div style="font-size:13px;color:#6b7390">Código ${esc(x.codigo6)}${x.telefono ? " · " + esc(x.telefono) : ""}</div></div></div>`).join("")}</div><div style="background:#fff8e1;padding:12px 18px;font-size:14px;color:#7a5a00"><b>Beneficio:</b> ${esc(p.cumple_texto || "sin definir (configúralo en Ajustes)")}</div></div>`;
     cuerpo = `${cumpleCard}${nuevo ? `<div class="card"><div class="hd"><div><h2>Primeros pasos</h2><div class="sub">Lo mínimo para empezar a sellar tarjetas</div></div></div><div class="steps">
       ${pasos.map((x, k) => `<div class="step ${x[0] ? "hecho" : ""}"><span class="n">${x[0] ? ic("check") : k + 1}</span><div><b>${x[1]}</b>${x[2]}</div><button class="g" onclick="set({tab:'${x[3]}',msg:null})">${x[4]}</button></div>`).join("")}</div></div>` : ""}
     <div class="kpis">
@@ -230,8 +241,52 @@ function vistaMain(m) {
         <div class="cjl"><div class="cjr"><span class="k">Último ingreso</span><span class="v">${c.ultimo_login ? fecha(c.ultimo_login) : "Aún no ha entrado"}</span></div>
           <div class="cjr"><span class="k">Celular</span><span class="v">${c.ultimo_dispositivo ? ic("phone") + " " + esc(c.ultimo_dispositivo) : "Sin registro"}</span></div></div>
         <div class="cja"><button class="g" onclick="cajeroPin('${c.id}')">Cambiar PIN</button><button class="g ${c.activo ? "d" : ""}" onclick="cajeroActivo('${c.id}',${!c.activo})">${c.activo ? "Dar de baja" : "Reactivar"}</button></div></div>`).join("")}</div>` : `<div class="card">${vacio("Aún no hay cajeros. Crea el primero aquí abajo.")}</div>`}
+    ${(d.dispositivos || []).length ? `<div class="card"><h2>Celulares y códigos escaneados</h2><div class="sub">Cuántos códigos ha procesado cada celular con el que entraron a la caja.</div>
+      <div class="dvs">${d.dispositivos.map(v => `<div class="dv"><div class="dvh">${ic("phone")}<b>${esc(v.dispositivo)}</b><span class="dvt">${v.total}</span></div>
+        <div class="dvd">${Object.entries(v.tipos).map(([k, n]) => `<span>${esc((tipo[k] || [k])[0])}: <b>${n}</b></span>`).join("")}</div>
+        <div class="dvf">${v.cajeros.length ? "Cajero: " + esc(v.cajeros.join(", ")) + " · " : ""}Último: ${fecha(v.ultimo)}</div></div>`).join("")}</div></div>` : ""}
     <div class="card"><h2>Agregar cajero</h2><div class="sub">Nombre y un PIN de 6 números que no se repita con otro cajero.</div><div class="row"><div><label>Nombre</label><input id="cn" placeholder="Ej: María"></div><div><label>PIN de 6 dígitos</label><input id="cp" inputmode="numeric" maxlength="6" placeholder="••••••"></div></div>
       <p><button class="b" style="width:100%" onclick="cajeroNuevo()">Crear cajero</button></p></div>`;
+
+
+  if (S.tab === "avisos") {
+    const a = S.av, f = S.f;
+    if (!a) cuerpo = `<div class="pg"><h2>Avisos</h2><div class="sub">Cargando…</div></div>`;
+    else {
+      const DIAS = [[1, "L"], [2, "M"], [3, "X"], [4, "J"], [5, "V"], [6, "S"], [0, "D"]], NOMD = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+      const plantillas = [["Comida del regalón", "Recuerda comprarle comida a tu regalón", "Pasa por Family Pet's, te esperamos hasta las 20:00."], ["Fin de semana", "Este fin de semana en Family Pet's", "Ven a ver las novedades para tu regalón."], ["Producto nuevo", "Llegó algo nuevo para tu regalón", "Pasa a conocerlo en la tienda."]];
+      const hum = x => x.tipo === "repetido" ? "Todos los " + x.dias.slice().sort((p, q) => (p || 7) - (q || 7)).map(i => NOMD[i]).join(", ") + " · " + x.hora : "El " + x.fecha.split("-").reverse().join("-") + " · " + x.hora;
+      const autos = [["cumple", "Cumpleaños", "El día del cumpleaños, a la hora que elijas."], ["falta1", "Le falta 1 sello", "Justo después de sellar, cuando está a un sello del premio."], ["premio", "Premio listo para canjear", "Justo después de completar la tarjeta."], ["bienvenida", "Descuento de bienvenida sin usar", "Si pasan los días indicados y no lo usó."], ["inactivo", "Hace tiempo que no viene", "Si pasan los días indicados sin visita."], ["gracias", "Gracias por tu visita", "Un mensaje breve al sellar."]];
+      cuerpo = `<div class="pg"><h2>Avisos</h2><div class="sub">Mensajes cortos al celular de tus clientes, aunque tengan la app cerrada. <b>${a.suscritos}</b> ${a.suscritos === 1 ? "cliente los tiene" : "clientes los tienen"} activados.</div>
+        ${a.configurado ? "" : `<div class="msg e" style="margin-top:10px">Falta configurar las claves del servidor: todavía no se pueden enviar.</div>`}
+        <div class="sub" style="margin-top:8px;font-size:13px">Puedes usar <b>{nombre}</b> en el texto y se cambia por el nombre de cada cliente. En iPhone solo les llega a quienes instalaron la tarjeta.</div></div>
+
+      <div class="card"><h2>${ic("bell")} Enviar ahora</h2>
+        <div class="chips">${plantillas.map((x, i) => `<button class="chip" onclick="plantilla(${i})">${x[0]}</button>`).join("")}</div>
+        <label>Título</label><input maxlength="60" value="${esc(f.t)}" oninput="S.f.t=this.value" placeholder="Ej: Recuerda comprarle comida a tu regalón">
+        <label>Mensaje <span class="cnt" id="cnt1">${(f.c || "").length}/180</span></label><textarea rows="3" maxlength="180" oninput="S.f.c=this.value;$('#cnt1').textContent=this.value.length+'/180'" placeholder="Ej: Pasa por Family Pet's, te esperamos hasta las 20:00.">${esc(f.c)}</textarea>
+        <p style="display:flex;gap:8px"><button class="b" style="flex:1" onclick="avisoEnviar()">Enviar a ${a.suscritos} cliente${a.suscritos === 1 ? "" : "s"}</button><button class="g" onclick="avisoProgramar()">Programar…</button></p></div>
+
+      <div class="card" id="prog"><h2>${ic("refresh")} Programar</h2><div class="sub">Usa el título y el mensaje de arriba. La hora es la de Chile.</div>
+        <div class="seg"><button class="${f.tipo === "unico" ? "on" : ""}" onclick="set({f:{...S.f,tipo:'unico'}})">Un día</button><button class="${f.tipo === "repetido" ? "on" : ""}" onclick="set({f:{...S.f,tipo:'repetido'}})">Se repite</button></div>
+        ${f.tipo === "unico" ? `<label>Fecha</label><input type="date" value="${esc(f.fecha)}" oninput="S.f.fecha=this.value">` : `<label>Días</label><div class="dias">${DIAS.map(([n, l]) => `<button class="${f.dias.includes(n) ? "on" : ""}" onclick="diaTog(${n})">${l}</button>`).join("")}</div>`}
+        <label>Hora</label><input type="time" value="${esc(f.hora)}" oninput="S.f.hora=this.value">
+        <p><button class="b" style="width:100%" onclick="avisoGuardar()">Programar aviso</button></p></div>
+
+      <div class="card"><h2>Avisos programados</h2>
+        ${a.avisos.length ? `<div class="lst">${a.avisos.map(x => `<div class="li ${x.activo ? "" : "off"}"><div><b>${esc(x.titulo)}</b><div class="sub">${esc(x.cuerpo)}</div><div class="when">${ic("refresh")} ${esc(hum(x))}${x.activo ? "" : " · terminado o en pausa"}</div></div>
+          <div class="acts">${x.tipo === "repetido" ? `<button class="g" onclick="avisoPausa('${x.id}',${!x.activo})">${x.activo ? "Pausar" : "Activar"}</button>` : ""}<button class="g d" onclick="avisoBorrar('${x.id}')">Borrar</button></div></div>`).join("")}</div>` : vacio("No hay avisos programados.")}</div>
+
+      <div class="card"><h2>Avisos automáticos</h2><div class="sub">Se envían solos. Actívalos y cambia el texto si quieres. Variables: <b>{nombre}</b>, <b>{premio}</b>, <b>{beneficio}</b>.</div>
+        ${autos.map(([k, n, ayuda]) => { const x = a.auto[k]; return `<div class="au"><div class="auh"><label class="sw"><input type="checkbox" id="au-${k}" ${x.activo ? "checked" : ""}><span></span></label><div><b>${n}</b><div class="sub" style="font-size:13px">${ayuda}</div></div></div>
+          <input id="at-${k}" maxlength="60" value="${esc(x.titulo)}"><textarea id="ac-${k}" rows="2" maxlength="180">${esc(x.cuerpo)}</textarea>
+          ${x.hora !== undefined || x.dias !== undefined ? `<div class="row">${x.hora !== undefined ? `<div><label>Hora</label><input type="time" id="ah-${k}" value="${esc(x.hora)}"></div>` : ""}${x.dias !== undefined ? `<div><label>Después de (días)</label><input type="number" min="1" max="180" id="ad-${k}" value="${x.dias}"></div>` : ""}</div>` : ""}</div>`; }).join("")}
+        <label>Máximo de avisos automáticos por cliente cada 7 días</label><input type="number" min="1" max="14" id="tope" value="${a.tope}"><div class="sub" style="font-size:13px">Evita molestar. Los cumpleaños no cuentan.</div>
+        <p><button class="b" style="width:100%" onclick="autoGuardar()">Guardar avisos automáticos</button></p></div>
+
+      <div class="card"><h2>Historial</h2>${a.envios.length ? `<div class="lst">${a.envios.map(x => `<div class="li"><div><b>${esc(x.titulo)}</b><div class="sub">${esc(x.cuerpo)}</div><div class="when">${esc(x.origen)} · ${fecha(x.created_at)} · llegó a ${x.enviados}${x.fallidos ? ", falló en " + x.fallidos : ""}</div></div></div>`).join("")}</div>` : vacio("Aún no se ha enviado ningún aviso.")}</div>`;
+    }
+  }
 
   if (S.tab === "sorteo") {
     const hoy = new Date(), mes = hoy.getFullYear() + "-" + String(hoy.getMonth() + 1).padStart(2, "0");
@@ -278,13 +333,13 @@ function vistaMain(m) {
 }
 
 // Menú inferior: 4 pestañas fijas y "Más" con el resto.
-const TABS_BAR = ["resumen", "clientes", "escaner", "cajeros"];
+const TABS_BAR = ["resumen", "clientes", "avisos", "cajeros"];
 function menuInferior() {
-  const todas = [["resumen", "home", "Resumen"], ["clientes", "users", "Clientes"], ["escaner", "scan", "Escáner"], ["cajeros", "cashier", "Cajeros"], ["sorteo", "gift", "Sorteo"], ["ajustes", "sliders", "Ajustes"], ["cuenta", "lock", "Mi cuenta"]];
+  const todas = [["resumen", "home", "Resumen"], ["clientes", "users", "Clientes"], ["avisos", "bell", "Avisos"], ["cajeros", "cashier", "Cajeros"], ["escaner", "scan", "Escáner"], ["sorteo", "gift", "Sorteo"], ["ajustes", "sliders", "Ajustes"], ["cuenta", "lock", "Mi cuenta"]];
   const fijas = todas.filter(t => TABS_BAR.includes(t[0])), extra = todas.filter(t => !TABS_BAR.includes(t[0]));
   const enMas = extra.some(t => t[0] === S.tab);
-  const btn = t => `<button class="${S.tab === t[0] ? "on" : ""}" onclick="set({tab:'${t[0]}',msg:null,mas:false});scrollTo(0,0)"><span class="bi">${ic(t[1])}</span>${t[2]}</button>`;
-  const hoja = S.mas ? `<div class="mas-bg" onclick="set({mas:false})"></div><div class="mas">${extra.map(t => `<button class="${S.tab === t[0] ? "on" : ""}" onclick="set({tab:'${t[0]}',msg:null,mas:false});scrollTo(0,0)">${ic(t[1])}${t[2]}</button>`).join("")}</div>` : "";
+  const btn = t => `<button class="${S.tab === t[0] ? "on" : ""}" onclick="ir('${t[0]}')"><span class="bi">${ic(t[1])}</span>${t[2]}</button>`;
+  const hoja = S.mas ? `<div class="mas-bg" onclick="set({mas:false})"></div><div class="mas">${extra.map(t => `<button class="${S.tab === t[0] ? "on" : ""}" onclick="ir('${t[0]}')">${ic(t[1])}${t[2]}</button>`).join("")}</div>` : "";
   return `${hoja}<nav class="bnav"><div class="in">${fijas.map(btn).join("")}<button class="${enMas || S.mas ? "on" : ""}" onclick="set({mas:!S.mas})"><span class="bi">${ic("more")}</span>Más</button></div></nav>`;
 }
 
@@ -341,6 +396,40 @@ async function sortear() {
   try { const r = await api("/api/fp/admin/sorteo", { mes: $("#mes").value }); await cargar(); set({ tab: "sorteo" }); ok("Ganador: " + r.ganador + " (de " + r.participantes + " participantes)"); } catch (e) { mal(e.message); }
 }
 async function entregado(id, v) { try { await api("/api/fp/admin/sorteo/entregado", { id, entregado: v }); } catch (e) { mal(e.message); } }
+
+function ir(t) { set({ tab: t, msg: null, mas: false }); scrollTo(0, 0); if (t === "avisos") cargarAvisos(); }
+async function cargarAvisos() { try { S.av = await api("/api/fp/admin/avisos"); } catch (e) { mal(e.message); return; } pintar(); }
+const F0 = () => ({ t: "", c: "", tipo: "unico", fecha: "", hora: "18:30", dias: [] });
+function plantilla(i) {
+  const x = [["Recuerda comprarle comida a tu regalón", "Pasa por Family Pet's, te esperamos hasta las 20:00."], ["Este fin de semana en Family Pet's", "Ven a ver las novedades para tu regalón."], ["Llegó algo nuevo para tu regalón", "Pasa a conocerlo en la tienda."]][i];
+  set({ f: { ...S.f, t: x[0], c: x[1] } });
+}
+function diaTog(n) { const d = S.f.dias; set({ f: { ...S.f, dias: d.includes(n) ? d.filter(i => i !== n) : [...d, n] } }); }
+async function avisoEnviar() {
+  const f = S.f; if (!f.t.trim() || !f.c.trim()) return mal("Escribe el título y el mensaje");
+  if (!confirm("¿Enviar este aviso ahora a " + S.av.suscritos + " cliente(s)?")) return;
+  try { const r = await api("/api/fp/admin/avisos/enviar", { titulo: f.t, cuerpo: f.c }); S.f = F0(); await cargarAvisos(); ok("Enviado: llegó a " + r.enviados + (r.fallidos ? " y falló en " + r.fallidos : "")); } catch (e) { mal(e.message); }
+}
+function avisoProgramar() { const e = $("#prog"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }
+async function avisoGuardar() {
+  const f = S.f; if (!f.t.trim() || !f.c.trim()) return mal("Escribe el título y el mensaje arriba");
+  try { await api("/api/fp/admin/avisos/guardar", { titulo: f.t, cuerpo: f.c, tipo: f.tipo, fecha: f.fecha, hora: f.hora, dias: f.dias }); S.f = F0(); await cargarAvisos(); ok("Aviso programado"); } catch (e) { mal(e.message); }
+}
+async function avisoPausa(id, activo) {
+  const x = S.av.avisos.find(v => v.id === id); if (!x) return;
+  try { await api("/api/fp/admin/avisos/guardar", { ...x, id, titulo: x.titulo, cuerpo: x.cuerpo, activo }); await cargarAvisos(); } catch (e) { mal(e.message); }
+}
+async function avisoBorrar(id) { if (!confirm("¿Borrar este aviso programado?")) return; try { await api("/api/fp/admin/avisos/borrar", { id }); await cargarAvisos(); ok("Aviso borrado"); } catch (e) { mal(e.message); } }
+async function autoGuardar() {
+  const auto = {};
+  for (const k of Object.keys(S.av.auto)) {
+    const g = id => { const e = $("#" + id + "-" + k); return e ? e : null; };
+    auto[k] = { activo: g("au").checked, titulo: g("at").value, cuerpo: g("ac").value };
+    if (g("ah")) auto[k].hora = g("ah").value;
+    if (g("ad")) auto[k].dias = g("ad").value;
+  }
+  try { await api("/api/fp/admin/avisos/auto", { auto, tope: $("#tope").value }); await cargarAvisos(); ok("Avisos automáticos guardados"); } catch (e) { mal(e.message); }
+}
 
 cargar();
 </script>
