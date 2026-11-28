@@ -151,8 +151,8 @@ function vistaMain(m) {
     <div class="kpis">
       ${[["👥", "#e3e8ff", "Clientes inscritos", t.socios], ["🐾", "#dff5ea", "Sellos entregados", t.sellos], ["🏆", "#fff1d6", "Premios canjeados", t.canjes], ["✅", "#f3e3ff", "Descuentos usados", t.cuponesUsados], ["🎟️", "#fde3e6", "Descuentos por usar", t.cuponesActivos]].map(k => `<div class="kpi"><div class="ic" style="background:${k[1]}">${k[0]}</div><b>${k[3]}</b><span>${k[2]}</span></div>`).join("")}</div>
     <div class="card"><div class="hd"><div><h2>Últimos movimientos</h2><div class="sub">Lo que ha pasado en la tarjeta, de lo más nuevo a lo más antiguo</div></div><button class="g" onclick="cargar()">↻ Actualizar</button></div>
-      ${d.eventos.length ? `<div class="tbl"><table><tr><th>Cuándo</th><th>Cliente</th><th>Qué pasó</th><th>Cajero</th></tr>
-      ${d.eventos.slice(0, 40).map(e => { const x = tipo[e.tipo] || [e.tipo, "ajuste"]; return `<tr><td>${fecha(e.created_at)}</td><td>${esc(e.socio)}</td><td><span class="tag t-${x[1]}">${esc(x[0])}</span></td><td>${esc(e.cajero || "-")}</td></tr>`; }).join("")}</table></div>` : vacio("Todavía no hay movimientos.")}</div>`;
+      ${d.eventos.length ? `<div class="tbl"><table><tr><th>Cuándo</th><th>Cliente</th><th>Qué pasó</th><th>Cajero y celular</th><th>Detalle</th></tr>
+      ${d.eventos.slice(0, 40).map(e => { const x = tipo[e.tipo] || [e.tipo, "ajuste"]; return `<tr><td>${fecha(e.created_at)}</td><td>${esc(e.socio)}</td><td><span class="tag t-${x[1]}">${esc(x[0])}</span></td><td>${esc(e.cajero || "-")}${e.dispositivo ? `<div class="sub" style="margin:0">📱 ${esc(e.dispositivo)}</div>` : ""}</td><td>${e.nota ? esc(e.nota) : "<span class=\"sub\">-</span>"}</td></tr>`; }).join("")}</table></div>` : vacio("Todavía no hay movimientos.")}</div>`;
   }
 
   if (S.tab === "clientes") cuerpo = `<div class="card"><div class="hd"><div><h2>Clientes</h2><div class="sub">${d.socios.length} inscritos. El código de 6 dígitos es el que el cajero puede escribir si no puede escanear.</div></div></div>
@@ -171,8 +171,8 @@ function vistaMain(m) {
       <p style="margin-bottom:0"><a class="g" href="${esc(DIR.tarjeta)}" target="_blank" rel="noopener">Abrir tarjeta</a> <button class="g" onclick="copiar('${esc(DIR.tarjeta)}')">Copiar enlace</button></p></div>`;
 
   if (S.tab === "cajeros") cuerpo = `<div class="card"><div class="hd"><div><h2>Cajeros</h2><div class="sub">Personas que pueden usar el escáner. Cada una entra con su PIN.</div></div></div>
-      ${d.cajeros.length ? `<div class="tbl"><table><tr><th>Nombre</th><th>Estado</th><th>Último ingreso</th><th></th></tr>
-      ${d.cajeros.map(c => `<tr><td><span class="av">${ini(c.nombre)}</span>${esc(c.nombre)}</td><td><span class="tag ${c.activo ? "t-on" : "t-off"}">${c.activo ? "Activo" : "Dado de baja"}</span></td><td>${fecha(c.ultimo_login)}</td>
+      ${d.cajeros.length ? `<div class="tbl"><table><tr><th>Nombre</th><th>Estado</th><th>Último ingreso</th><th>Celular</th><th></th></tr>
+      ${d.cajeros.map(c => `<tr><td><span class="av">${ini(c.nombre)}</span>${esc(c.nombre)}</td><td><span class="tag ${c.activo ? "t-on" : "t-off"}">${c.activo ? "Activo" : "Dado de baja"}</span></td><td>${fecha(c.ultimo_login)}</td><td>${c.ultimo_dispositivo ? "📱 " + esc(c.ultimo_dispositivo) : "-"}</td>
       <td style="white-space:nowrap"><button class="g" onclick="cajeroPin('${c.id}')">Cambiar PIN</button> <button class="g ${c.activo ? "d" : ""}" onclick="cajeroActivo('${c.id}',${!c.activo})">${c.activo ? "Dar de baja" : "Reactivar"}</button></td></tr>`).join("")}</table></div>` : vacio("Aún no hay cajeros. Crea el primero aquí abajo.")}</div>
     <div class="card"><h2>Nuevo cajero</h2><div class="sub">El PIN son 6 números y no puede repetirse con otro cajero.</div><div class="row"><div><label>Nombre</label><input id="cn" placeholder="Ej: María"></div><div><label>PIN de 6 dígitos</label><input id="cp" inputmode="numeric" maxlength="6" placeholder="••••••"></div></div>
       <p><button class="b" onclick="cajeroNuevo()">Crear cajero</button></p></div>`;

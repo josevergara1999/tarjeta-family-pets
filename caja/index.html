@@ -52,6 +52,15 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = { vista: "cargando", pin: "", yo: null, socio: null, ident: null, msg: null, cam: false, carg: false };
 let stream = null, scanTimer = null, busy = false;
+// Identifica este celular: modelo (si el navegador lo dice) + un código corto que se queda guardado en él.
+function disp() {
+  let id = localStorage.getItem("fp_dev");
+  if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(3)), b => "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"[b % 34]).join(""); localStorage.setItem("fp_dev", id); }
+  const ua = navigator.userAgent || "";
+  let m = /Android[^;]*;\s*([^;)]+?)(?:\sBuild|\))/.exec(ua);
+  const modelo = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : m ? m[1].trim() : /Windows/.test(ua) ? "PC Windows" : /Mac/.test(ua) ? "Mac" : "Celular";
+  return (modelo + " · " + id).slice(0, 60);
+}
 
 async function api(path, body) {
   const tok = localStorage.getItem(TK);
@@ -98,6 +107,9 @@ function pintar() {
       ${cu ? `<div class="card"><span class="tag ${cu.estado === "activo" ? "a" : "u"}">${cu.estado === "activo" ? "DESCUENTO DISPONIBLE" : "Descuento " + esc(cu.estado)}</span>
         <div style="margin:8px 0 12px">${esc(cu.descripcion || "Descuento de bienvenida")}</div>
         ${cu.estado === "activo" ? `<button class="gold" data-a="cupon">Aplicar descuento de bienvenida</button>` : ""}</div>` : ""}
+      <div class="card"><label style="display:block;font-weight:600;margin-bottom:6px">📝 Detalle de la compra (opcional)</label>
+        <textarea id="nota" rows="2" maxlength="300" placeholder="Ej: bolsa de alimento 15 kg y un juguete" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid #cbd5e1">${esc(S.nota || "")}</textarea>
+        <div class="sub" style="margin:6px 0 0">Se guarda junto con el sello, el premio o el descuento.</div></div>
       <button class="ok" data-a="sellar" ${e.puedeSellar ? "" : "disabled"}>${e.puedeSellar ? "➕ Sumar sello" : "Ya sumó hace poco: faltan " + falta(e.faltanMin)}</button>
       <div style="height:10px"></div>
       ${e.puedeCanjear ? `<button class="gold" data-a="canjear">🎁 Canjear premio</button><div style="height:10px"></div>` : ""}
@@ -106,6 +118,7 @@ function pintar() {
   $("#app").innerHTML = h;
   if (S.vista === "buscar" && S.cam) arrancarCam();
 }
+document.addEventListener("input", e => { if (e.target && e.target.id === "nota") S.nota = e.target.value; });
 const falta = min => min >= 60 ? Math.floor(min / 60) + " h " + (min % 60) + " min" : min + " min";
 
 document.addEventListener("click", async ev => {
@@ -128,7 +141,7 @@ async function entrar() {
   if (S.pin.length !== 6 || busy) return; busy = true;
   S.msg = null; set({ carg: true });
   try {
-    const r = await api(`/api/fp/${slug}/caja/login`, { pin: S.pin });
+    const r = await api(`/api/fp/${slug}/caja/login`, { pin: S.pin, disp: disp() });
     S.pin = "";
     // Entra directo con lo que devolvió el login; los datos extra se completan después.
     set({ carg: false, vista: "buscar", yo: { cajero: r.cajero, programa: r.programa }, msg: null });
@@ -141,7 +154,7 @@ async function identificar(ident) {
   if (busy) return; busy = true;
   try {
     const est = await api("/api/fp/caja/buscar", ident);
-    pararCam(); set({ vista: "socio", socio: est, ident, cam: false, msg: null, clave: crypto.randomUUID() });
+    pararCam(); set({ vista: "socio", socio: est, ident, cam: false, msg: null, nota: "", clave: crypto.randomUUID() });
   } catch (e) { if (e.status === 401) set({ vista: "pin", msg: { t: "Tu sesión terminó. Entra de nuevo", tipo: "e" } }); else aviso(e.message, "e"); }
   busy = false;
 }
@@ -152,9 +165,10 @@ async function accion(a) {
   if (busy) return; busy = true;
   const ruta = { sellar: "sellar", canjear: "canjear", cupon: "cupon" }[a];
   try {
-    const r = await api("/api/fp/caja/" + ruta, { ...S.ident, idem: S.clave + ":" + a });
+    const r = await api("/api/fp/caja/" + ruta, { ...S.ident, idem: S.clave + ":" + a, disp: disp(), nota: (S.nota || "").trim() });
     const m = r.ok === false ? motivo(r) : null;
     S.socio = r.estado || S.socio;
+    if (!m) S.nota = "";
     if (m) aviso(m, "e");
     else aviso(a === "sellar" ? (r.repetido ? "Ese sello ya estaba registrado" : "Sello sumado ✓") : a === "canjear" ? "Premio canjeado: " + (r.premio || "") : "Descuento aplicado ✓", "ok");
   } catch (e) { aviso(e.message, "e"); }
