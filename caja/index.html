@@ -48,7 +48,7 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:1}
 .link{background:none;color:var(--mu);font-size:14px;padding:8px;font-weight:500;border:0;box-shadow:none}
 .hide{display:none}
 .i{width:1.2em;height:1.2em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.sk{background:linear-gradient(90deg,#d3d9ee 25%,#eef1fb 50%,#d3d9ee 75%);background-size:200% 100%;animation:skm 1.3s ease-in-out infinite;border-radius:10px;display:block}@keyframes skm{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.sk{background:linear-gradient(90deg,#d3d9ee 25%,#eef1fb 50%,#d3d9ee 75%);background-size:200% 100%;animation:skm 1.3s ease-in-out infinite;border-radius:10px;display:block}@keyframes skm{to{background-position:-200% 0}}@keyframes fpin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes fpfade{from{opacity:0}to{opacity:1}}.skc{animation:fpin .35s ease both}#app.sk-out{opacity:0;transition:opacity .2s ease}#app.ent{animation:fpfade .4s ease both}@media(prefers-reduced-motion:reduce){.skc,#app.ent{animation:none}#app.sk-out{transition:none}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
 .skc{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(28,42,138,.08)}
 </style>
 </head>
@@ -127,6 +127,10 @@ function histHtml() {
 async function cargarHist() {
   try { const r = await api("/api/fp/caja/historial"); S.hist = r.items || []; if (S.vista === "buscar") pintar(); } catch {}
 }
+var PON={sk:true,t:Date.now(),tm:0};
+function poner(h,isSk,cb){var app=document.getElementById("app");clearTimeout(PON.tm);
+if(PON.sk&&!isSk){var w=Math.max(0,500-(Date.now()-PON.t));PON.tm=setTimeout(function(){app.classList.add("sk-out");PON.tm=setTimeout(function(){app.classList.remove("sk-out");app.innerHTML=h;PON.sk=false;app.classList.add("ent");if(cb)cb();setTimeout(function(){app.classList.remove("ent")},450)},200)},w);return}
+app.classList.remove("sk-out");if(isSk&&!PON.sk)PON.t=Date.now();PON.sk=isSk;app.innerHTML=h;if(cb)cb()}
 function pintar() {
   const m = S.msg ? `<div class="msg ${S.msg.tipo === "ok" ? "g" : "e"}">${esc(S.msg.t)}</div>` : "";
   let h = "";
@@ -166,8 +170,7 @@ function pintar() {
       ${e.puedeCanjear ? `<button class="gold" data-a="canjear">${ic("gift")} Canjear premio</button><div style="height:10px"></div>` : ""}
       <button data-a="volver">Atender a otro cliente</button>`;
   }
-  $("#app").innerHTML = h;
-  if (S.vista === "buscar" && S.cam) arrancarCam();
+  poner(h, S.vista === "cargando", () => { if (S.vista === "buscar" && S.cam) arrancarCam(); });
 }
 document.addEventListener("input", e => { if (e.target && e.target.id === "nota") S.nota = e.target.value; });
 const falta = min => min >= 60 ? Math.floor(min / 60) + " h " + (min % 60) + " min" : min + " min";
