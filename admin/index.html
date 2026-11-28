@@ -148,7 +148,7 @@ async function api(path, body) {
   return d;
 }
 const q = () => "";
-S.f = { t: "", c: "", tipo: "unico", fecha: "", hora: "18:30", dias: [] };
+S.f = { t: "", c: "", tipo: "ahora", fecha: "", hora: "18:30", dias: [] };
 const set = p => { Object.assign(S, p); pintar(); };
 const ok = t => set({ msg: { t, g: 1 } }), mal = t => set({ msg: { t } });
 
@@ -262,25 +262,22 @@ function vistaMain(m) {
         <div class="sub" style="margin-top:8px;font-size:13px">Puedes usar <b>{nombre}</b> en el texto y se cambia por el nombre de cada cliente. En iPhone solo les llega a quienes instalaron la tarjeta.</div></div>
 
       ${S.paOn ? "" : tarjetaPA()}
-      <div class="card"><h2>${ic("bell")} Enviar ahora</h2>
+      <div class="card"><h2>${ic("bell")} Nuevo aviso</h2><div class="sub">Escribe el mensaje y elige cuándo sale: ahora mismo, un día puntual o repetido. Hora de Chile.</div>
         <div class="chips">${plantillas.map((x, i) => `<button class="chip" onclick="plantilla(${i})">${x[0]}</button>`).join("")}</div>
         <label>Título</label><input maxlength="60" value="${esc(f.t)}" oninput="S.f.t=this.value" placeholder="Ej: Recuerda comprarle comida a tu regalón">
         <label>Mensaje <span class="cnt" id="cnt1">${(f.c || "").length}/180</span></label><textarea rows="3" maxlength="180" oninput="S.f.c=this.value;$('#cnt1').textContent=this.value.length+'/180'" placeholder="Ej: Pasa por Family Pet's, te esperamos hasta las 20:00.">${esc(f.c)}</textarea>
         <label>¿A quién?</label><div class="chips">${[["todos", "Todos"], ["perro", "Con perro"], ["gato", "Con gato"], ["otro", "Otra mascota"]].map(([k, l]) => `<button class="chip ${f.publico === k ? "on" : ""}" style="${f.publico === k ? "background:#00008b;color:#fff" : ""}" onclick="set({f:{...S.f,publico:'${k}'}})">${l} (${a.publicos ? a.publicos[k] : 0})</button>`).join("")}</div>
         <div class="sub" style="font-size:13px">«Con perro» y «Con gato» incluyen a quienes tienen ambos. Cuenta solo a quienes activaron los avisos y dijeron qué mascota tienen.</div>
-        <p style="display:flex;gap:8px"><button class="b" style="flex:1" onclick="avisoEnviar()">Enviar a ${a.publicos ? a.publicos[f.publico] : a.suscritos} cliente${(a.publicos ? a.publicos[f.publico] : a.suscritos) === 1 ? "" : "s"}</button><button class="g" onclick="avisoProgramar()">Programar…</button></p></div>
+        <label>¿Cuándo?</label>
+        <div class="seg" style="grid-template-columns:1fr 1fr 1fr"><button class="${f.tipo === "ahora" ? "on" : ""}" onclick="set({f:{...S.f,tipo:'ahora'}})">Ahora</button><button class="${f.tipo === "unico" ? "on" : ""}" onclick="set({f:{...S.f,tipo:'unico'}})">Un día</button><button class="${f.tipo === "repetido" ? "on" : ""}" onclick="set({f:{...S.f,tipo:'repetido'}})">Se repite</button></div>
+        ${f.tipo === "ahora" ? `<div class="sub" style="font-size:13px">Se envía en este momento.</div>` : f.tipo === "unico" ? `<label>Fecha</label><input type="date" value="${esc(f.fecha)}" oninput="S.f.fecha=this.value"><label>Hora</label><input type="time" value="${esc(f.hora)}" oninput="S.f.hora=this.value">` : `<label>Días de la semana</label><div class="dias">${DIAS.map(([n, l]) => `<button class="${f.dias.includes(n) ? "on" : ""}" onclick="diaTog(${n})">${l}</button>`).join("")}</div><label>Hora</label><input type="time" value="${esc(f.hora)}" oninput="S.f.hora=this.value">`}
+        <p><button class="b" style="width:100%" onclick="${f.tipo === "ahora" ? "avisoEnviar()" : "avisoGuardar()"}">${f.tipo === "ahora" ? "Enviar ahora a " + (a.publicos ? a.publicos[f.publico] : a.suscritos) + " cliente" + ((a.publicos ? a.publicos[f.publico] : a.suscritos) === 1 ? "" : "s") : f.tipo === "unico" ? "Programar para ese día" : "Programar repetición"}</button></p></div>
 
-      <div class="card" id="prog"><h2>${ic("refresh")} Programar</h2><div class="sub">Usa el título, el mensaje y el público de arriba. La hora es la de Chile.</div>
-        <div class="seg"><button class="${f.tipo === "unico" ? "on" : ""}" onclick="set({f:{...S.f,tipo:'unico'}})">Un día</button><button class="${f.tipo === "repetido" ? "on" : ""}" onclick="set({f:{...S.f,tipo:'repetido'}})">Se repite</button></div>
-        ${f.tipo === "unico" ? `<label>Fecha</label><input type="date" value="${esc(f.fecha)}" oninput="S.f.fecha=this.value">` : `<label>Días</label><div class="dias">${DIAS.map(([n, l]) => `<button class="${f.dias.includes(n) ? "on" : ""}" onclick="diaTog(${n})">${l}</button>`).join("")}</div>`}
-        <label>Hora</label><input type="time" value="${esc(f.hora)}" oninput="S.f.hora=this.value">
-        <p><button class="b" style="width:100%" onclick="avisoGuardar()">Programar aviso</button></p></div>
-
-      <div class="card"><h2>Avisos programados</h2>
+      <div class="card"><h2>Avisos programados</h2><div class="sub">Los que armaste arriba con «Un día» o «Se repite». Los de un solo día desaparecen de aquí cuando salen.</div>
         ${a.avisos.length ? `<div class="lst">${a.avisos.map(x => `<div class="li ${x.activo ? "" : "off"}"><div><b>${esc(x.titulo)}</b><div class="sub">${esc(x.cuerpo)}</div><div class="when">${ic("refresh")} ${esc(hum(x))}${x.publico && x.publico !== "todos" ? " · " + ({ perro: "con perro", gato: "con gato", otro: "otra mascota" })[x.publico] : ""}${x.activo ? "" : " · terminado o en pausa"}</div></div>
-          <div class="acts">${x.tipo === "repetido" ? `<button class="g" onclick="avisoPausa('${x.id}',${!x.activo})">${x.activo ? "Pausar" : "Activar"}</button>` : ""}<button class="g d" onclick="avisoBorrar('${x.id}')">Borrar</button></div></div>`).join("")}</div>` : vacio("No hay avisos programados.")}</div>
+          <div class="acts">${x.tipo === "repetido" ? `<button class="g" onclick="avisoPausa('${x.id}',${!x.activo})">${x.activo ? "Pausar" : "Activar"}</button>` : ""}<button class="g d" onclick="avisoBorrar('${x.id}')">Borrar</button></div></div>`).join("")}</div>` : vacio("No hay avisos programados. Usa «Un día» o «Se repite» arriba.")}</div>
 
-      <div class="card"><h2>Avisos automáticos</h2><div class="sub">Se envían solos. Actívalos y cambia el texto si quieres. Variables: <b>{nombre}</b>, <b>{premio}</b>, <b>{beneficio}</b>.</div>
+      <div class="card"><h2>Avisos automáticos</h2><div class="sub">Salen solos cuando le pasa algo al cliente (no eliges día): cumpleaños, sellos, inactividad. Actívalos y cambia el texto si quieres. Variables: <b>{nombre}</b>, <b>{premio}</b>, <b>{beneficio}</b>.</div>
         ${autos.map(([k, n, ayuda]) => { const x = a.auto[k]; return `<div class="au"><div class="auh"><label class="sw"><input type="checkbox" id="au-${k}" ${x.activo ? "checked" : ""}><span></span></label><div><b>${n}</b><div class="sub" style="font-size:13px">${ayuda}</div></div></div>
           <input id="at-${k}" maxlength="60" value="${esc(x.titulo)}"><textarea id="ac-${k}" rows="2" maxlength="180">${esc(x.cuerpo)}</textarea>
           ${x.hora !== undefined || x.dias !== undefined ? `<div class="row">${x.hora !== undefined ? `<div><label>Hora</label><input type="time" id="ah-${k}" value="${esc(x.hora)}"></div>` : ""}${x.dias !== undefined ? `<div><label>Después de (días)</label><input type="number" min="1" max="180" id="ad-${k}" value="${x.dias}"></div>` : ""}</div>` : ""}</div>`; }).join("")}
@@ -434,7 +431,7 @@ async function paToggle() {
   } catch (e) { mal(e.message); }
 }
 async function paPrueba() { try { await api("/api/fp/admin/push/prueba", {}); ok("Enviada: debería llegar en unos segundos"); } catch (e) { mal(e.message); } }
-const F0 = () => ({ t: "", c: "", publico: "todos", tipo: "unico", fecha: "", hora: "18:30", dias: [] });
+const F0 = () => ({ t: "", c: "", publico: "todos", tipo: "ahora", fecha: "", hora: "18:30", dias: [] });
 function plantilla(i) {
   const x = [["Recuerda comprarle comida a tu regalón", "Pasa por Family Pet's, te esperamos hasta las 20:00."], ["Este fin de semana en Family Pet's", "Ven a ver las novedades para tu regalón."], ["Llegó algo nuevo para tu regalón", "Pasa a conocerlo en la tienda."]][i];
   set({ f: { ...S.f, t: x[0], c: x[1] } });
@@ -446,9 +443,10 @@ async function avisoEnviar() {
   if (!confirm("¿Enviar este aviso ahora a " + n + " cliente(s)?")) return;
   try { const r = await api("/api/fp/admin/avisos/enviar", { titulo: f.t, cuerpo: f.c, publico: f.publico }); S.f = F0(); await cargarAvisos(); ok("Enviado: llegó a " + r.enviados + (r.fallidos ? " y falló en " + r.fallidos : "")); } catch (e) { mal(e.message); }
 }
-function avisoProgramar() { const e = $("#prog"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }
 async function avisoGuardar() {
-  const f = S.f; if (!f.t.trim() || !f.c.trim()) return mal("Escribe el título y el mensaje arriba");
+  const f = S.f; if (!f.t.trim() || !f.c.trim()) return mal("Escribe el título y el mensaje");
+  if (f.tipo === "unico" && !f.fecha) return mal("Elige la fecha");
+  if (f.tipo === "repetido" && !f.dias.length) return mal("Elige al menos un día de la semana");
   try { await api("/api/fp/admin/avisos/guardar", { titulo: f.t, cuerpo: f.c, publico: f.publico, tipo: f.tipo, fecha: f.fecha, hora: f.hora, dias: f.dias }); S.f = F0(); await cargarAvisos(); ok("Aviso programado"); } catch (e) { mal(e.message); }
 }
 async function avisoPausa(id, activo) {
