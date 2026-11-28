@@ -121,7 +121,7 @@ function pintar() {
       <div class="pad ${S.carg ? "off" : ""}">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join("")}
       <button data-k="b">⌫</button><button data-k="0">0</button><button data-k="ok" class="pri">Entrar</button></div>`;
   } else if (S.vista === "buscar") {
-    H(S.yo.programa,"Atiende: "+S.yo.cajero); h = `${m}
+    H(S.yo.programa,"Atiende: "+S.yo.cajero); h = `<div style="height:44px"></div>${m}
       <div class="card ${S.cam ? "" : "hide"}"><video id="v" playsinline muted></video>
         <button class="link" data-a="cerrarcam">Cerrar cámara</button></div>
       <button class="pri" data-a="cam" ${S.cam ? "style='display:none'" : ""}>${ic("scan")} Escanear QR del cliente</button>
