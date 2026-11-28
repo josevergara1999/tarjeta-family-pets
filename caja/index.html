@@ -105,11 +105,26 @@ function set(p) { Object.assign(S, p); pintar(); }
 function aviso(t, tipo) { set({ msg: { t, tipo } }); }
 
 async function iniciar() {
-  try { const yo = await api("/api/fp/caja/yo"); set({ yo, vista: "buscar" }); }
+  try { const yo = await api("/api/fp/caja/yo"); set({ yo, vista: "buscar" }); cargarHist(); }
   catch (e) { set({ vista: "pin", carg: false, msg: e.status === 401 ? null : { t: "No se pudo entrar: " + e.message, tipo: "e" } }); }
 }
 
 function H(t,u){ $("#ht").textContent=t; $("#hs").textContent=u||""; }
+const TIPO = { sello: "Sello", canje: "Premio canjeado", cupon: "Descuento" };
+function histHtml() {
+  const L = S.hist;
+  if (!L) return "";
+  const hora = iso => new Date(iso).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", timeZone: "America/Santiago" });
+  const filas = L.length ? L.map(x => `<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)">
+      <div style="font-weight:700;color:var(--mu);min-width:46px">${hora(x.hora)}</div>
+      <div style="flex:1;min-width:0"><div style="font-weight:600">${esc(x.nombre)} <span class="sub" style="margin:0">· ${esc(x.codigo)}</span></div>
+      <div class="sub" style="margin:2px 0 0">${TIPO[x.tipo] || x.tipo}${x.nota ? " · " + esc(x.nota) : ""}</div></div></div>`).join("")
+    : `<div class="sub" style="margin:8px 0 0">Todavía no has registrado nada hoy.</div>`;
+  return `<div class="card" style="margin-top:14px"><div style="font-weight:800;margin-bottom:4px">Historial de hoy <span class="sub" style="margin:0">· ${L.length} ${L.length === 1 ? "escaneo" : "escaneos"}</span></div>${filas}</div>`;
+}
+async function cargarHist() {
+  try { const r = await api("/api/fp/caja/historial"); S.hist = r.items || []; if (S.vista === "buscar") pintar(); } catch {}
+}
 function pintar() {
   const m = S.msg ? `<div class="msg ${S.msg.tipo === "ok" ? "g" : "e"}">${esc(S.msg.t)}</div>` : "";
   let h = "";
@@ -121,13 +136,14 @@ function pintar() {
       <div class="pad ${S.carg ? "off" : ""}">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join("")}
       <button data-k="b">⌫</button><button data-k="0">0</button><button data-k="ok" class="pri">Entrar</button></div>`;
   } else if (S.vista === "buscar") {
-    H(S.yo.programa,"Atiende: "+S.yo.cajero); h = `<div style="height:44px"></div>${m}
+    H(S.yo.programa,"Atiende: "+S.yo.cajero); h = `<div style="height:96px"></div>${m}
       <div class="card ${S.cam ? "" : "hide"}"><video id="v" playsinline muted></video>
         <button class="link" data-a="cerrarcam">Cerrar cámara</button></div>
       <button class="pri" data-a="cam" ${S.cam ? "style='display:none'" : ""}>${ic("scan")} Escanear QR del cliente</button>
       <div class="card" style="margin-top:14px"><div class="sub" style="margin-bottom:8px">O escribe su código de 6 dígitos</div>
         <input id="c6" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
         <div style="height:10px"></div><button data-a="buscar6">Buscar</button></div>
+      ${histHtml()}
       <button class="link" data-a="salir">Cerrar sesión</button>`;
   } else if (S.vista === "socio") {
     const e = S.socio, meta = e.meta;
@@ -166,7 +182,7 @@ document.addEventListener("click", async ev => {
   else if (a === "cerrarcam") { pararCam(); set({ cam: false }); }
   else if (a === "buscar6") { const v = ($("#c6").value || "").replace(/\D/g, ""); identificar({ codigo6: v }); }
   else if (a === "salir") { localStorage.removeItem(TK); pararCam(); set({ vista: "pin", pin: "", socio: null, yo: null, msg: null }); }
-  else if (a === "volver") { set({ vista: "buscar", socio: null, ident: null, msg: null }); }
+  else if (a === "volver") { set({ vista: "buscar", socio: null, ident: null, msg: null }); cargarHist(); }
   else if (a === "sellar" || a === "canjear" || a === "cupon") accion(a);
 });
 
@@ -177,7 +193,7 @@ async function entrar() {
     const r = await api(`/api/fp/${slug}/caja/login`, { pin: S.pin, disp: disp() });
     S.pin = "";
     // Entra directo con lo que devolvió el login; los datos extra se completan después.
-    set({ carg: false, vista: "buscar", yo: { cajero: r.cajero, programa: r.programa }, msg: null });
+    set({ carg: false, vista: "buscar", yo: { cajero: r.cajero, programa: r.programa }, msg: null }); cargarHist();
     api("/api/fp/caja/yo").then(yo => { if (S.vista === "buscar") S.yo = yo; }).catch(() => {});
   } catch (e) { S.pin = ""; set({ carg: false, msg: { t: e.message, tipo: "e" } }); }
   busy = false;
@@ -202,6 +218,7 @@ async function accion(a) {
     const m = r.ok === false ? motivo(r) : null;
     S.socio = r.estado || S.socio;
     if (!m) S.nota = "";
+    if (!m) cargarHist();
     if (m) aviso(m, "e");
     else aviso(a === "sellar" ? (r.repetido ? "Ese sello ya estaba registrado" : "Sello sumado ✓") : a === "canjear" ? "Premio canjeado: " + (r.premio || "") : "Descuento aplicado ✓", "ok");
   } catch (e) { aviso(e.message, "e"); }
