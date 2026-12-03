@@ -650,8 +650,8 @@ class Component extends DCLogic {
       this._refreshing = false;
       // Tarjeta borrada desde el admin (o clave ya no válida): avisar y volver al registro.
       // Se exigen 3 respuestas seguidas: un despliegue fallido o la pasarela no deben borrar la tarjeta.
-      if (err && (err.status === 401 || err.status === 404)) this._goneN = (this._goneN || 0) + 1; else this._goneN = 0;
-      if (this._goneN >= 3 && !this._gone) {
+      if (err && (err.status === 401 || err.status === 404)) { this._goneN = (this._goneN || 0) + 1; if (!this._goneT) this._goneT = Date.now(); } else { this._goneN = 0; this._goneT = 0; }
+      if (this._goneN >= 3 && Date.now() - this._goneT >= 180000 && !this._gone) {
         this._gone = true;
         try { alert('Tu tarjeta ya no existe en Family Pet\'s. Puedes crear una nueva.'); localStorage.setItem(this.KEY, '{}'); Object.keys(localStorage).filter(k => k.indexOf('fp_cred_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
         location.reload();
@@ -984,7 +984,7 @@ class Component extends DCLogic {
       homeMove: e => this.tiltMove('th', e), homeLeave: () => this.tiltEnd('th'),
       celTiltStyle: {
         position: 'relative', width: 232, height: 379, borderRadius: 17,
-        boxShadow: '0 34px 60px -20px rgba(0,0,70,.55)', touchAction: 'none',
+        boxShadow: '0 34px 60px -20px rgba(0,0,70,.55)', touchAction: 'pan-y',
         overflow: 'hidden',
         transform: 'perspective(950px) rotateX(' + (-s.tc.y * 5) + 'deg) rotateY(' + (s.tc.x * 6) + 'deg)' + (s.tc.on ? ' scale(1.01)' : ''),
         transition: this.tTrans(s.tc),
