@@ -157,6 +157,7 @@ function listo(){var a=document.querySelector('[data-om-starter="ios-frame"]');i
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#00008b;z-index:9500;pointer-events:none}
 @media (max-width:820px){
   html,body{overflow:hidden}
+  @media(max-height:820px){[data-screen-label="Registro"]{padding-top:52px!important;padding-bottom:28px!important}#fp-sk.n .n{padding-top:52px!important}}
   html{background:linear-gradient(180deg,#e4e8fb 0%,#c9d1f0 100%)}
   [data-om-starter="ios-frame"]{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;box-shadow:none!important;padding-top:env(safe-area-inset-top)!important;box-sizing:border-box!important}
   [data-om-starter="ios-frame"]>div:nth-child(1),[data-om-starter="ios-frame"]>div:nth-child(2),[data-om-starter="ios-frame"]>div:nth-child(4){display:none!important}
@@ -185,7 +186,7 @@ input[type="date"]{color-scheme:light}
 <div style="position:relative;width:100%;height:100%;background:radial-gradient(140% 90% at 50% 6%,#ffffff 0%,#f4f4ff 55%,#e3e7fa 100%);font-family:Outfit,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none">
 
 <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
-<div data-screen-label="Registro" style="position:absolute;inset:0;animation:hm-fadeIn .45s both;display:flex;flex-direction:column;padding:96px 36px 42px;box-sizing:border-box">
+<div data-screen-label="Registro" style="position:absolute;inset:0;animation:hm-fadeIn .45s both;display:flex;flex-direction:column;padding:96px 36px 42px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch">
   <img src="assets/fp-logo.png" alt="Family Pet’s" style="width:190px;height:auto;align-self:flex-start;animation:hm-fadeUp .7s both">
   <div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:31px;letter-spacing:0;line-height:1.1;color:#14145e;margin-top:28px;animation:hm-fadeUp .7s .08s both">Club Family Pet’s</div>
   <div style="font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#6a6fa8;margin-top:8px;animation:hm-fadeUp .7s .14s both">Programa de fidelización</div>
@@ -1112,5 +1113,6 @@ class Component extends DCLogic {
 }
 </script>
 <script src="./alta/alta.js"></script>
+<script>(function(){function r(){var e=document.scrollingElement||document.documentElement;if(e.scrollTop)e.scrollTop=0;if(window.scrollX||window.scrollY)window.scrollTo(0,0)}document.addEventListener("focusout",function(){setTimeout(r,60)});window.addEventListener("orientationchange",r);setInterval(function(){if(!document.activeElement||document.activeElement===document.body)r()},800)})();</script>
 </body>
 </html>
