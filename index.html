@@ -904,7 +904,7 @@ class Component extends DCLogic {
       name: s.name, email: s.email, dob: s.dob, year: new Date().getFullYear(), today: new Date().toISOString().slice(0, 10),
       onName: e => this.setState({ name: e.target.value }),
       onEmail: e => this.setState({ email: e.target.value }),
-      onDob: e => { const v = e.target.value, t = new Date().toISOString().slice(0, 10); this.setState({ dob: (v >= '1900-01-01' && v <= t) ? v : '' }); },
+      onDob: e => { const v = e.target.value, t = new Date().toISOString().slice(0, 10); this.setState({ dob: v }); },
       petItems: [['perro', 'Perro'], ['gato', 'Gato'], ['ambos', 'Perro y gato'], ['otro', 'Otro']].map(([v, label]) => ({
         label, onPick: () => this.setState({ pet: v }),
         style: 'padding:12px 8px;border-radius:14px;font-family:Outfit,sans-serif;font-size:15px;cursor:pointer;transition:all .2s;' +
