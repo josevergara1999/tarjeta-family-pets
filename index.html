@@ -280,7 +280,7 @@ input[type="date"]{color-scheme:light}
 </sc-if>
 
 <sc-if value="{{ isCelebrate }}" hint-placeholder-val="{{ false }}">
-<div data-screen-label="Celebración" style="position:absolute;inset:0;animation:hm-fadeIn .45s both;display:flex;flex-direction:column;align-items:center;padding:82px 30px 38px;box-sizing:border-box">
+<div data-screen-label="Celebración" style="position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;animation:hm-fadeIn .45s both;display:flex;flex-direction:column;align-items:center;padding:60px 30px 38px;box-sizing:border-box">
   <div style="font-size:11px;letter-spacing:3.5px;text-transform:uppercase;color:#2470d0;animation:hm-fadeUp .6s .1s both">Regalo de bienvenida</div>
   <div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:28px;letter-spacing:0;line-height:1.1;color:#14145e;margin-top:10px;animation:hm-fadeUp .6s .18s both;text-align:center">Bienvenido, {{ firstName }}</div>
   <div style="position:relative;margin-top:24px;animation:hm-rise .85s .25s cubic-bezier(.22,1,.36,1) both">
@@ -631,6 +631,7 @@ class Component extends DCLogic {
     if (!window.FP || !window.FP.cred() || this._refreshing) return;
     this._refreshing = true;
     window.FP.estado().then(e => {
+      this._goneN = 0;
       this._refreshing = false;
       const s = this.state, meta = Math.min(8, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
       const up = { meta, code: this.fmtCode(e.socio.codigo6), welcome: (e.cupon && e.cupon.estado === 'activo') ? (e.cupon.descripcion || '') : '', sorteoTxt: e.sorteoTexto || '' };
@@ -648,7 +649,9 @@ class Component extends DCLogic {
     }).catch(err => {
       this._refreshing = false;
       // Tarjeta borrada desde el admin (o clave ya no válida): avisar y volver al registro.
-      if (err && (err.status === 401 || err.status === 404) && !this._gone) {
+      // Se exigen 3 respuestas seguidas: un despliegue fallido o la pasarela no deben borrar la tarjeta.
+      if (err && (err.status === 401 || err.status === 404)) this._goneN = (this._goneN || 0) + 1; else this._goneN = 0;
+      if (this._goneN >= 3 && !this._gone) {
         this._gone = true;
         try { alert('Tu tarjeta ya no existe en Family Pet\'s. Puedes crear una nueva.'); localStorage.setItem(this.KEY, '{}'); Object.keys(localStorage).filter(k => k.indexOf('fp_cred_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
         location.reload();

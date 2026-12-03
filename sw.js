@@ -3,7 +3,14 @@
 // El sello lo escribe build.mjs con la huella del index.html: cada cambio real
 // estrena cache y borra la anterior. Cuando era un numero a mano, se olvidaba —
 // y una version vieja servida desde la cache parece que el cambio no se subio.
-var VERSION = 'fp-v42';
+var VERSION = 'fp-v43';
+
+var EXTRAS = [
+  './fp-server.js', './qrcode.js', './alta/alta.css', './alta/alta.js', './perro/perro.js',
+  './assets/fp-logo.png', './assets/fp-mark-n.png', './assets/fp-mark-w.png', './assets/qr-fp.png',
+  './assets/stamp-c1.png', './assets/stamp-c2.png', './assets/stamp-c3.png',
+  './assets/stamp-c4.png', './assets/stamp-c5.png', './assets/stamp-c6.png'
+];
 
 var GUARDAR = [
   './',
@@ -22,7 +29,12 @@ var GUARDAR = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(VERSION)
-      .then(function (c) { return c.addAll(GUARDAR); })
+      .then(function (c) {
+        // Los imprescindibles deben bajar todos; los extras se guardan sin romper la instalación si uno falla.
+        return c.addAll(GUARDAR).then(function () {
+          return Promise.all(EXTRAS.map(function (u) { return c.add(u).catch(function () {}); }));
+        });
+      })
       .then(function () { return self.skipWaiting(); })
   );
 });
