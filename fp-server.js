@@ -2,7 +2,7 @@
 (function () {
   var API = 'https://cvytwyvaxccbcpfqezlr.supabase.co/functions/v1/fp';
   var q = new URLSearchParams(location.search);
-  var slug = (q.get('p') || '').replace(/[^a-z0-9-]/g, '') || localStorage.getItem('fp_slug') || 'family-pets';
+  var slug = 'family-pets';
   try { localStorage.setItem('fp_slug', slug); } catch (e) {}
 
   var CRED = 'fp_cred_' + slug;
@@ -24,7 +24,7 @@
       });
     }, function (err) {
       clearTimeout(to);
-      throw new Error(err && err.name === 'AbortError' ? 'No hay respuesta del servidor. Revisa tu conexión e intenta de nuevo' : (err && err.message) || 'Sin conexión');
+      throw new Error(err && err.name === 'AbortError' ? 'No hay respuesta del servidor. Revisa tu conexión e intenta de nuevo' : (err && /failed to fetch|networkerror|load failed/i.test(err.message || '') ? 'Sin conexión. Revisa tu internet e intenta de nuevo' : (err && err.message) || 'Sin conexión'));
     });
   }
 

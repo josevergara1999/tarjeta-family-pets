@@ -3,7 +3,7 @@
 // El sello lo escribe build.mjs con la huella del index.html: cada cambio real
 // estrena cache y borra la anterior. Cuando era un numero a mano, se olvidaba —
 // y una version vieja servida desde la cache parece que el cambio no se subio.
-var VERSION = 'fp-v41';
+var VERSION = 'fp-v42';
 
 var GUARDAR = [
   './',
@@ -11,6 +11,10 @@ var GUARDAR = [
   './ios-frame.jsx',
   './manifest.webmanifest',
   './push.js',
+  './support.js',
+  './vendor/react.production.min.js',
+  './vendor/react-dom.production.min.js',
+  './vendor/babel.min.js',
   './icon-192.png',
   './icon-512.png'
 ];
