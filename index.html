@@ -645,7 +645,15 @@ class Component extends DCLogic {
       const aplicar = () => { this.setState(up); if (up.reward) setTimeout(() => this.startConfetti(4200), 600); };
       if (subio && s.qr) this.closeQR(() => { up.flipped = true; aplicar(); });
       else aplicar();
-    }).catch(() => { this._refreshing = false; });
+    }).catch(err => {
+      this._refreshing = false;
+      // Tarjeta borrada desde el admin (o clave ya no válida): avisar y volver al registro.
+      if (err && (err.status === 401 || err.status === 404) && !this._gone) {
+        this._gone = true;
+        try { alert('Tu tarjeta ya no existe en Family Pet's. Puedes crear una nueva.'); localStorage.setItem(this.KEY, '{}'); Object.keys(localStorage).filter(k => k.indexOf('fp_cred_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+        location.reload();
+      }
+    });
   }
 
   componentDidMount() {
@@ -659,8 +667,10 @@ class Component extends DCLogic {
     this.refresh();
     this._vis = () => { if (!document.hidden) this.refresh(); };
     document.addEventListener('visibilitychange', this._vis);
+    // Sello hecho con el código de 6 dígitos: se ve sin abrir el QR (consulta cada 15 s con la app a la vista).
+    this._poll = setInterval(() => { if (!document.hidden && this.state.phase === 'home') this.refresh(); }, 15000);
   }
-  componentWillUnmount() { document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
+  componentWillUnmount() { clearInterval(this._poll); document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
 
   persist(extra) {
     const { sel, name, email, dob, pet, stamps } = this.state;

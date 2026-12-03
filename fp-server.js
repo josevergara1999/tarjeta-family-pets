@@ -10,15 +10,21 @@
   function guardar(c) { try { localStorage.setItem(CRED, JSON.stringify(c)); } catch (e) {} }
 
   function api(path, body) {
+    var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 15000);
     return fetch(API + '/api/fp/' + slug + path, {
       method: body ? 'POST' : 'GET',
       headers: body ? { 'Content-Type': 'application/json' } : {},
-      body: body ? JSON.stringify(body) : undefined
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ac.signal
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
+        clearTimeout(to);
         if (!r.ok) { var e = new Error(d.error || 'Error ' + r.status); e.status = r.status; throw e; }
         return d;
       });
+    }, function (err) {
+      clearTimeout(to);
+      throw new Error(err && err.name === 'AbortError' ? 'No hay respuesta del servidor. Revisa tu conexión e intenta de nuevo' : (err && err.message) || 'Sin conexión');
     });
   }
 
