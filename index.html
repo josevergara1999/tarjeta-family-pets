@@ -435,10 +435,10 @@ class Component extends DCLogic {
   cardWrapRef = React.createRef();
   qrRef = React.createRef();
   cards = [
-    { id: 'aussie', name: 'Aussie', img: window.fpCardImg('1'), layers: window.fpCardLayers('1'), light: true, emblem: false },
-    { id: 'golden', name: 'Golden', img: window.fpCardImg('2'), layers: window.fpCardLayers('2'), light: false, emblem: false },
-    { id: 'gato', name: 'Gato', img: window.fpCardImg('3'), layers: window.fpCardLayers('3'), light: false, emblem: false },
-    { id: 'gatonaranja', name: 'Gato naranja', img: window.fpCardImg('4'), layers: window.fpCardLayers('4'), light: true, emblem: false },
+    { id: 'aussie', img: window.fpCardImg('1'), layers: window.fpCardLayers('1'), light: true, emblem: false },
+    { id: 'golden', img: window.fpCardImg('2'), layers: window.fpCardLayers('2'), light: false, emblem: false },
+    { id: 'gato', img: window.fpCardImg('3'), layers: window.fpCardLayers('3'), light: false, emblem: false },
+    { id: 'gatonaranja', img: window.fpCardImg('4'), layers: window.fpCardLayers('4'), light: true, emblem: false },
   ];
   state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', pet: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '' }, this.saved());
   saved() {
@@ -921,7 +921,7 @@ class Component extends DCLogic {
         transition: 'opacity .3s ease',
       },
       cardItems, holder,
-      selName: chosen.name, selCount: (s.sel + 1) + ' de ' + this.cards.length,
+      selName: '', selCount: (s.sel + 1) + ' de ' + this.cards.length,
       groundShadowStyle: {
         position: 'absolute', left: '50%', top: 'calc(50% + 178px)', transform: 'translateX(-50%)',
         width: 190, height: 26, borderRadius: '50%',
