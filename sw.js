@@ -3,7 +3,7 @@
 // El sello lo escribe build.mjs con la huella del index.html: cada cambio real
 // estrena cache y borra la anterior. Cuando era un numero a mano, se olvidaba —
 // y una version vieja servida desde la cache parece que el cambio no se subio.
-var VERSION = 'fp-v38';
+var VERSION = 'fp-v39';
 
 var GUARDAR = [
   './',
@@ -48,6 +48,11 @@ self.addEventListener('fetch', function (e) {
   //
   // Al reves —lo guardado primero— la persona se queda con una version vieja
   // hasta la proxima vez que abra, y en pleno meson eso no se entiende.
+  // Solo la pagina principal se guarda como "la app". Politica de privacidad, /caja/, /admin/ y
+  // demas paginas pasan directo a la red: si se guardaran, la app sin conexion abriria esa pagina.
+  var raiz = new URL('./', self.registration.scope).pathname;
+  if (req.mode === 'navigate' && url.pathname !== raiz && url.pathname !== raiz + 'index.html') return;
+
   if (req.mode === 'navigate') {
     e.respondWith(
       new Promise(function (listo) {
