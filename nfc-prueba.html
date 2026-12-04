@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Prueba NFC · Family Pet's</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:#e9e9f7;color:#00008b;font-family:system-ui,Outfit,sans-serif;text-align:center}
+  h1{font-size:20px;margin:0}
+  p{margin:0;font-size:14px;line-height:1.45;color:#4a4f8f;max-width:320px}
+  button{padding:14px 32px;border-radius:999px;border:0;background:#00008b;color:#fff;font-size:15px;letter-spacing:.5px}
+  button.sec{background:transparent;color:#00008b;border:1px solid #00008b}
+  input{font-size:28px;letter-spacing:10px;text-align:center;width:200px;padding:10px;border:2px solid #00008b;border-radius:14px;background:#fff;color:#00008b}
+  .caja{background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 24px rgba(0,0,139,.12);display:none;flex-direction:column;gap:14px;align-items:center}
+  .caja.on{display:flex;animation:up .35s both}
+  .ok{font-size:54px}
+  .sellos{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:260px}
+  .sellos i{width:26px;height:26px;border-radius:50%;border:2px solid #00008b;display:block}
+  .sellos i.l{background:#00008b}
+  .err{color:#b00020;font-size:13px;min-height:16px}
+  .log{font:11px/1.4 monospace;color:#6a6fa8;max-width:320px;word-break:break-all}
+  @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<h1>Prueba NFC · solo demo</h1>
+<p id="info">Prueba de la tarjeta del cajero. No suma sellos reales ni toca el servidor.</p>
+
+<div class="caja on" id="c-leer">
+  <button id="b-leer">Acercar tarjeta</button>
+  <p id="soporte"></p>
+</div>
+
+<div class="caja" id="c-clave">
+  <p id="t-clave">Escribe tu clave de 4 dígitos para confirmar la compra</p>
+  <input id="clave" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <div class="err" id="err"></div>
+  <button id="b-clave">Confirmar</button>
+</div>
+
+<div class="caja" id="c-ok">
+  <div class="ok">✅</div>
+  <p><b>Compra confirmada</b><br>Sello sumado (simulado)</p>
+  <div class="sellos" id="sellos"></div>
+  <button class="sec" id="b-otra">Probar otra vez</button>
+  <button class="sec" id="b-reset">Reiniciar demo</button>
+</div>
+
+<div class="log" id="log"></div>
+
+<script>
+(function(){
+  var META = 8, K_CLAVE = 'fpnfc_clave', K_SELLOS = 'fpnfc_sellos';
+  var $ = function(i){ return document.getElementById(i); };
+  var ultimaLectura = '';
+  function log(t){ $('log').textContent = t; }
+  function ver(id){ ['c-leer','c-clave','c-ok'].forEach(function(x){ $(x).classList.toggle('on', x === id); }); }
+
+  function pintar(){
+    var n = +(localStorage.getItem(K_SELLOS) || 0), h = '';
+    for (var i = 0; i < META; i++) h += '<i class="' + (i < n ? 'l' : '') + '"></i>';
+    $('sellos').innerHTML = h;
+  }
+
+  function pedirClave(origen){
+    ultimaLectura = origen;
+    var hay = !!localStorage.getItem(K_CLAVE);
+    $('t-clave').textContent = hay ? 'Escribe tu clave de 4 dígitos para confirmar la compra' : 'Primera vez: define una clave de 4 dígitos';
+    $('b-clave').textContent = hay ? 'Confirmar' : 'Guardar y confirmar';
+    $('clave').value = ''; $('err').textContent = '';
+    ver('c-clave'); setTimeout(function(){ $('clave').focus(); }, 100);
+  }
+
+  $('b-clave').onclick = function(){
+    var v = $('clave').value;
+    if (!/^\d{4}$/.test(v)) { $('err').textContent = 'Son 4 dígitos'; return; }
+    var guardada = localStorage.getItem(K_CLAVE);
+    if (!guardada) localStorage.setItem(K_CLAVE, v);
+    else if (guardada !== v) { $('err').textContent = 'Clave incorrecta'; return; }
+    var n = +(localStorage.getItem(K_SELLOS) || 0);
+    if (n < META) localStorage.setItem(K_SELLOS, n + 1);
+    pintar(); ver('c-ok');
+    log('Tarjeta leída: ' + ultimaLectura);
+  };
+  $('b-otra').onclick = function(){ ver('c-leer'); };
+  $('b-reset').onclick = function(){ localStorage.removeItem(K_SELLOS); localStorage.removeItem(K_CLAVE); pintar(); ver('c-leer'); log('Demo reiniciada'); };
+
+  // Si la tarjeta lleva un enlace con ?nfc=..., Android abre esta página al acercarla
+  var q = new URLSearchParams(location.search).get('nfc');
+  if (q) pedirClave('enlace nfc=' + q);
+
+  function texto(rec){
+    try {
+      if (rec.recordType === 'text' || rec.recordType === 'url') return new TextDecoder(rec.encoding || 'utf-8').decode(rec.data);
+    } catch (e) {}
+    return '(' + rec.recordType + ')';
+  }
+
+  if (!('NDEFReader' in window)) {
+    $('soporte').textContent = 'Este navegador no lee NFC desde la web. Usa Chrome en Android, o toca la tarjeta con la pantalla encendida si lleva un enlace.';
+    $('b-leer').style.display = 'none';
+  } else {
+    $('soporte').textContent = 'Toca el botón y acerca la tarjeta a la parte de atrás del celular.';
+    $('b-leer').onclick = async function(){
+      try {
+        var r = new NDEFReader();
+        await r.scan();
+        $('soporte').textContent = 'Esperando tarjeta…';
+        r.onreading = function(e){
+          var t = e.message.records.map(texto).join(' | ');
+          pedirClave(t || '(vacía)');
+        };
+        r.onreadingerror = function(){ $('soporte').textContent = 'No pude leer la tarjeta. Prueba de nuevo.'; };
+      } catch (err) {
+        $('soporte').textContent = 'No se pudo activar NFC: ' + err.message;
+      }
+    };
+  }
+  pintar();
+})();
+</script>
+</body>
+</html>
