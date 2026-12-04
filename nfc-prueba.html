@@ -31,6 +31,8 @@
 <div class="caja on" id="c-leer">
   <button id="b-leer">Acercar tarjeta</button>
   <p id="soporte"></p>
+  <button class="sec" id="b-grabar">Grabar código inicial (rotación)</button>
+  <p id="rotinfo"></p>
 </div>
 
 <div class="caja" id="c-clave">
@@ -44,6 +46,7 @@
   <div class="ok">✅</div>
   <p><b>Compra confirmada</b><br>Sello sumado (simulado)</p>
   <div class="sellos" id="sellos"></div>
+  <p id="rot"></p>
   <button class="sec" id="b-otra">Probar otra vez</button>
   <button class="sec" id="b-reset">Reiniciar demo</button>
 </div>
@@ -52,11 +55,21 @@
 
 <script>
 (function(){
-  var META = 8, K_CLAVE = 'fpnfc_clave', K_SELLOS = 'fpnfc_sellos';
+  var META = 8, K_CLAVE = 'fpnfc_clave', K_SELLOS = 'fpnfc_sellos', K_COD = 'fpnfc_cod', K_PREV = 'fpnfc_prev', escribiendo = false;
   var $ = function(i){ return document.getElementById(i); };
   var ultimaLectura = '';
   function log(t){ $('log').textContent = t; }
   function ver(id){ ['c-leer','c-clave','c-ok'].forEach(function(x){ $(x).classList.toggle('on', x === id); }); }
+
+  function nuevoCodigo(){ var a = new Uint8Array(6); crypto.getRandomValues(a); return 'fp-local1-' + Array.prototype.map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function rotOn(){ return !!localStorage.getItem(K_COD); }
+  function estadoRot(){ $('rotinfo').textContent = rotOn() ? 'Rotación activa. Código esperado: …' + localStorage.getItem(K_COD).slice(-6) : 'Rotación apagada (la tarjeta se lee sin validar código).'; }
+  async function escribir(cod){
+    escribiendo = true;
+    try { await new NDEFReader().write(cod); return true; }
+    catch (e) { log('Error al escribir: ' + e.message); return false; }
+    finally { setTimeout(function(){ escribiendo = false; }, 800); }
+  }
 
   function pintar(){
     var n = +(localStorage.getItem(K_SELLOS) || 0), h = '';
@@ -64,7 +77,13 @@
     $('sellos').innerHTML = h;
   }
 
+  function validar(origen){
+    if (!rotOn()) return true;
+    var m = origen.match(/fp-local1-[0-9a-f]{12}/), c = m ? m[0] : '';
+    return c && (c === localStorage.getItem(K_COD) || c === localStorage.getItem(K_PREV));
+  }
   function pedirClave(origen){
+    if (!validar(origen)) { ver('c-leer'); $('soporte').textContent = 'Código de la tarjeta no válido o ya usado.'; log('Rechazado: ' + origen); return; }
     ultimaLectura = origen;
     var hay = !!localStorage.getItem(K_CLAVE);
     $('t-clave').textContent = hay ? 'Escribe tu clave de 4 dígitos para confirmar la compra' : 'Primera vez: define una clave de 4 dígitos';
@@ -83,9 +102,21 @@
     if (n < META) localStorage.setItem(K_SELLOS, n + 1);
     pintar(); ver('c-ok');
     log('Tarjeta leída: ' + ultimaLectura);
+    $('rot').textContent = '';
+    if (rotOn() && 'NDEFReader' in window) {
+      var nuevo = nuevoCodigo();
+      localStorage.setItem(K_PREV, localStorage.getItem(K_COD));
+      localStorage.setItem(K_COD, nuevo);
+      $('rot').textContent = 'Mantén la tarjeta pegada, escribiendo código nuevo…';
+      escribir(nuevo).then(function(ok){
+        $('rot').textContent = ok ? 'Tarjeta actualizada con código nuevo ✔' : 'No se pudo escribir. Sigue valiendo el código anterior; toca de nuevo para reintentar.';
+        if (ok) localStorage.setItem(K_PREV, '');
+        estadoRot();
+      });
+    }
   };
   $('b-otra').onclick = function(){ ver('c-leer'); };
-  $('b-reset').onclick = function(){ localStorage.removeItem(K_SELLOS); localStorage.removeItem(K_CLAVE); pintar(); ver('c-leer'); log('Demo reiniciada'); };
+  $('b-reset').onclick = function(){ localStorage.removeItem(K_SELLOS); localStorage.removeItem(K_CLAVE); localStorage.removeItem(K_COD); localStorage.removeItem(K_PREV); estadoRot(); pintar(); ver('c-leer'); log('Demo reiniciada'); };
 
   // Si la tarjeta lleva un enlace con ?nfc=..., Android abre esta página al acercarla
   var q = new URLSearchParams(location.search).get('nfc');
@@ -109,6 +140,7 @@
         await r.scan();
         $('soporte').textContent = 'Esperando tarjeta…';
         r.onreading = function(e){
+          if (escribiendo) return;
           var t = e.message.records.map(texto).join(' | ');
           pedirClave(t || '(vacía)');
         };
@@ -118,6 +150,14 @@
       }
     };
   }
+  $('b-grabar').onclick = async function(){
+    if (!('NDEFReader' in window)) { $('rotinfo').textContent = 'Este navegador no escribe NFC.'; return; }
+    var c = nuevoCodigo();
+    $('rotinfo').textContent = 'Acerca la tarjeta para grabar…';
+    if (await escribir(c)) { localStorage.setItem(K_COD, c); localStorage.setItem(K_PREV, ''); estadoRot(); }
+    else $('rotinfo').textContent = 'No se pudo grabar. Reintenta con la tarjeta pegada.';
+  };
+  estadoRot();
   pintar();
 })();
 </script>
