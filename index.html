@@ -19,7 +19,7 @@
 <script src="./push.js"></script>
 <script src="./support.js"></script>
 <style id="fx-css">
-#fx{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent;--fxa:#00008b;--fxg:#2f8f6b;--fxe:#c9485b}
+#fx{font-family:Outfit,sans-serif;position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent;--fxa:#00008b;--fxg:#2f8f6b;--fxe:#c9485b}
 #fx.on{opacity:1}
 #fx.w{background:rgba(243,244,252,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #fx.w.on{pointer-events:auto}
@@ -68,7 +68,7 @@
 #fx.e .fxx{stroke:var(--fxe);stroke-width:4}
 #fx.e .fxx1{animation:fxdraw .16s cubic-bezier(.5,0,.3,1) .28s both,fxshow .01s linear .28s both}
 #fx.e .fxx2{animation:fxdraw .16s cubic-bezier(.5,0,.3,1) .4s both,fxshow .01s linear .4s both}
-#fx .fxt{font-weight:700;font-size:19px;letter-spacing:-.01em;color:#00008b;line-height:1.25}
+#fx .fxt{font-family:'Baloo 2',Outfit,sans-serif;font-weight:700;font-size:19px;letter-spacing:-.01em;color:#00008b;line-height:1.25}
 #fx .fxd{font-size:14px;color:#63678c;margin-top:4px;line-height:1.35;font-variant-numeric:tabular-nums}
 #fx .fxd:empty{display:none}
 #fx.w .fxt{font-size:15px;font-weight:600;color:#3b3f6b}
@@ -692,7 +692,7 @@ class Component extends DCLogic {
       const subio = n > s.stamps;
       if (n !== s.stamps) { up.stamps = n; up.justStamped = subio ? n - 1 : -1; this._rewardOff = false; }
       const premio = !!e.puedeCanjear && !this._rewardOff;
-      if (subio && window.FX) { if (premio) FX.ok('¡Completaste tu colección!', 'Pide tu premio en caja', { big: true }); else FX.ok('¡Sello sumado!', n + ' de ' + meta + ' sellos'); }
+      if (subio && window.FX && !this._nfcOn) { if (premio) FX.ok('¡Completaste tu colección!', 'Pide tu premio en caja', { big: true }); else FX.ok('¡Sello sumado!', n + ' de ' + meta + ' sellos'); }
       if (premio && !s.reward) up.reward = true; else if (!e.puedeCanjear && s.reward) up.reward = false;
       this.persist({ stamps: n });
       const aplicar = () => { this.setState(up); if (up.reward) setTimeout(() => this.startConfetti(4200), 600); };
@@ -911,7 +911,7 @@ class Component extends DCLogic {
     n.stamping = true; this._nfcPin = true;
     const meta = Math.min(8, Math.max(3, r.meta || this.req()));
     const saldo = Math.max(0, Math.min(r.saldo == null ? s.stamps + 1 : r.saldo, meta));
-    const subio = saldo > s.stamps, T = n.reduce ? 60 : 950, hold = n.reduce ? 1300 : 1500;
+    const subio = saldo > s.stamps, T = n.reduce ? 60 : 950, hold = n.reduce ? 600 : 650;
     this.nfcClose(() => {
       this.setState({ meta, flipped: true, qr: false, qrZoom: false, nfcInstant: !!n.reduce, th: { x: 0, y: 0, on: false } });
       setTimeout(() => {
