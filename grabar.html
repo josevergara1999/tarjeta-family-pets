@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Grabar tarjeta · Family Pet's</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:#e9e9f7;color:#00008b;font-family:system-ui,Outfit,sans-serif;text-align:center}
+  h1{font-size:22px;margin:0}
+  p{margin:0;font-size:14px;line-height:1.45;color:#4a4f8f;max-width:320px}
+  button{padding:20px 44px;border-radius:999px;border:0;background:#00008b;color:#fff;font-size:18px;font-weight:600;letter-spacing:.5px}
+  button:disabled{opacity:.5}
+  #estado{font-size:16px;font-weight:600;min-height:44px}
+  .ok{color:#0a7a2f}.err{color:#b00020}
+  #cont{font-size:13px;color:#4a4f8f}
+  code{font-size:11px;word-break:break-all;color:#4a4f8f}
+</style>
+</head>
+<body>
+<h1>Grabar tarjeta</h1>
+<p>Toca el botón y acerca la tarjeta al celular. Déjala quieta hasta que diga «grabada».</p>
+<button id="b">Grabar tarjeta</button>
+<div id="estado"></div>
+<div id="cont">Grabadas en este celular: <b id="n">0</b></div>
+<code id="url"></code>
+<script>
+(function(){
+  var URL_TARJETA = 'https://club.familypets.cl/?nfc=99463bc71087';
+  var $ = function(i){ return document.getElementById(i); };
+  var b = $('b'), est = $('estado');
+  $('url').textContent = URL_TARJETA;
+  var n = parseInt(localStorage.getItem('fp_grabadas') || '0', 10) || 0;
+  $('n').textContent = n;
+  function msg(t, c){ est.textContent = t; est.className = c || ''; }
+  if (!('NDEFReader' in window)) {
+    msg('Este navegador no escribe NFC. Usa Chrome en Android con NFC activado.', 'err');
+    b.disabled = true; return;
+  }
+  b.onclick = async function(){
+    b.disabled = true;
+    msg('Acerca la tarjeta y déjala quieta…');
+    try {
+      var r = new NDEFReader();
+      await r.write({ records: [{ recordType: 'url', data: URL_TARJETA }] }, { overwrite: true });
+      // Verificación: leer de vuelta
+      msg('Grabada. Verificando… no la muevas.');
+      var ac = new AbortController();
+      var ok = await new Promise(function(res){
+        var t = setTimeout(function(){ ac.abort(); res(null); }, 6000);
+        r.onreading = function(e){
+          clearTimeout(t); ac.abort();
+          var txt = '';
+          e.message.records.forEach(function(x){ try { txt += new TextDecoder().decode(x.data); } catch(_){} });
+          res(txt.indexOf('nfc=99463bc71087') >= 0);
+        };
+        r.onreadingerror = function(){ clearTimeout(t); ac.abort(); res(false); };
+        r.scan({ signal: ac.signal }).catch(function(){ clearTimeout(t); res(null); });
+      });
+      n++; localStorage.setItem('fp_grabadas', n); $('n').textContent = n;
+      if (ok === false) msg('Se grabó pero la lectura no coincide. Repite con esta tarjeta.', 'err');
+      else msg('Tarjeta grabada ✔' + (ok ? ' y verificada' : ''), 'ok');
+    } catch (e) {
+      msg('No se pudo grabar (' + (e && e.name ? e.name : 'error') + '). Acércala centrada y quieta, y toca de nuevo.', 'err');
+    }
+    b.disabled = false;
+  };
+})();
+</script>
+</body>
+</html>
