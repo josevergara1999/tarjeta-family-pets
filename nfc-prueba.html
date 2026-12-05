@@ -54,12 +54,31 @@
 
 <div class="log" id="log"></div>
 
+<div class="caja on" id="c-reg" style="width:100%;max-width:340px;align-items:stretch">
+  <b style="font-size:13px">Registro</b>
+  <pre id="reg" style="margin:0;font:10px/1.4 monospace;text-align:left;white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto;color:#333"></pre>
+  <button class="sec" id="b-copiar" style="padding:10px 20px;font-size:13px">Copiar registro</button>
+</div>
+
 <script>
 (function(){
   var META = 8, K_CLAVE = 'fpnfc_clave', K_SELLOS = 'fpnfc_sellos', K_COD = 'fpnfc_cod', K_PREV = 'fpnfc_prev', escribiendo = false;
   var $ = function(i){ return document.getElementById(i); };
   var ultimaLectura = '';
-  function log(t){ $('log').textContent = t; }
+  function log(t){ $('log').textContent = t; rlog(t); }
+  var REG = [];
+  function rlog(t){
+    var d = new Date(), h = ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)+'.'+('00'+d.getMilliseconds()).slice(-3);
+    REG.push(h + ' ' + t); $('reg').textContent = REG.join('
+'); $('reg').scrollTop = 1e6;
+  }
+  $('b-copiar').onclick = function(){
+    var t = REG.join('
+');
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ $('b-copiar').textContent = 'Copiado ✔'; }, function(){
+      var r = document.createRange(); r.selectNodeContents($('reg')); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('b-copiar').textContent = 'Selecciona y copia a mano';
+    });
+  };
   function ver(id){ ['c-leer','c-clave','c-ok'].forEach(function(x){ $(x).classList.toggle('on', x === id); }); }
 
   function nuevoCodigo(){ var a = new Uint8Array(6); crypto.getRandomValues(a); return 'fp-local1-' + Array.prototype.map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }
@@ -68,8 +87,9 @@
   function urlDe(cod){ return location.origin + location.pathname + '?nfc=' + cod; }
   async function escribir(cod){
     escribiendo = true;
-    try { await new NDEFReader().write({ records: [{ recordType: 'url', data: urlDe(cod) }] }); return true; }
-    catch (e) { log('Error al escribir: ' + e.message); return false; }
+    rlog('escribir -> ' + urlDe(cod) + ' | gesto activo: ' + (navigator.userActivation ? navigator.userActivation.isActive : 'n/d'));
+    try { await new NDEFReader().write({ records: [{ recordType: 'url', data: urlDe(cod) }] }); rlog('escritura OK'); return true; }
+    catch (e) { log('Error al escribir: ' + e.name + ' · ' + e.message); return false; }
     finally { setTimeout(function(){ escribiendo = false; }, 800); }
   }
 
@@ -80,20 +100,21 @@
   }
 
   function validar(origen){
+    rlog('origen: ' + location.origin + ' | leído: ' + origen + ' | esperado: ' + (localStorage.getItem(K_COD) || '(ninguno, rotación apagada en este dominio)') + ' | previo: ' + (localStorage.getItem(K_PREV) || '(vacío)'));
     if (!rotOn()) return true;
     var m = origen.match(/fp-local1-[0-9a-f]{12}/), c = m ? m[0] : '';
     return c && (c === localStorage.getItem(K_COD) || c === localStorage.getItem(K_PREV));
   }
   function rotarAhora(){
     $('rot').textContent = '';
-    if (!rotOn() || !('NDEFReader' in window)) return;
+    if (!rotOn() || !('NDEFReader' in window)) { rlog('no se rota: rotación ' + (rotOn() ? 'activa' : 'apagada') + ', NDEFReader ' + ('NDEFReader' in window ? 'sí' : 'no')); return; }
     var nuevo = nuevoCodigo();
     localStorage.setItem(K_PREV, localStorage.getItem(K_COD));
     localStorage.setItem(K_COD, nuevo);
     $('t-rot').textContent = 'Mantén la tarjeta pegada, escribiendo código nuevo…';
     escribir(nuevo).then(function(ok){
       $('t-rot').textContent = ok ? 'Tarjeta actualizada con código nuevo ✔' : 'No se pudo escribir (Android pidió un toque o te alejaste). Sigue valiendo el código anterior.';
-      $('rot').textContent = $('t-rot').textContent;
+      $('rot').textContent = $('t-rot').textContent; rlog('rotación: ' + (ok ? 'OK' : 'FALLÓ'));
       if (ok) localStorage.setItem(K_PREV, '');
       else { localStorage.setItem(K_COD, localStorage.getItem(K_PREV)); }
       estadoRot();
