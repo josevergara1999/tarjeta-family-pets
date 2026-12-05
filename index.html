@@ -740,7 +740,17 @@ class Component extends DCLogic {
     const al = document.getElementById('fp-alta'); if (al && !al.hidden) return;
     if (n.late && Date.now() - n.homeAt < 1500) return;
     clearInterval(this._nfcPoll); this._nfcPoll = null;
-    this.nfcEnter();
+    // Antes de girar, la tarjeta debe tener sus imágenes listas (si no, gira vacía y carga después).
+    if (n.pre) return; n.pre = true;
+    let go = false; const start = () => { if (go) return; go = true; if (this._nfc === n) this.nfcEnter(); };
+    try {
+      const c = this.cards[this.state.sel] || this.cards[0], L = (c && c.layers) || {};
+      const urls = [L.bg, L.an, L.tx, c && c.img].filter(Boolean);
+      Promise.all(urls.map(u => new Promise(ok => {
+        const im = new Image(); im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).then(ok, ok); }; im.onerror = ok; im.src = u;
+      }))).then(start, start);
+    } catch (e) { start(); }
+    setTimeout(start, 5000);
   }
   // Entrada: la tarjeta sube desde abajo dando una vuelta completa. Solo transform, en el compositor.
   nfcEnter() {
