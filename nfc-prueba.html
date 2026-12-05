@@ -31,11 +31,12 @@
 <div class="caja on" id="c-leer">
   <button id="b-leer">Acercar tarjeta</button>
   <p id="soporte"></p>
-  <button class="sec" id="b-grabar">Grabar código inicial (rotación)</button>
+  <button class="sec" id="b-grabar">Grabar enlace inicial (rotación)</button>
   <p id="rotinfo"></p>
 </div>
 
 <div class="caja" id="c-clave">
+  <p id="t-rot" style="font-size:12px"></p>
   <p id="t-clave">Escribe tu clave de 4 dígitos para confirmar la compra</p>
   <input id="clave" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
   <div class="err" id="err"></div>
@@ -64,9 +65,10 @@
   function nuevoCodigo(){ var a = new Uint8Array(6); crypto.getRandomValues(a); return 'fp-local1-' + Array.prototype.map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }
   function rotOn(){ return !!localStorage.getItem(K_COD); }
   function estadoRot(){ $('rotinfo').textContent = rotOn() ? 'Rotación activa. Código esperado: …' + localStorage.getItem(K_COD).slice(-6) : 'Rotación apagada (la tarjeta se lee sin validar código).'; }
+  function urlDe(cod){ return location.origin + location.pathname + '?nfc=' + cod; }
   async function escribir(cod){
     escribiendo = true;
-    try { await new NDEFReader().write(cod); return true; }
+    try { await new NDEFReader().write({ records: [{ recordType: 'url', data: urlDe(cod) }] }); return true; }
     catch (e) { log('Error al escribir: ' + e.message); return false; }
     finally { setTimeout(function(){ escribiendo = false; }, 800); }
   }
@@ -82,9 +84,25 @@
     var m = origen.match(/fp-local1-[0-9a-f]{12}/), c = m ? m[0] : '';
     return c && (c === localStorage.getItem(K_COD) || c === localStorage.getItem(K_PREV));
   }
+  function rotarAhora(){
+    $('rot').textContent = '';
+    if (!rotOn() || !('NDEFReader' in window)) return;
+    var nuevo = nuevoCodigo();
+    localStorage.setItem(K_PREV, localStorage.getItem(K_COD));
+    localStorage.setItem(K_COD, nuevo);
+    $('t-rot').textContent = 'Mantén la tarjeta pegada, escribiendo código nuevo…';
+    escribir(nuevo).then(function(ok){
+      $('t-rot').textContent = ok ? 'Tarjeta actualizada con código nuevo ✔' : 'No se pudo escribir (Android pidió un toque o te alejaste). Sigue valiendo el código anterior.';
+      $('rot').textContent = $('t-rot').textContent;
+      if (ok) localStorage.setItem(K_PREV, '');
+      else { localStorage.setItem(K_COD, localStorage.getItem(K_PREV)); }
+      estadoRot();
+    });
+  }
   function pedirClave(origen){
     if (!validar(origen)) { ver('c-leer'); $('soporte').textContent = 'Código de la tarjeta no válido o ya usado.'; log('Rechazado: ' + origen); return; }
     ultimaLectura = origen;
+    rotarAhora();
     var hay = !!localStorage.getItem(K_CLAVE);
     $('t-clave').textContent = hay ? 'Escribe tu clave de 4 dígitos para confirmar la compra' : 'Primera vez: define una clave de 4 dígitos';
     $('b-clave').textContent = hay ? 'Confirmar' : 'Guardar y confirmar';
@@ -102,18 +120,6 @@
     if (n < META) localStorage.setItem(K_SELLOS, n + 1);
     pintar(); ver('c-ok');
     log('Tarjeta leída: ' + ultimaLectura);
-    $('rot').textContent = '';
-    if (rotOn() && 'NDEFReader' in window) {
-      var nuevo = nuevoCodigo();
-      localStorage.setItem(K_PREV, localStorage.getItem(K_COD));
-      localStorage.setItem(K_COD, nuevo);
-      $('rot').textContent = 'Mantén la tarjeta pegada, escribiendo código nuevo…';
-      escribir(nuevo).then(function(ok){
-        $('rot').textContent = ok ? 'Tarjeta actualizada con código nuevo ✔' : 'No se pudo escribir. Sigue valiendo el código anterior; toca de nuevo para reintentar.';
-        if (ok) localStorage.setItem(K_PREV, '');
-        estadoRot();
-      });
-    }
   };
   $('b-otra').onclick = function(){ ver('c-leer'); };
   $('b-reset').onclick = function(){ localStorage.removeItem(K_SELLOS); localStorage.removeItem(K_CLAVE); localStorage.removeItem(K_COD); localStorage.removeItem(K_PREV); estadoRot(); pintar(); ver('c-leer'); log('Demo reiniciada'); };
