@@ -69,12 +69,10 @@
   var REG = [];
   function rlog(t){
     var d = new Date(), h = ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)+'.'+('00'+d.getMilliseconds()).slice(-3);
-    REG.push(h + ' ' + t); $('reg').textContent = REG.join('
-'); $('reg').scrollTop = 1e6;
+    REG.push(h + ' ' + t); $('reg').textContent = REG.join('\n'); $('reg').scrollTop = 1e6;
   }
   $('b-copiar').onclick = function(){
-    var t = REG.join('
-');
+    var t = REG.join('\n');
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ $('b-copiar').textContent = 'Copiado ✔'; }, function(){
       var r = document.createRange(); r.selectNodeContents($('reg')); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('b-copiar').textContent = 'Selecciona y copia a mano';
     });
