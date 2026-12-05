@@ -19,7 +19,7 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         clearTimeout(to);
-        if (!r.ok) { var e = new Error(d.error || 'Error ' + r.status); e.status = r.status; throw e; }
+        if (!r.ok) { var e = new Error(d.error || 'Error ' + r.status); e.status = r.status; e.data = d; throw e; }
         return d;
       });
     }, function (err) {

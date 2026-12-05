@@ -141,6 +141,46 @@ var FX={unlock:unlock,
 };
 window.FX=FX})();
 </script>
+<script id="nfc-pre">
+/* Sello por NFC: la tarjeta del local abre la app con ?nfc=<codigo>. Se guarda en memoria y se limpia de la URL. */
+(function(){try{var u=new URL(location.href),c=u.searchParams.get("nfc");if(c==null)return;
+if(c)window.__fpNfc={codigo:String(c).slice(0,80),demo:u.searchParams.get("demo")==="1"};
+u.searchParams.delete("nfc");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}})();
+</script>
+<style id="nfc-css">
+#fpnfc{position:absolute;inset:0;z-index:270;display:flex;align-items:flex-end;font-family:Outfit,sans-serif;-webkit-tap-highlight-color:transparent}
+#fpnfc .nfs{position:absolute;inset:0;background:rgba(0,0,60,.42);opacity:0;transition:opacity .28s ease}
+#fpnfc .nfp{position:relative;width:100%;box-sizing:border-box;background:#fff;border-radius:28px 28px 0 0;padding:24px 26px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -18px 44px -18px rgba(0,0,60,.45);transform:translate3d(0,104%,0);transition:transform .38s cubic-bezier(.22,1,.36,1);will-change:transform}
+#fpnfc.on .nfs{opacity:1}
+#fpnfc.on .nfp{transform:translate3d(0,0,0)}
+#fpnfc .nfx{position:absolute;top:12px;right:12px;width:40px;height:40px;border:none;border-radius:50%;background:transparent;color:#6a6fa8;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#fpnfc .nfx:active{background:#f1f2fc}
+#fpnfc svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#fpnfc .nfi{width:52px;height:52px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:#eef0fc;color:#00008b}
+#fpnfc .nfi.e{background:#fbeff1;color:#a93446}
+#fpnfc .nft{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:22px;line-height:1.2;color:#14145e;padding:0 26px}
+#fpnfc .nfd{font-size:13.5px;font-weight:400;line-height:1.45;color:#565b8c;margin-top:5px;text-wrap:pretty}
+#fpnfc .nfo{display:flex;gap:16px;justify-content:center;margin:18px 0 8px}
+#fpnfc .nfo i{width:14px;height:14px;border-radius:50%;box-sizing:border-box;border:2px solid rgba(0,0,139,.35);transition:transform .14s ease,background .14s ease,border-color .14s ease}
+#fpnfc .nfo i.l{background:#00008b;border-color:#00008b;transform:scale(1.12)}
+#fpnfc .nfo.no{animation:nfno .4s cubic-bezier(.36,.07,.19,.97) both}
+#fpnfc.busy .nfo{animation:nfbusy .9s ease-in-out infinite}
+@keyframes nfno{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}88%{transform:translateX(2px)}}
+@keyframes nfbusy{0%,100%{opacity:1}50%{opacity:.35}}
+#fpnfc .nfe{min-height:19px;font-size:13px;font-weight:500;line-height:1.4;color:#a93446}
+#fpnfc .nfe.n{color:#63678c}
+#fpnfc .nfk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#fpnfc .nfk button{height:54px;border:none;border-radius:16px;background:#f1f2fc;color:#00008b;font:700 25px/1 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation;padding:0;display:flex;align-items:center;justify-content:center;transition:background .12s ease,transform .12s ease}
+#fpnfc .nfk button:active{background:#dcdff7;transform:scale(.96)}
+#fpnfc .nfk button.g{background:transparent;color:#6a6fa8}
+#fpnfc.busy .nfk{opacity:.45;pointer-events:none}
+#fpnfc .nfa{display:flex;flex-direction:column;gap:6px;margin-top:20px}
+#fpnfc .nfa button{width:100%;padding:15px;border-radius:999px;border:none;background:#00008b;color:#f4f4ff;font-family:Outfit,sans-serif;font-size:12.5px;letter-spacing:2.2px;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
+#fpnfc .nfa button.s{background:transparent;color:#00008b;padding:12px}
+#fpnfc.rm .nfp{transform:none;opacity:0;transition:opacity .2s linear}
+#fpnfc.rm.on .nfp{opacity:1}
+@media (prefers-reduced-motion:reduce){#fpnfc .nfp{transform:none;opacity:0;transition:opacity .2s linear}#fpnfc.on .nfp{opacity:1}#fpnfc .nfo.no,#fpnfc.busy .nfo{animation:none}#fpnfc .nfo i,#fpnfc .nfk button{transition:none}}
+</style>
 </head>
 <body>
 <div id="fp-sk" aria-hidden="true"><style>#fp-sk{position:fixed;inset:0;overflow:hidden;z-index:9400;background:#e9ecf9;padding-top:env(safe-area-inset-top);box-sizing:border-box;display:flex;flex-direction:column;transition:opacity .45s ease}#fp-sk .h,#fp-sk .n{display:none;flex:1;min-height:0;width:100%;box-sizing:border-box;position:relative;flex-direction:column}#fp-sk.h .h{display:flex;align-items:center;padding:64px 26px 150px}#fp-sk.n .n{display:flex;padding:96px 36px 42px}#fp-sk .r{display:flex;align-items:center;gap:12px;width:100%}#fp-sk .c{display:flex;flex-direction:column;gap:8px}#fp-sk .f{display:flex;flex-direction:column;gap:24px;margin-top:auto;width:100%}#fp-sk .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}#fp-sk .k{display:flex;gap:10px;align-items:flex-start;width:100%}@keyframes fpi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#fp-sk i{animation:fpi .4s ease both,fpsk 1.3s ease-in-out infinite;display:block;flex:none;background:linear-gradient(90deg,#cdd3ee 25%,#eef0fc 50%,#cdd3ee 75%);background-size:200% 100%;border-radius:10px}@keyframes fpsk{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){#fp-sk i{animation:none}#fp-sk{transition:none}}</style><div class="n"><i style="width:190px;height:69px;border-radius:14px"></i><i style="width:230px;height:34px;border-radius:10px;margin-top:28px"></i><i style="width:150px;height:12px;border-radius:6px;margin-top:8px"></i><div class="c" style="gap:13px;margin-top:18px"><i style="width:280px;height:16px;border-radius:6px"></i><i style="width:220px;height:16px;border-radius:6px"></i></div><div class="f"><div class="c" style="gap:6px;width:100%"><i style="width:90px;height:11px;border-radius:6px"></i><i style="width:100%;height:43px;border-radius:8px"></i></div><div class="c" style="gap:6px;width:100%"><i style="width:90px;height:11px;border-radius:6px"></i><i style="width:100%;height:43px;border-radius:8px"></i></div><div class="c" style="gap:6px;width:100%"><i style="width:90px;height:11px;border-radius:6px"></i><i style="width:100%;height:43px;border-radius:8px"></i></div><div class="c" style="gap:8px;width:100%"><i style="width:150px;height:11px;border-radius:6px"></i><div class="g"><i style="width:100%;height:45px;border-radius:12px"></i><i style="width:100%;height:45px;border-radius:12px"></i><i style="width:100%;height:45px;border-radius:12px"></i><i style="width:100%;height:45px;border-radius:12px"></i></div></div><div class="c" style="gap:10px;margin-top:-6px;width:100%"><div class="k"><i style="width:18px;height:18px;border-radius:5px"></i><div class="c" style="flex:1;gap:6px"><i style="width:100%;height:13px;border-radius:6px"></i><i style="width:70%;height:13px;border-radius:6px"></i></div></div><div class="k"><i style="width:18px;height:18px;border-radius:5px"></i><div class="c" style="flex:1"><i style="width:85%;height:13px;border-radius:6px"></i></div></div></div><i style="width:100%;height:48px;border-radius:14px"></i><i style="width:60%;height:11px;border-radius:6px;align-self:center;margin-top:-8px"></i></div></div><div class="h"><div class="r"><i style="width:40px;height:40px;border-radius:12px"></i><div class="c" style="gap:6px"><i style="width:150px;height:12px;border-radius:6px"></i><i style="width:100px;height:10px;border-radius:5px"></i></div></div><i style="width:250px;height:408px;border-radius:18px;margin-top:16px"></i><i style="width:207px;height:14px;border-radius:6px;margin-top:14px"></i><i style="width:100%;height:112px;border-radius:30px 30px 0 0;position:absolute;left:0;bottom:0;animation:fpi .4s ease both"></i></div></div>
@@ -440,8 +480,17 @@ class Component extends DCLogic {
     { id: 'tarjeta3', img: window.fpCardImg('3'), layers: window.fpCardLayers('3'), light: false, emblem: false },
     { id: 'tarjeta4', img: window.fpCardImg('4'), layers: window.fpCardLayers('4'), light: true, emblem: false },
   ];
-  state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', pet: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '' }, this.saved());
+  state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', pet: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '', nfcHide: !!window.__fpNfc, nfcInstant: false }, this.saved());
   saved() {
+    // Demo del sello por NFC (?demo=1&nfc=demo): tarjeta de muestra, sin servidor y sin tocar la tarjeta real.
+    const nf = window.__fpNfc;
+    if (nf && nf.demo) {
+      this._demo = true;
+      if (nf.codigo === 'demo-reset') { try { localStorage.removeItem('fp_demo_nfc'); } catch (e) {} nf.codigo = 'demo'; }
+      let r = {};
+      try { const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'); if (s && s.done) r = s; } catch (e) {}
+      return { phase: 'home', sel: Math.min(r.sel == null ? 1 : r.sel, 3), name: r.name || 'Valentina Rojas', stamps: Math.min(this.demoData().stamps, 8), meta: 8 };
+    }
     try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null');
       if (s && s.done) return { phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, 8) };
@@ -484,7 +533,7 @@ class Component extends DCLogic {
   }
 
   startVisitDrag(e) {
-    if (this.state.phase !== 'home' || this.state.qr || this.state.reward || this.state.vPhase || this.state.vAnim || this.state.vCopy || this.state.flipped) return;
+    if (this._nfcOn || this.state.phase !== 'home' || this.state.qr || this.state.reward || this.state.vPhase || this.state.vAnim || this.state.vCopy || this.state.flipped) return;
     e.preventDefault();
     this._vdrag = { y0: e.clientY, x0: e.clientX, started: false };
     this._vmv = ev => this.visitMove(ev); this._vup = () => this.visitEnd();
@@ -566,7 +615,7 @@ class Component extends DCLogic {
   }
 
   tiltMove(key, e) {
-    if (this._vdrag) return;
+    if (this._vdrag || (this._nfcOn && key === 'th')) return;
     const r = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
@@ -601,7 +650,7 @@ class Component extends DCLogic {
     let raf = 0, nx = 0, ny = 0, b0 = null;
     const apply = () => { raf = 0; const v = { x: nx, y: ny, on: true }; this.setState({ th: v, tc: { x: Math.max(-.5, Math.min(.5, nx * 1.6)), y: Math.max(-.5, Math.min(.5, ny * 1.6)), on: true } }); };
     this._ori = e => {
-      if (e.gamma == null || e.beta == null || this._vdrag) return;
+      if (e.gamma == null || e.beta == null || this._vdrag || (this._nfcOn && this.state.phase === 'home')) return;
       if (b0 == null) b0 = e.beta;
       const tx = Math.max(-.5, Math.min(.5, e.gamma / 50)), ty = Math.max(-.5, Math.min(.5, (e.beta - b0) / 50));
       nx += (tx - nx) * 0.15; ny += (ty - ny) * 0.15; // suavizado
@@ -628,11 +677,14 @@ class Component extends DCLogic {
   // el cajero al escanear el QR; aquí solo se leen.
   fmtCode(c) { return c ? String(c).slice(0, 3) + ' ' + String(c).slice(3) : ''; }
   refresh() {
+    if (this._demo || (this._nfc && this._nfc.stamping)) return;
     if (!window.FP || !window.FP.cred() || this._refreshing) return;
     this._refreshing = true;
     window.FP.estado().then(e => {
       this._goneN = 0;
       this._refreshing = false;
+      if (e && 'nfcPin' in e) this._nfcPin = !!e.nfcPin;
+      if (this._nfc && this._nfc.stamping) return;   // el sello NFC se está animando: al terminar se vuelve a consultar
       const s = this.state, meta = Math.min(8, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
       const up = { meta, code: this.fmtCode(e.socio.codigo6), welcome: (e.cupon && e.cupon.estado === 'activo') ? (e.cupon.descripcion || '') : '', sorteoTxt: e.sorteoTexto || '' };
       up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ' · en caja, muestra este código'
@@ -659,10 +711,263 @@ class Component extends DCLogic {
     });
   }
 
+  // ── Sello por NFC ───────────────────────────────────────────────────────────
+  // La tarjeta física del local abre la app con ?nfc=<codigo>. Orden: la tarjeta entra girando,
+  // se pide la clave de 4 dígitos, el servidor suma el sello y se ve estamparse en el reverso.
+  // Mientras dura (`_nfcOn`) se pausan el giroscopio, la inclinación, el giro manual y el arrastre.
+  demoData() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem('fp_demo_nfc') || 'null'); } catch (e) {}
+    return { pin: (d && d.pin) || '', stamps: (d && d.stamps) | 0 };
+  }
+  nfcInit() {
+    const q = window.__fpNfc; window.__fpNfc = null;
+    if (!q || !q.codigo) { if (this.state.nfcHide) this.setState({ nfcHide: false }); return; }
+    const a = new Uint8Array(8); try { crypto.getRandomValues(a); } catch (e) {}
+    const hex = Array.prototype.map.call(a, b => ('0' + b.toString(16)).slice(-2)).join('');
+    // Una llave por acercada: reintentar la misma no suma dos veces.
+    this._nfc = { codigo: q.codigo, idem: 'nfc-' + Date.now().toString(36) + '-' + hex, late: false, homeAt: 0 };
+    this._nfcOn = true;
+    this._nfcPoll = setInterval(() => this.nfcTryStart(), 100);
+  }
+  // Espera a que la tarjeta esté a la vista: registro terminado, esqueleto fuera y sin pantallas de entrada encima.
+  nfcTryStart() {
+    const n = this._nfc; if (!n) { clearInterval(this._nfcPoll); return; }
+    if (this.state.phase !== 'home') { n.late = true; n.homeAt = 0; return; }
+    if (!n.homeAt) n.homeAt = Date.now();
+    if (!this.cardWrapRef.current) return;
+    const sk = document.getElementById('fp-sk'); if (sk && sk.style.opacity !== '0') return;
+    const al = document.getElementById('fp-alta'); if (al && !al.hidden) return;
+    if (n.late && Date.now() - n.homeAt < 1500) return;
+    clearInterval(this._nfcPoll); this._nfcPoll = null;
+    this.nfcEnter();
+  }
+  // Entrada: la tarjeta sube desde abajo dando una vuelta completa. Solo transform, en el compositor.
+  nfcEnter() {
+    const n = this._nfc, wrap = this.cardWrapRef.current, tilt = wrap && wrap.firstElementChild;
+    let reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    n.reduce = reduce;
+    let done = false;
+    const fin = () => { if (done) return; done = true; if (tilt) tilt.style.willChange = ''; setTimeout(() => this.nfcSheet(), reduce ? 0 : 140); };
+    let H = 700;
+    if (!reduce) { try { H = Math.round(this.homeRef.current.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top + 30); } catch (e) {} }
+    this.setState({ nfcHide: false, nfcInstant: reduce, flipped: false, th: { x: 0, y: 0, on: false } });
+    if (!tilt || !tilt.animate) { setTimeout(fin, 300); return; }
+    if (reduce) { tilt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'linear' }); setTimeout(fin, 260); return; }
+    tilt.style.willChange = 'transform';
+    const an = tilt.animate([
+      { transform: 'translate3d(0,' + H + 'px,0) rotateY(-360deg) scale(.9)' },
+      { transform: 'translate3d(0,0,0) rotateY(0deg) scale(1)' },
+    ], { duration: 1400, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'backwards' });
+    an.onfinish = fin; an.oncancel = fin; setTimeout(fin, 1900);
+  }
+  nfcIc(k, sz) {
+    const P = {
+      lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V7.8a3.8 3.8 0 017.6 0v2.7"/>',
+      alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.4v.1"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+      wifi: '<path d="M3 3l18 18"/><path d="M4.5 12.3a10.6 10.6 0 013.6-2.3"/><path d="M12.6 8.6a10.6 10.6 0 016.9 3.7"/><path d="M8.4 15.9a5.1 5.1 0 015.3-1"/><path d="M12 19.4v.1"/>',
+      card: '<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3 10h18"/><path d="M7 14.5h4"/>',
+      x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+      del: '<path d="M9 5.5h10a2 2 0 012 2v9a2 2 0 01-2 2H9L3 12z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>',
+    };
+    return '<svg width="' + (sz || 26) + '" height="' + (sz || 26) + '" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true">' + P[k] + '</svg>';
+  }
+  nfcSheet() {
+    const n = this._nfc, root = this.confRef.current && this.confRef.current.parentElement;
+    if (!n) return;
+    if (!root) { this.nfcEnd(); return; }
+    const old = document.getElementById('fpnfc'); if (old) old.remove();
+    const el = document.createElement('div'); el.id = 'fpnfc'; if (n.reduce) el.className = 'rm';
+    el.innerHTML = '<div class="nfs"></div><div class="nfp" role="dialog" aria-modal="true" aria-labelledby="nft"><button type="button" class="nfx" aria-label="Cerrar">' + this.nfcIc('x', 22) + '</button><div class="nfb"></div></div>';
+    root.appendChild(el);
+    n.el = el; n.body = el.querySelector('.nfb');
+    el.querySelector('.nfx').onclick = () => this.nfcClose();
+    n.key = ev => {
+      if (ev.key === 'Escape') this.nfcClose();
+      else if (/^\d$/.test(ev.key)) this.nfcKey(ev.key);
+      else if (ev.key === 'Backspace') this.nfcKey('del');
+    };
+    document.addEventListener('keydown', n.key);
+    // ¿Ya tiene clave? Lo dice /tarjeta (nfcPin). Si aún no se sabe, se pide la clave y el servidor avisa (409) si falta crearla.
+    const tiene = this._demo ? !!this.demoData().pin : this._nfcPin !== false;
+    n.mode = tiene ? 'enter' : 'define'; n.step = 1; n.first = '';
+    this.nfcPad();
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+  }
+  nfcPad(msg, err) {
+    const n = this._nfc; if (!n || !n.el) return;
+    n.view = 'pad'; n.pin = ''; n.busy = false; n.el.classList.remove('busy');
+    const def = n.mode === 'define';
+    const t = !def ? 'Escribe tu clave' : n.step === 2 ? 'Repite tu clave' : 'Crea tu clave de 4 dígitos';
+    const d = !def ? 'Tus 4 dígitos, para sumar el sello de hoy.' : n.step === 2 ? 'Para confirmar que la escribiste bien.' : 'Es tu primera vez. La vas a usar cada vez que sumes un sello con la tarjeta del local.';
+    let k = ''; for (let i = 1; i <= 9; i++) k += '<button type="button" data-k="' + i + '">' + i + '</button>';
+    k += '<span></span><button type="button" data-k="0">0</button><button type="button" class="g" data-k="del" aria-label="Borrar">' + this.nfcIc('del', 27) + '</button>';
+    n.body.innerHTML = '<div class="nfi">' + this.nfcIc('lock') + '</div><div class="nft" id="nft"></div><div class="nfd"></div><div class="nfo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="nfe" role="status" aria-live="polite"></div><div class="nfk">' + k + '</div>';
+    n.body.querySelector('.nft').textContent = t;
+    n.body.querySelector('.nfd').textContent = d;
+    n.body.querySelector('.nfk').onclick = ev => { const b = ev.target.closest('button[data-k]'); if (b) this.nfcKey(b.getAttribute('data-k')); };
+    this.nfcMsg(msg || '', !!err);
+    if (err) { n.body.querySelector('.nfo').classList.add('no'); try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {} }
+  }
+  nfcMsg(t, err) {
+    const n = this._nfc, e = n && n.body && n.body.querySelector('.nfe'); if (!e) return;
+    e.textContent = t || ''; e.classList.toggle('n', !err); n.msgErr = !!(t && err);
+  }
+  nfcDots() {
+    const n = this._nfc; if (!n || !n.body) return;
+    const o = n.body.querySelector('.nfo'); if (!o) return;
+    o.classList.remove('no');
+    for (let i = 0; i < o.children.length; i++) o.children[i].classList.toggle('l', i < n.pin.length);
+  }
+  nfcKey(k) {
+    const n = this._nfc; if (!n || n.view !== 'pad' || n.busy || n.closing) return;
+    if (k === 'del') n.pin = n.pin.slice(0, -1); else if (n.pin.length < 4) n.pin += k; else return;
+    if (n.msgErr) this.nfcMsg('', false);
+    this.nfcDots();
+    if (n.pin.length === 4) { n.busy = true; setTimeout(() => { if (this._nfc !== n || n.closing) return; n.busy = false; this.nfcPinDone(); }, 170); }
+  }
+  nfcPinDone() {
+    const n = this._nfc; if (!n || n.view !== 'pad') return;
+    const pin = n.pin;
+    if (n.mode === 'define' && n.step !== 2) { n.first = pin; n.step = 2; this.nfcPad(); return; }
+    if (n.mode === 'define' && pin !== n.first) { n.step = 1; n.first = ''; this.nfcPad('Las claves no coinciden. Prueba de nuevo.', true); return; }
+    this.nfcSubmit(pin, n.mode === 'define');
+  }
+  nfcSubmit(pin, definir) {
+    const n = this._nfc; if (!n || !n.el) return;
+    n.last = { pin, definir: !!definir }; n.busy = true; n.el.classList.add('busy'); this.nfcMsg('Confirmando…', false);
+    const c = window.FP && window.FP.cred();
+    const req = this._demo ? this.nfcDemo(pin, !!definir)
+      : !c ? Promise.reject(Object.assign(new Error('sin tarjeta'), { status: 401 }))
+      : window.FP.api('/nfc', { codigo: c.codigo, clave: c.clave, nfc: n.codigo, pin, definir: !!definir, idem: n.idem });
+    const vivo = () => this._nfc === n && !n.closing;
+    req.then(r => { if (!vivo()) return; n.busy = false; n.el.classList.remove('busy'); if (r && r.ok) this.nfcOk(r); else this.nfcMotivo(r || {}); },
+      err => { if (!vivo()) return; n.busy = false; n.el.classList.remove('busy'); this.nfcFail(err || {}); });
+  }
+  // Pantalla de aviso dentro de la misma hoja: siempre deja cerrar, y reintentar cuando sirve de algo.
+  nfcView(o) {
+    const n = this._nfc; if (!n || !n.el) return;
+    n.view = 'msg'; n.busy = false; n.el.classList.remove('busy');
+    n.body.innerHTML = '<div class="nfi' + (o.err ? ' e' : '') + '">' + this.nfcIc(o.ic || 'alert') + '</div><div class="nft" id="nft"></div><div class="nfd" role="alert"></div><div class="nfa">' +
+      (o.retry ? '<button type="button" data-a="retry">Reintentar</button><button type="button" class="s" data-a="close">Cerrar</button>' : '<button type="button" data-a="close">Entendido</button>') + '</div>';
+    n.body.querySelector('.nft').textContent = o.t;
+    n.body.querySelector('.nfd').textContent = o.d;
+    n.body.querySelector('.nfa').onclick = ev => {
+      const b = ev.target.closest('button[data-a]'); if (!b) return;
+      if (b.getAttribute('data-a') === 'retry') this.nfcRetry(); else this.nfcClose();
+    };
+    try { if (navigator.vibrate) navigator.vibrate([160, 70, 120]); } catch (e) {}
+  }
+  nfcRetry() {
+    const n = this._nfc; if (!n || !n.last) return;
+    this.nfcPad(); n.pin = n.last.pin; this.nfcDots();
+    this.nfcSubmit(n.last.pin, n.last.definir);
+  }
+  nfcEspera(m) {
+    m = Math.max(1, Math.round(+m || 0));
+    if (m < 60) return m + ' min';
+    const h = Math.floor(m / 60), r = m % 60;
+    return h + ' h' + (r ? ' y ' + r + ' min' : '');
+  }
+  // El servidor respondió bien pero no sumó (respuesta de fp_sellar con ok:false).
+  nfcMotivo(r) {
+    if (r.motivo === 'muy_pronto') this.nfcView({ ic: 'clock', t: 'Todavía no se puede', d: 'Ya sumaste un sello hace poco. Puedes sumar otro en ' + (r.faltan_min ? this.nfcEspera(r.faltan_min) : 'unas horas') + '.' });
+    else if (r.motivo === 'tarjeta_completa') this.nfcView({ ic: 'card', t: 'Tu tarjeta está completa', d: 'Ya juntaste todos tus sellos. Pide tu premio en caja y después sigues sumando.' });
+    else if (r.motivo === 'pausado') this.nfcView({ ic: 'clock', t: 'El club está en pausa', d: 'Por ahora no se están sumando sellos. Pregunta en el local.' });
+    else if (r.motivo === 'no_existe') this.nfcView({ err: true, t: 'No encontramos tu tarjeta', d: 'Pídele ayuda al cajero para revisarla.' });
+    else this.nfcView({ err: true, retry: true, t: 'No pudimos sumar tu sello', d: 'Algo salió mal. Intenta de nuevo en un momento.' });
+  }
+  nfcFail(err) {
+    const n = this._nfc, st = err.status, d = err.data || {}, msg = String(err.message || '');
+    const bloq = !!d.bloqueado || /bloquead/i.test(msg);
+    if (st === 409 || d.definir) { n.mode = 'define'; n.step = 1; n.first = ''; this.nfcPad('Aún no tienes clave. Crea una ahora.', false); }
+    else if ((st === 401 || st === 429) && bloq) this.nfcView({ ic: 'lock', err: true, t: 'Clave bloqueada', d: 'Fallaste 5 veces seguidas. Espera 15 minutos y vuelve a acercar tu celular a la tarjeta del local.' });
+    else if (st === 401 && (d.quedan != null || /clave incorrecta/i.test(msg))) {
+      n.mode = 'enter'; n.step = 1;
+      const q = +d.quedan;
+      this.nfcPad('Clave incorrecta.' + (d.quedan == null ? '' : q === 1 ? ' Te queda 1 intento.' : ' Te quedan ' + q + ' intentos.'), true);
+    }
+    else if (st === 401) this.nfcView({ ic: 'card', err: true, t: 'Tarjeta no válida en este celular', d: 'No pudimos reconocer tu tarjeta de socio en este teléfono. Pídele ayuda al cajero.' });
+    else if (st === 400 && /tarjeta del local/i.test(msg)) this.nfcView({ ic: 'card', err: true, t: 'Tarjeta del local no válida', d: 'Esta no es la tarjeta de Family Pet’s o ya no está en uso. Pídele al cajero que te pase la correcta.' });
+    else if (st === 429) this.nfcView({ ic: 'clock', retry: true, t: 'Muchos intentos seguidos', d: 'Espera un minuto y prueba otra vez.' });
+    else if (st === 404) this.nfcView({ ic: 'clock', t: 'El club no está disponible', d: 'Por ahora no se están sumando sellos. Pregunta en el local.' });
+    else if (!st) this.nfcView({ ic: 'wifi', err: true, retry: true, t: 'Sin internet', d: 'No pudimos conectarnos. Revisa tu señal o tu wifi y prueba otra vez. Tu sello no se ha sumado todavía.' });
+    else this.nfcView({ err: true, retry: true, t: 'No pudimos sumar tu sello', d: 'Algo salió mal. Intenta de nuevo en un momento.' });
+  }
+  // Sello sumado: la tarjeta gira al reverso, se estampa el sello nuevo y vuelve al frente.
+  nfcOk(r) {
+    const n = this._nfc, s = this.state;
+    n.stamping = true; this._nfcPin = true;
+    const meta = Math.min(8, Math.max(3, r.meta || this.req()));
+    const saldo = Math.max(0, Math.min(r.saldo == null ? s.stamps + 1 : r.saldo, meta));
+    const subio = saldo > s.stamps, T = n.reduce ? 60 : 950, hold = n.reduce ? 1300 : 1500;
+    this.nfcClose(() => {
+      this.setState({ meta, flipped: true, qr: false, qrZoom: false, nfcInstant: !!n.reduce, th: { x: 0, y: 0, on: false } });
+      setTimeout(() => {
+        this._rewardOff = false;
+        this.setState({ stamps: saldo, justStamped: subio ? saldo - 1 : -1 });
+        this.persist({ stamps: saldo });
+        if (window.FX) FX.found();
+      }, T);
+      setTimeout(() => this.setState({ flipped: false }), T + hold);
+      setTimeout(() => {
+        const listo = !!r.listo || saldo >= meta;
+        if (window.FX) {
+          if (listo) FX.ok('¡Completaste tu colección!', 'Pide tu premio en caja', { big: true });
+          else FX.ok(subio ? '¡Sello sumado!' : 'Tu sello ya estaba sumado', saldo + ' de ' + meta + ' sellos');
+        }
+        this.nfcEnd();
+        if (!this._demo) this.refresh();
+        else if (listo) setTimeout(() => { this.setState({ reward: true }); this.startConfetti(4200); }, 1100);
+      }, T + hold + T);
+    });
+  }
+  nfcClose(cb) {
+    const n = this._nfc; if (!n) return;
+    if (!n.el || n.closing) { if (!n.el) this.nfcEnd(); return; }
+    n.closing = true;
+    document.removeEventListener('keydown', n.key);
+    const el = n.el; el.classList.remove('on');
+    setTimeout(() => { el.remove(); n.el = null; if (cb) cb(); else this.nfcEnd(); }, n.reduce ? 220 : 330);
+  }
+  nfcEnd() {
+    clearInterval(this._nfcPoll); this._nfcPoll = null;
+    this._nfc = null; this._nfcOn = false;
+    if (this.state.nfcInstant || this.state.nfcHide) this.setState({ nfcInstant: false, nfcHide: false });
+  }
+  // Servidor simulado para ?demo=1&nfc=demo (clave y sellos en localStorage `fp_demo_nfc`).
+  // Otros códigos: demo-espera (aún no pasan 12 h), demo-sinred (sin internet), demo-reset (borra la demo); cualquier otro = tarjeta no válida.
+  nfcDemo(pin, definir) {
+    const cod = this._nfc.codigo;
+    const no = (status, message, data) => Promise.reject(Object.assign(new Error(message), { status, data: data || {} }));
+    return new Promise(ok => setTimeout(ok, 650)).then(() => {
+      if (cod === 'demo-sinred') return Promise.reject(new Error('Sin conexión. Revisa tu internet e intenta de nuevo'));
+      if (cod !== 'demo' && cod !== 'demo-espera') return no(400, 'Tarjeta del local no válida');
+      if (this._demoBloq && this._demoBloq > Date.now()) return no(429, 'Clave bloqueada por intentos fallidos. Prueba en unos minutos', { bloqueado: true });
+      const d = this.demoData();
+      const save = () => { try { localStorage.setItem('fp_demo_nfc', JSON.stringify(d)); } catch (e) {} };
+      if (!d.pin) {
+        if (!definir) return no(409, 'Primero define tu clave', { definir: true });
+        d.pin = pin; save();
+      } else if (d.pin !== pin) {
+        const f = (this._demoFails || 0) + 1, b = f >= 5;
+        this._demoFails = b ? 0 : f; if (b) this._demoBloq = Date.now() + 15 * 60000;
+        return no(401, b ? 'Clave bloqueada 15 minutos por intentos fallidos' : 'Clave incorrecta', { quedan: b ? 0 : 5 - f, bloqueado: b });
+      }
+      this._demoFails = 0;
+      if (cod === 'demo-espera') return { ok: false, motivo: 'muy_pronto', faltan_min: 437, saldo: d.stamps, meta: 8 };
+      if (d.stamps >= 8) return { ok: false, motivo: 'tarjeta_completa', saldo: d.stamps, meta: 8 };
+      d.stamps += 1; save();
+      return { ok: true, repetido: false, saldo: d.stamps, meta: 8, listo: d.stamps >= 8 };
+    });
+  }
+
   componentDidMount() {
     this.initGyro();
     this.cards.forEach(c => { const im = new Image(); im.src = c.img; });
-    try {
+    this.nfcInit();
+    if (!this._demo) try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'), c = window.FP.cred();
       // Solo cuenta como registrada si el servidor le dio su tarjeta (codigo + clave).
       if (s && s.done && c) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, this.req()), meta: c.meta || 8, code: this.fmtCode(c.codigo6) });
@@ -673,9 +978,10 @@ class Component extends DCLogic {
     // Sello hecho con el código de 6 dígitos: se ve sin abrir el QR (consulta cada 15 s con la app a la vista).
     this._poll = setInterval(() => { if (!document.hidden && this.state.phase === 'home') this.refresh(); }, 15000);
   }
-  componentWillUnmount() { clearInterval(this._poll); document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
+  componentWillUnmount() { clearInterval(this._poll); clearInterval(this._nfcPoll); if (this._nfc && this._nfc.key) document.removeEventListener('keydown', this._nfc.key); document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
 
   persist(extra) {
+    if (this._demo) return;
     const { sel, name, email, dob, pet, stamps } = this.state;
     try { localStorage.setItem(this.KEY, JSON.stringify(Object.assign({ done: true, sel, name, email, dob, pet, stamps }, extra || {}))); } catch (e) {}
   }
@@ -888,7 +1194,7 @@ class Component extends DCLogic {
           backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
           filter: 'drop-shadow(0 1px 2px rgba(0,0,60,.4))',
           display: filled ? 'block' : 'none',
-          animation: s.justStamped === j ? 'hm-pop .55s cubic-bezier(.2,1.3,.4,1) both' : 'none',
+          animation: (s.justStamped === j && !s.nfcInstant) ? 'hm-pop .55s cubic-bezier(.2,1.3,.4,1) both' : 'none',
         },
         numStyle: {
           display: filled ? 'none' : 'block',
@@ -1009,7 +1315,7 @@ class Component extends DCLogic {
         return {
           width: '100%', height: '100%', transformStyle: vt ? 'flat' : 'preserve-3d', touchAction: 'none',
           transform: vt ? 'translateY(' + s.vdy + 'px) scale(' + (1 - Math.min(s.vdy / 900, 0.07)) + ')' : 'rotateX(' + (-s.th.y * 4) + 'deg) rotateY(' + (s.th.x * 5) + 'deg)',
-          opacity: s.vCopy ? 0 : 1,
+          opacity: (s.vCopy || s.nfcHide) ? 0 : 1,
           transition: (s.vDragging || s.vCopy) ? 'none' : this.tTrans(s.th),
         };
       })(),
@@ -1036,7 +1342,7 @@ class Component extends DCLogic {
       chosenEngraveStyle: this.engrave(chosen.light, 13),
       toHome: () => { this.persist(); this.go('home', { flipped: false }); },
       memberLine: holder ? 'Miembro · ' + holder : 'Miembro',
-      flip: () => { if (this._vMoved) return; if (s.qr) { this.setState({ qrZoom: true }); return; } this.setState({ flipped: !s.flipped }); },
+      flip: () => { if (this._vMoved || this._nfcOn) return; if (s.qr) { this.setState({ qrZoom: true }); return; } this.setState({ flipped: !s.flipped }); },
       homeRef: this.homeRef, cardWrapRef: this.cardWrapRef, qrRef: this.qrRef,
       vCopyOn: !!s.vCopy,
       vClipStyle: { position: 'absolute', left: 0, right: 0, top: 0, height: (this._vRootH || 874) - 112, overflow: 'hidden', zIndex: 135, pointerEvents: 'none' },
@@ -1077,7 +1383,7 @@ class Component extends DCLogic {
         position: 'relative', width: '100%', height: '100%',
         transformStyle: 'preserve-3d',
         transform: 'rotateY(' + (s.flipped ? 180 : 0) + 'deg)',
-        transition: 'transform .9s cubic-bezier(.35,.1,.2,1)',
+        transition: s.nfcInstant ? 'none' : 'transform .9s cubic-bezier(.35,.1,.2,1)',
       },
       goalLine: 'Completa ' + req + ' visitas y elige un premio para tu mascota',
       stampItems,
