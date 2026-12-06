@@ -739,6 +739,7 @@ class Component extends DCLogic {
     if (this.state.phase !== 'home') { n.late = true; n.homeAt = 0; return; }
     if (!n.homeAt) n.homeAt = Date.now();
     if (!this.cardWrapRef.current) return;
+    this.nfcPaw(true);
     const sk = document.getElementById('fp-sk'); if (sk && sk.style.opacity !== '0') return;
     const al = document.getElementById('fp-alta'); if (al && !al.hidden) return;
     if (n.late && Date.now() - n.homeAt < 1500) return;
@@ -755,11 +756,43 @@ class Component extends DCLogic {
     } catch (e) { start(); }
     setTimeout(start, 5000);
   }
+  // Pata de carga: esqueleto con brillo que se ve mientras la tarjeta prepara sus imágenes.
+  // Al entrar la tarjeta, la empuja hacia arriba y desaparece.
+  nfcPaw(show) {
+    let el = document.getElementById('fpaw');
+    if (!show) { if (el) el.remove(); return; }
+    let r = null; try { r = this.cardWrapRef.current.getBoundingClientRect(); } catch (e) {}
+    const cx = r && r.width ? r.left + r.width / 2 : innerWidth / 2, cy = r && r.height ? r.top + r.height / 2 : innerHeight / 2;
+    if (!el) {
+      el = document.createElement('div'); el.id = 'fpaw'; el.setAttribute('aria-hidden', 'true');
+      el.style.cssText = 'position:fixed;z-index:9300;width:130px;height:130px;margin:-65px 0 0 -65px;pointer-events:none;will-change:transform,opacity';
+      const T = (x, y, rx, ry, rot) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" transform="rotate(' + rot + ' ' + x + ' ' + y + ')" fill="url(#fpawg)"/>';
+      el.innerHTML = '<style>@keyframes fpawb{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}#fpaw svg{display:block;animation:fpawb 1.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){#fpaw svg{animation:none}}</style>'
+        + '<svg viewBox="0 0 100 100" width="130" height="130"><defs><linearGradient id="fpawg" gradientUnits="userSpaceOnUse" x1="-100" y1="0" x2="0" y2="0"><stop offset="25%" stop-color="#cdd3ee"/><stop offset="50%" stop-color="#eef0fc"/><stop offset="75%" stop-color="#cdd3ee"/>'
+        + '<animate attributeName="x1" values="-100;100" dur="1.3s" repeatCount="indefinite"/><animate attributeName="x2" values="0;200" dur="1.3s" repeatCount="indefinite"/></linearGradient></defs>'
+        + T(19, 44, 9.5, 13, -22) + T(38, 24, 9.5, 13, -8) + T(62, 24, 9.5, 13, 8) + T(81, 44, 9.5, 13, 22)
+        + '<path d="M50 49c-13 0-26 14-26 26 0 9 7 14 15 14 5 0 7-2 11-2s6 2 11 2c8 0 15-5 15-14 0-12-13-26-26-26z" fill="url(#fpawg)"/></svg>';
+      document.body.appendChild(el);
+    }
+    el.style.left = cx + 'px'; el.style.top = cy + 'px';
+  }
+  nfcPawOut(reduce) {
+    const el = document.getElementById('fpaw'); if (!el) return;
+    if (!el.animate) { el.remove(); return; }
+    const up = Math.round(el.getBoundingClientRect().bottom + 40);
+    const an = reduce
+      ? el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })
+      : el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-' + up + 'px)', opacity: 1 }],
+          { duration: 900, delay: 350, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
+    an.onfinish = an.oncancel = () => el.remove();
+    setTimeout(() => el.remove(), 2200);
+  }
   // Entrada: la tarjeta sube desde abajo dando una vuelta completa. Solo transform, en el compositor.
   nfcEnter() {
     const n = this._nfc, wrap = this.cardWrapRef.current, tilt = wrap && wrap.firstElementChild;
     let reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     n.reduce = reduce;
+    this.nfcPawOut(reduce);
     let done = false;
     const fin = () => { if (done) return; done = true; if (tilt) tilt.style.willChange = ''; setTimeout(() => this.nfcSheet(), reduce ? 0 : 140); };
     let H = 700;
@@ -964,7 +997,7 @@ class Component extends DCLogic {
   }
   nfcEnd() {
     clearInterval(this._nfcPoll); this._nfcPoll = null;
-    this._nfc = null; this._nfcOn = false;
+    this._nfc = null; this._nfcOn = false; this.nfcPaw(false);
     if (this.state.nfcInstant || this.state.nfcHide) this.setState({ nfcInstant: false, nfcHide: false });
   }
   // Servidor simulado para ?demo=1&nfc=demo (clave y sellos en localStorage `fp_demo_nfc`).
