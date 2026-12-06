@@ -177,6 +177,9 @@ u.searchParams.delete("nfc");history.replaceState(history.state,"",u.pathname+u.
 #fpnfc .nfa{display:flex;flex-direction:column;gap:6px;margin-top:20px}
 #fpnfc .nfa button{width:100%;padding:15px;border-radius:999px;border:none;background:#00008b;color:#f4f4ff;font-family:Outfit,sans-serif;font-size:12.5px;letter-spacing:2.2px;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
 #fpnfc .nfa button.s{background:transparent;color:#00008b;padding:12px}
+#fpnfc .nfc2{width:100%;margin-top:12px;padding:12px 14px;border-radius:999px;border:2px solid rgba(0,0,139,.25);background:#fff;color:#00008b;font:600 13.5px/1.2 Outfit,sans-serif;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:8px}
+#fpnfc .nfc2.on{background:#00008b;border-color:#00008b;color:#f4f4ff}
+#fpnfc.busy .nfc2{opacity:.45;pointer-events:none}
 #fpnfc.rm .nfp{transform:none;opacity:0;transition:opacity .2s linear}
 #fpnfc.rm.on .nfp{opacity:1}
 @media (prefers-reduced-motion:reduce){#fpnfc .nfp{transform:none;opacity:0;transition:opacity .2s linear}#fpnfc.on .nfp{opacity:1}#fpnfc .nfo.no,#fpnfc.busy .nfo{animation:none}#fpnfc .nfo i,#fpnfc .nfk button{transition:none}}
@@ -817,6 +820,13 @@ class Component extends DCLogic {
     n.body.querySelector('.nft').textContent = t;
     n.body.querySelector('.nfd').textContent = d;
     n.body.querySelector('.nfk').onclick = ev => { const b = ev.target.closest('button[data-k]'); if (b) this.nfcKey(b.getAttribute('data-k')); };
+    // Descuento de bienvenida disponible: el cliente decide si lo usa en esta visita (se confirma con la misma clave).
+    if (this.state.welcome && !this._demo) {
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'nfc2' + (n.cupon ? ' on' : '');
+      cb.textContent = n.cupon ? 'Usaré mi descuento de bienvenida ✓' : 'Usar mi descuento de bienvenida';
+      cb.onclick = () => { n.cupon = !n.cupon; cb.classList.toggle('on', n.cupon); cb.textContent = n.cupon ? 'Usaré mi descuento de bienvenida ✓' : 'Usar mi descuento de bienvenida'; };
+      n.body.appendChild(cb);
+    }
     this.nfcMsg(msg || '', !!err);
     if (err) { n.body.querySelector('.nfo').classList.add('no'); try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {} }
   }
@@ -850,7 +860,7 @@ class Component extends DCLogic {
     const c = window.FP && window.FP.cred();
     const req = this._demo ? this.nfcDemo(pin, !!definir)
       : !c ? Promise.reject(Object.assign(new Error('sin tarjeta'), { status: 401 }))
-      : window.FP.api('/nfc', { codigo: c.codigo, clave: c.clave, nfc: n.codigo, pin, definir: !!definir, idem: n.idem });
+      : window.FP.api('/nfc', { codigo: c.codigo, clave: c.clave, nfc: n.codigo, pin, definir: !!definir, idem: n.idem, cupon: !!n.cupon && !!this.state.welcome });
     const vivo = () => this._nfc === n && !n.closing;
     req.then(r => { if (!vivo()) return; n.busy = false; n.el.classList.remove('busy'); if (r && r.ok) this.nfcOk(r); else this.nfcMotivo(r || {}); },
       err => { if (!vivo()) return; n.busy = false; n.el.classList.remove('busy'); this.nfcFail(err || {}); });
@@ -882,6 +892,10 @@ class Component extends DCLogic {
   }
   // El servidor respondió bien pero no sumó (respuesta de fp_sellar con ok:false).
   nfcMotivo(r) {
+    if (r.cupon && r.cupon.ok) {
+      this.setState({ welcome: '' }); if (!this._demo) this.refresh();
+      this.nfcView({ ic: 'card', t: 'Descuento aplicado', d: 'Muéstrale esta pantalla al cajero. El sello no se sumó ahora, pero tu descuento ya quedó usado.' }); return;
+    }
     if (r.motivo === 'muy_pronto') this.nfcView({ ic: 'clock', t: 'Todavía no se puede', d: 'Ya sumaste un sello hace poco. Puedes sumar otro en ' + (r.faltan_min ? this.nfcEspera(r.faltan_min) : 'unas horas') + '.' });
     else if (r.motivo === 'tarjeta_completa') this.nfcView({ ic: 'card', t: 'Tu tarjeta está completa', d: 'Ya juntaste todos tus sellos. Pide tu premio en caja y después sigues sumando.' });
     else if (r.motivo === 'pausado') this.nfcView({ ic: 'clock', t: 'El club está en pausa', d: 'Por ahora no se están sumando sellos. Pregunta en el local.' });
@@ -899,7 +913,7 @@ class Component extends DCLogic {
       this.nfcPad('Clave incorrecta.' + (d.quedan == null ? '' : q === 1 ? ' Te queda 1 intento.' : ' Te quedan ' + q + ' intentos.'), true);
     }
     else if (st === 401) this.nfcView({ ic: 'card', err: true, t: 'Tarjeta no válida en este celular', d: 'No pudimos reconocer tu tarjeta de socio en este teléfono. Pídele ayuda al cajero.' });
-    else if (st === 400 && /tarjeta del local/i.test(msg)) this.nfcView({ ic: 'card', err: true, t: 'Tarjeta del local no válida', d: 'Esta no es la tarjeta de Family Pet’s o ya no está en uso. Pídele al cajero que te pase la correcta.' });
+    else if (st === 400 && /tarjeta del local/i.test(msg)) this.nfcView({ ic: 'card', err: true, t: 'Tarjeta del local no válida', d: 'Esta tarjeta no es de Family Pet’s, o es una versión antigua que ya no sirve. Pídele al cajero que la actualice.' });
     else if (st === 429) this.nfcView({ ic: 'clock', retry: true, t: 'Muchos intentos seguidos', d: 'Espera un minuto y prueba otra vez.' });
     else if (st === 404) this.nfcView({ ic: 'clock', t: 'El club no está disponible', d: 'Por ahora no se están sumando sellos. Pregunta en el local.' });
     else if (!st) this.nfcView({ ic: 'wifi', err: true, retry: true, t: 'Sin internet', d: 'No pudimos conectarnos. Revisa tu señal o tu wifi y prueba otra vez. Tu sello no se ha sumado todavía.' });
@@ -923,8 +937,11 @@ class Component extends DCLogic {
       setTimeout(() => this.setState({ flipped: false }), T + hold);
       setTimeout(() => {
         const listo = !!r.listo || saldo >= meta;
+        const desc = !!(r.cupon && r.cupon.ok);
+        if (desc) this.setState({ welcome: '' });
         if (window.FX) {
-          if (listo) FX.ok('¡Completaste tu colección!', 'Pide tu premio en caja', { big: true });
+          if (desc) FX.ok('Descuento aplicado', (r.cupon.descripcion || 'Muéstrale esta pantalla al cajero') + (subio ? ' · ' + saldo + ' de ' + meta + ' sellos' : ''), { big: true });
+          else if (listo) FX.ok('¡Completaste tu colección!', 'Pide tu premio en caja', { big: true });
           else FX.ok(subio ? '¡Sello sumado!' : 'Tu sello ya estaba sumado', saldo + ' de ' + meta + ' sellos');
         }
         this.nfcEnd();
