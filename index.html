@@ -893,7 +893,7 @@ class Component extends DCLogic {
   // El servidor respondió bien pero no sumó (respuesta de fp_sellar con ok:false).
   nfcMotivo(r) {
     if (r.cupon && r.cupon.ok) {
-      this.setState({ welcome: '' }); if (!this._demo) this.refresh();
+      this.setState({ welcome: '', perk: '' }); if (!this._demo) this.refresh();
       this.nfcView({ ic: 'card', t: 'Descuento aplicado', d: 'Muéstrale esta pantalla al cajero. El sello no se sumó ahora, pero tu descuento ya quedó usado.' }); return;
     }
     if (r.motivo === 'muy_pronto') this.nfcView({ ic: 'clock', t: 'Todavía no se puede', d: 'Ya sumaste un sello hace poco. Puedes sumar otro en ' + (r.faltan_min ? this.nfcEspera(r.faltan_min) : 'unas horas') + '.' });
@@ -938,7 +938,7 @@ class Component extends DCLogic {
       setTimeout(() => {
         const listo = !!r.listo || saldo >= meta;
         const desc = !!(r.cupon && r.cupon.ok);
-        if (desc) this.setState({ welcome: '' });
+        if (desc) this.setState({ welcome: '', perk: '' });
         if (window.FX) {
           if (desc) FX.ok('Descuento aplicado', (r.cupon.descripcion || 'Muéstrale esta pantalla al cajero') + (subio ? ' · ' + saldo + ' de ' + meta + ' sellos' : ''), { big: true });
           else if (listo) FX.ok('¡Completaste tu colección!', 'Pide tu premio en caja', { big: true });
@@ -1399,7 +1399,7 @@ class Component extends DCLogic {
       welcomeCode: s.code || '',
       welcomeSorteo: s.sorteoTxt ? 'Participas en el sorteo mensual' : '',
       perkLine: s.perk || '',
-      perkCode: s.perk ? (s.code || '') : '',
+      perkCode: (s.perk && s.welcome) ? (s.code || '') : '',
       qrLine: 'Muestra el QR o el código en caja',
       vDockLabel: s.vPhase === 'in' ? 'Lector listo' : s.vPhase === 'scan' ? 'Grabando tu código…' : s.vPhase === 'out' ? 'Código listo' : s.qr ? 'Código listo · muéstralo en caja' : vglow >= 1 ? 'Suelta para registrar tu visita' : 'Arrastra tu tarjeta al lector',
       vSlotStyle: { position: 'absolute', left: '50%', top: -1, width: 192, height: 2, transform: 'translateX(-50%)', background: 'rgba(125,184,255,' + (0.35 + 0.65 * vglow) + ')', boxShadow: '0 -2px 10px rgba(125,184,255,' + (0.3 + 0.6 * vglow) + ')', transition: 'background .25s ease' },
