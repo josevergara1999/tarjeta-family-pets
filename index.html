@@ -1326,13 +1326,13 @@ class Component extends DCLogic {
         transform: 'perspective(950px) rotateX(' + (-s.tc.y * 5) + 'deg) rotateY(' + (s.tc.x * 6) + 'deg)' + (s.tc.on ? ' scale(1.01)' : ''),
         transition: this.tTrans(s.tc),
       },
-      celImgStyle: {
+      celImgStyle: chosen.layers.custom ? {
         position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.layers.bg + '")', backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: 17,
         transform: 'translate(' + (-s.tc.x * 3) + 'px,' + (-s.tc.y * 2.5) + 'px) scale(' + this.pz(s.tc) + ')',
         transition: this.tTrans(s.tc),
-      },
-      celAnStyle: this.animalLayer(chosen, s.tc),
-      celTxStyle: this.textLayer(chosen, s.tc),
+      } : { position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.img + '")', backgroundSize: '100% 100%', backgroundPosition: 'center', borderRadius: 17 },
+      celAnStyle: chosen.layers.custom ? this.animalLayer(chosen, s.tc) : { display: 'none' },
+      celTxStyle: chosen.layers.custom ? this.textLayer(chosen, s.tc) : { display: 'none' },
       celShine: {
         position: 'absolute', inset: 0, borderRadius: 17, pointerEvents: 'none',
         background: 'radial-gradient(circle at ' + (50 + s.tc.x * 70) + '% ' + (42 + s.tc.y * 60) + '%, rgba(255,255,255,.26), rgba(255,255,255,0) 56%)',
@@ -1350,13 +1350,13 @@ class Component extends DCLogic {
           transition: (s.vDragging || s.vCopy) ? 'none' : this.tTrans(s.th),
         };
       })(),
-      homeImgStyle: {
+      homeImgStyle: chosen.layers.custom ? {
         position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.layers.bg + '")', backgroundSize: 'cover', backgroundPosition: 'center',
         transform: 'translate(' + (-s.th.x * 3) + 'px,' + (-s.th.y * 2.5) + 'px) scale(' + this.pz(s.th) + ')',
         transition: this.tTrans(s.th),
-      },
-      homeAnStyle: this.animalLayer(chosen, s.th),
-      homeTxStyle: this.textLayer(chosen, s.th),
+      } : { position: 'absolute', inset: 0, width: '100%', height: '100%', backgroundImage: 'url("' + chosen.img + '")', backgroundSize: '100% 100%', backgroundPosition: 'center' },
+      homeAnStyle: chosen.layers.custom ? this.animalLayer(chosen, s.th) : { display: 'none' },
+      homeTxStyle: chosen.layers.custom ? this.textLayer(chosen, s.th) : { display: 'none' },
       homeShine: {
         position: 'absolute', inset: 0, pointerEvents: 'none',
         background: 'radial-gradient(circle at ' + (50 + s.th.x * 70) + '% ' + (42 + s.th.y * 60) + '%, rgba(255,255,255,.24), rgba(255,255,255,0) 56%)',
@@ -1384,7 +1384,7 @@ class Component extends DCLogic {
           : 'translateY(' + s.vdy + 'px) scale(' + (1 - Math.min(s.vdy / 260, 1) * 0.2) + ')';
         return {
           position: 'absolute', left: vc.x, top: vc.y, width: 250, height: 408, borderRadius: 18,
-          backgroundImage: 'url("' + chosen.img + '")', backgroundSize: '107% 107%', backgroundPosition: 'center',
+          backgroundImage: 'url("' + chosen.img + '")', backgroundSize: chosen.layers.custom ? '107% 107%' : '100% 100%', backgroundPosition: 'center',
           overflow: 'hidden', boxShadow: '0 30px 56px -18px rgba(0,0,70,.5)',
           transform: tr,
           transition: s.vDragging ? 'none' : s.vAnim === 'in' ? 'transform .58s cubic-bezier(.5,.05,.6,.9)' : s.vAnim === 'out' ? 'transform .68s cubic-bezier(.4,0,.2,1)' : s.vAnim === 'back' ? 'transform .5s cubic-bezier(.22,1,.36,1)' : 'none',
