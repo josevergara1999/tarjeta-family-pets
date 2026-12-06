@@ -1001,7 +1001,7 @@ class Component extends DCLogic {
     if (!this._demo) try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'), c = window.FP.cred();
       // Solo cuenta como registrada si el servidor le dio su tarjeta (codigo + clave).
-      if (s && s.done && c) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, this.req()), meta: c.meta || 8, code: this.fmtCode(c.codigo6) });
+      if (s && s.done && c) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, c.meta || 8), meta: c.meta || 8, code: this.fmtCode(c.codigo6) });
     } catch (e) {}
     this.refresh();
     this._vis = () => { if (!document.hidden) this.refresh(); };
