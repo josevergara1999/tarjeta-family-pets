@@ -783,7 +783,7 @@ class Component extends DCLogic {
     const an = reduce
       ? el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })
       : el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-' + up + 'px)', opacity: 1 }],
-          { duration: 900, delay: 350, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
+          { duration: 650, delay: 0, easing: 'cubic-bezier(.35,0,.55,1)', fill: 'forwards' });
     an.onfinish = an.oncancel = () => el.remove();
     setTimeout(() => el.remove(), 2200);
   }
