@@ -48,6 +48,14 @@
     return api('/elegir', { codigo: c.codigo, clave: c.clave, tarjeta: tarjeta }).catch(function () {});
   }
 
+  function conCred(path, extra) {
+    var c = cred(); if (!c) return Promise.reject(new Error('sin tarjeta'));
+    return api(path, Object.assign({ codigo: c.codigo, clave: c.clave }, extra || {}));
+  }
+  function perfil() { return conCred('/perfil'); }
+  function perfilCorreo(email) { return conCred('/perfil/correo', { email: email }); }
+  function historial() { return conCred('/historial'); }
+
   // QR que cambia solo: FP1.<codigo>.<ventana>.<firma>. La clave nunca viaja; el servidor
   // recalcula la firma con la que tiene guardada. Una foto del QR deja de servir en unos minutos.
   function ventana() { var c = cred(); return Math.floor(Date.now() / 1000 / ((c && c.qrSeg) || 120)); }
@@ -75,5 +83,5 @@
     return cv;
   }
 
-  window.FP = { slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
+  window.FP = { slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, perfil: perfil, perfilCorreo: perfilCorreo, historial: historial, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
 })();

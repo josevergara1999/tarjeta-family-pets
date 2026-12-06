@@ -3,10 +3,10 @@
 // El sello lo escribe build.mjs con la huella del index.html: cada cambio real
 // estrena cache y borra la anterior. Cuando era un numero a mano, se olvidaba —
 // y una version vieja servida desde la cache parece que el cambio no se subio.
-var VERSION = 'fp-v59';
+var VERSION = 'fp-v60';
 
 var EXTRAS = [
-  './fp-server.js', './qrcode.js', './alta/alta.css', './alta/alta.js', './perro/perro.js',
+  './fp-server.js', './qrcode.js', './alta/alta.css', './alta/alta.js', './perro/perro.js', './perfil/perfil.js',
   './assets/fp-logo.png', './assets/fp-mark-n.png', './assets/fp-mark-w.png', './assets/qr-fp.png',
   './assets/stamp-c1.png', './assets/stamp-c2.png', './assets/stamp-c3.png',
   './assets/stamp-c4.png', './assets/stamp-c5.png', './assets/stamp-c6.png',

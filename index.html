@@ -14,6 +14,7 @@
 <title>Tarjeta Family Pet's</title>
 <link rel="stylesheet" href="./alta/alta.css">
 <script src="./perro/perro.js"></script>
+<script src="./perfil/perfil.js"></script>
 <script src="./qrcode.js"></script>
 <script src="./fp-server.js"></script>
 <script src="./push.js"></script>
@@ -358,6 +359,7 @@ input[type="date"]{color-scheme:light}
       <span style="font-size:12.5px;font-weight:500;letter-spacing:2.4px;color:#14145e">CLUB FAMILY PET’S</span>
       <span style="font-size:11px;font-weight:300;color:#6a6fa8">{{ memberLine }}</span>
     </div>
+    <button type="button" data-fp-perfil="1" aria-label="Mi perfil" style="margin-left:auto;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(0,0,139,.25);background:rgba(0,0,139,.08);color:#00008b;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative;z-index:5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button>
   </div>
   <div ref="{{ cardWrapRef }}" style="perspective:1500px;width:250px;height:408px;margin-top:16px;cursor:pointer;animation:hm-rise .7s .1s both;touch-action:none;position:relative;z-index:1" onClick="{{ flip }}" onPointerDown="{{ visitDown }}" onPointerMove="{{ homeMove }}" onPointerLeave="{{ homeLeave }}">
     <div style="{{ homeTiltStyle }}">
@@ -420,9 +422,10 @@ input[type="date"]{color-scheme:light}
     <sc-if value="{{ qr }}" hint-placeholder-val="{{ false }}"><span onClick="{{ qrClose }}" style="font-size:11.5px;color:#00008b;text-decoration:underline;cursor:pointer">Cancelar código</span></sc-if>
     <sc-if value="{{ demoOn }}" hint-placeholder-val="{{ false }}"><span onClick="{{ reset }}" style="font-size:10.5px;color:rgba(0,0,139,.5);text-decoration:underline;cursor:pointer">Reiniciar demo</span></sc-if>
   </div>
-  <div style="position:absolute;left:0;right:0;bottom:0;height:112px;background:linear-gradient(180deg,#000070,#00004f);display:flex;flex-direction:column;align-items:center;padding-top:30px;box-sizing:border-box;z-index:140">
+  <div data-fp-dock="1" style="position:absolute;left:0;right:0;bottom:0;height:112px;background:linear-gradient(180deg,#000070,#00004f);display:flex;flex-direction:column;align-items:center;padding-top:30px;box-sizing:border-box;z-index:140;touch-action:none">
     <div style="position:absolute;left:0;bottom:0;top:-30px;width:calc(50% - 96px);background:linear-gradient(180deg,#000070,#000070 40px,transparent 80px);border-radius:30px 0 0 0;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 30px,100% 100%,0 100%)"></div>
     <div style="position:absolute;right:0;bottom:0;top:-30px;width:calc(50% - 96px);background:linear-gradient(180deg,#000070,#000070 40px,transparent 80px);border-radius:0 30px 0 0;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%,0 30px)"></div>
+    <div style="position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);width:38px;height:4px;border-radius:2px;background:rgba(244,244,255,.4);pointer-events:none"></div>
     <div style="{{ vSlotStyle }}"></div>
     <div style="font:600 13px/1.2 Outfit,sans-serif;letter-spacing:.02em;color:#f4f4ff;text-align:center;padding:0 24px">{{ vDockLabel }}</div>
     <div style="margin-top:8px;font:500 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(244,244,255,.5)">LECTOR · CLUB FAMILY PET’S</div>
@@ -757,7 +760,7 @@ class Component extends DCLogic {
     setTimeout(start, 5000);
   }
   // Pata de carga: esqueleto con brillo que se ve mientras la tarjeta prepara sus imágenes.
-  // Al entrar la tarjeta, la empuja hacia arriba y desaparece.
+  // Al entrar la tarjeta, se desvanece.
   nfcPaw(show) {
     let el = document.getElementById('fpaw');
     if (!show) { if (el) el.remove(); return; }
@@ -779,11 +782,8 @@ class Component extends DCLogic {
   nfcPawOut(reduce) {
     const el = document.getElementById('fpaw'); if (!el) return;
     if (!el.animate) { el.remove(); return; }
-    const up = Math.round(el.getBoundingClientRect().bottom + 40);
-    const an = reduce
-      ? el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })
-      : el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-' + up + 'px)', opacity: 1 }],
-          { duration: 650, delay: 0, easing: 'cubic-bezier(.35,0,.55,1)', fill: 'forwards' });
+    // Solo se desvanece, sin moverse.
+    const an = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 200 : 260, easing: 'ease-out', fill: 'forwards' });
     an.onfinish = an.oncancel = () => el.remove();
     setTimeout(() => el.remove(), 2200);
   }
