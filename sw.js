@@ -1,9 +1,9 @@
-/* Service worker: abre sin señal y permite instalar la app (copiado del de Huemul). */
+﻿/* Service worker: abre sin seÃ±al y permite instalar la app (copiado del de Huemul). */
 
 // El sello lo escribe build.mjs con la huella del index.html: cada cambio real
-// estrena cache y borra la anterior. Cuando era un numero a mano, se olvidaba —
+// estrena cache y borra la anterior. Cuando era un numero a mano, se olvidaba â€”
 // y una version vieja servida desde la cache parece que el cambio no se subio.
-var VERSION = 'fp-v52';
+var VERSION = 'fp-v53';
 
 var EXTRAS = [
   './fp-server.js', './qrcode.js', './alta/alta.css', './alta/alta.js', './perro/perro.js',
@@ -31,7 +31,7 @@ self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(VERSION)
       .then(function (c) {
-        // Los imprescindibles deben bajar todos; los extras se guardan sin romper la instalación si uno falla.
+        // Los imprescindibles deben bajar todos; los extras se guardan sin romper la instalaciÃ³n si uno falla.
         return c.addAll(GUARDAR).then(function () {
           return Promise.all(EXTRAS.map(function (u) { return c.add(u).catch(function () {}); }));
         });
@@ -61,9 +61,9 @@ self.addEventListener('fetch', function (e) {
 
   // Al abrir la tarjeta se pregunta a la red PRIMERO, pero sin dejar a nadie
   // esperando: si en 3,5 segundos no contesta, entra lo guardado. Asi el que
-  // tiene señal ve siempre lo ultimo, y el que no tiene abre igual.
+  // tiene seÃ±al ve siempre lo ultimo, y el que no tiene abre igual.
   //
-  // Al reves —lo guardado primero— la persona se queda con una version vieja
+  // Al reves â€”lo guardado primeroâ€” la persona se queda con una version vieja
   // hasta la proxima vez que abra, y en pleno meson eso no se entiende.
   // Solo la pagina principal se guarda como "la app". Politica de privacidad, /caja/, /admin/ y
   // demas paginas pasan directo a la red: si se guardaran, la app sin conexion abriria esa pagina.
@@ -104,7 +104,7 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(
     caches.match(req).then(function (hit) {
       if (hit) {
-        // Se sirve lo guardado y se busca lo nuevo por detrás, sin hacer esperar.
+        // Se sirve lo guardado y se busca lo nuevo por detrÃ¡s, sin hacer esperar.
         fetch(new Request(req.url, { cache: 'no-cache' })).then(function (res) {
           if (res && res.ok) caches.open(VERSION).then(function (c) { c.put(req, res); });
         }).catch(function () {});
@@ -121,7 +121,7 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-// ── Avisos (notificaciones push) ────────────────────────────────────────────
+// â”€â”€ Avisos (notificaciones push) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Family Pet\'s', body: e.data ? e.data.text() : '' }; }

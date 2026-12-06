@@ -691,7 +691,7 @@ class Component extends DCLogic {
       const s = this.state, meta = Math.min(8, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
       const up = { meta, code: this.fmtCode(e.socio.codigo6), welcome: (e.cupon && e.cupon.estado === 'activo') ? (e.cupon.descripcion || '') : '', sorteoTxt: e.sorteoTexto || '' };
       up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ' · en caja, muestra este código'
-        : (e.sorteo ? '🎟️ Participas en el sorteo mensual de una giftcard' : '');
+        : (this.canjeHoy() ? '✔ Ya canjeaste tu descuento de bienvenida' : '');
       const subio = n > s.stamps;
       if (n !== s.stamps) { up.stamps = n; up.justStamped = subio ? n - 1 : -1; this._rewardOff = false; }
       const premio = !!e.puedeCanjear && !this._rewardOff;
@@ -890,10 +890,14 @@ class Component extends DCLogic {
     const h = Math.floor(m / 60), r = m % 60;
     return h + ' h' + (r ? ' y ' + r + ' min' : '');
   }
+  // Fecha local (día) del canje del descuento de bienvenida, para mostrar el aviso solo ese día.
+  hoyStr() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  marcarCanje() { try { localStorage.setItem('fp_canje_dia', this.hoyStr()); } catch (_) {} }
+  canjeHoy() { try { return localStorage.getItem('fp_canje_dia') === this.hoyStr(); } catch (_) { return false; } }
   // El servidor respondió bien pero no sumó (respuesta de fp_sellar con ok:false).
   nfcMotivo(r) {
     if (r.cupon && r.cupon.ok) {
-      this.setState({ welcome: '', perk: '' }); if (!this._demo) this.refresh();
+      this.marcarCanje(); this.setState({ welcome: '', perk: this.canjeHoy() ? '✔ Ya canjeaste tu descuento de bienvenida' : '' }); if (!this._demo) this.refresh();
       this.nfcView({ ic: 'card', t: 'Descuento aplicado', d: 'Muéstrale esta pantalla al cajero. El sello no se sumó ahora, pero tu descuento ya quedó usado.' }); return;
     }
     if (r.motivo === 'muy_pronto') this.nfcView({ ic: 'clock', t: 'Todavía no se puede', d: 'Ya sumaste un sello hace poco. Puedes sumar otro en ' + (r.faltan_min ? this.nfcEspera(r.faltan_min) : 'unas horas') + '.' });
@@ -938,7 +942,7 @@ class Component extends DCLogic {
       setTimeout(() => {
         const listo = !!r.listo || saldo >= meta;
         const desc = !!(r.cupon && r.cupon.ok);
-        if (desc) this.setState({ welcome: '', perk: '' });
+        if (desc) { this.marcarCanje(); this.setState({ welcome: '', perk: '✔ Ya canjeaste tu descuento de bienvenida' }); }
         if (window.FX) {
           if (desc) FX.ok('Descuento aplicado', (r.cupon.descripcion || 'Muéstrale esta pantalla al cajero') + (subio ? ' · ' + saldo + ' de ' + meta + ' sellos' : ''), { big: true });
           else if (listo) FX.ok('¡Completaste tu colección!', 'Pide tu premio en caja', { big: true });
