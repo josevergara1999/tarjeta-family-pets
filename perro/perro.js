@@ -157,8 +157,8 @@
     var btn = document.createElement('button'); btn.id = 'fp-pp-btn'; btn.textContent = '🐾 Pon a tu mascota';
     var ov = document.createElement('div'); ov.id = 'fp-pp';
     ov.innerHTML =
-      '<div class="box"><h2>Pon a tu perro en la tarjeta</h2>' +
-      '<p>Elige una foto de tu perro (mejor de cuerpo entero y con buena luz). Se pone en la tarjeta que tienes elegida.</p>' +
+      '<div class="box"><h2>Pon a tu mascota en la tarjeta</h2>' +
+      '<p>Elige una foto de tu mascota (mejor de cuerpo entero y con buena luz). Se pone en la tarjeta que tienes elegida.</p>' +
       '<input id="fp-file" type="file" accept="image/*" style="display:none">' +
       '<div class="est" id="fp-est"></div>' +
       '<div class="tira" id="fp-tira"></div>' +
@@ -235,6 +235,9 @@
       }
     }
     btn.onclick = abrir;
+    // Desde el perfil: abre la ventana y la galería en el mismo toque.
+    // El click del selector debe ir sin esperas o el navegador lo bloquea.
+    window.fpElegirFoto = function () { abrir(); $('fp-file').click(); };
     $('fp-cerrar').onclick = function () { ov.classList.remove('on'); };
     $('fp-elegir').onclick = function () { $('fp-file').click(); };
     $('fp-mas').onclick = function () { if (estado.zoom) estado.zoom(1.15); };
@@ -265,7 +268,7 @@
         return cargarImg(URL.createObjectURL(blob));
       }).then(function (im) {
         var cut = recortar(im);
-        if (!cut) throw new Error('No encontré al perro en la foto.');
+        if (!cut) throw new Error('No encontré a tu mascota en la foto.');
         estado.cut = cut; estado.sc = {}; estado.off = {}; estado.cv = null; estado.n = actual();
         $('fp-ctl').style.display = 'block';
         return (fondos ? Promise.resolve() : new Promise(function (r) { setTimeout(r, 800); })).then(function () {

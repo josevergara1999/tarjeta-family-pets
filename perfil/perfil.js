@@ -274,8 +274,8 @@
         .then(function () { gua.textContent = 'Guardar correo'; if (mail.value.trim().toLowerCase() === orig) gua.disabled = true; });
     };
     b.querySelector('#fpp-foto').onclick = function () {
+      if (window.fpElegirFoto) window.fpElegirFoto();
       perf.cerrar();
-      var bt = document.getElementById('fp-pp-btn'); if (bt) setTimeout(function () { bt.click(); }, 260);
     };
   }
   function perfilCargar() {
