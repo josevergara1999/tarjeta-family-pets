@@ -42,37 +42,62 @@
     '.fpp-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -20px 0;padding:2px 20px 6px;scrollbar-width:none}' +
     '.fpp-car::-webkit-scrollbar{display:none}' +
     '.fpp-st{flex:none;width:200px;scroll-snap-align:center;background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(8,14,90,.06)}' +
-    '.fpp-st .ic{width:48px;height:48px;border-radius:14px;background:rgba(0,0,139,.08);color:#00008b;display:flex;align-items:center;justify-content:center;margin-bottom:10px}' +
+    '.fpp-st .ic{width:100%;height:108px;border-radius:14px;background:#eff0fb;color:#00008b;display:flex;align-items:center;justify-content:center;margin-bottom:12px}.fpp-st .ic svg{display:block}' +
     '.fpp-st .n{font-size:10.5px;letter-spacing:2px;color:#6a6fa8}.fpp-st b{display:block;font-weight:600;font-size:15px;margin:2px 0 4px}.fpp-st p{margin:0;font-size:12.5px;line-height:1.45;color:#565b8c}' +
-    '.fpp-dots{display:flex;gap:6px;justify-content:center;margin-top:6px}.fpp-dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,139,.2);transition:all .2s}.fpp-dots i.on{background:#00008b;width:16px;border-radius:3px}' +
-    '.fpp-vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}' +
-    '.fpp-vs div{border-radius:14px;padding:12px;font-size:12px;line-height:1.45}' +
-    '.fpp-vs .ok{background:rgba(47,143,107,.1);color:#1f6b4d}.fpp-vs .no{background:rgba(201,72,91,.1);color:#9a3447}' +
-    '.fpp-vs b{display:block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:4px}';
+    '.fpp-dots{display:flex;gap:6px;justify-content:center;margin-top:6px}.fpp-dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,139,.2);transition:all .2s}.fpp-dots i.on{background:#00008b;width:16px;border-radius:3px}';
 
   // El botón flotante «Pon a tu mascota» se oculta desde la carga: ahora se entra por el perfil.
   (function () { var s = document.createElement('style'); s.textContent = '#fp-pp-btn{display:none!important}'; document.head.appendChild(s); })();
 
   var SVG = function (p) { return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+  // Ilustraciones del tutorial «Personaliza tu tarjeta digital» (lienzo 96x64, sin ids).
+  var ILU = function (p) { return '<svg width="144" height="96" viewBox="0 0 96 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var PERRO_CARA = '<ellipse cx="0" cy="22" rx="11.500" ry="10.500" fill="#fff" stroke="#00008b" stroke-width="2.200"/><ellipse cx="0" cy="27.200" rx="5.400" ry="3.900" fill="#d9defb"/>' +
+    '<path d="M-6 12.300c-5-1.800-10 .7-11 6-.8 4.500.3 9.800 3 10.700 2.800.9 4.300-2.300 4.500-6 .2-4 1.500-7.500 3.500-10.700z" fill="#00008b"/><path d="M6 12.300c5-1.800 10 .7 11 6 .8 4.500-.3 9.800-3 10.700-2.800.9-4.300-2.300-4.500-6-.2-4-1.500-7.500-3.500-10.700z" fill="#00008b"/>' +
+    '<circle cx="-4.700" cy="21" r="1.500" fill="#00008b"/><circle cx="4.700" cy="21" r="1.500" fill="#00008b"/><ellipse cx="0" cy="25.400" rx="2.400" ry="1.700" fill="#00008b"/>' +
+    '<path d="M0 27v1.400M-2.500 28.200c.8 1.100 1.900 1.100 2.500.2.600.9 1.700.9 2.500-.2" stroke="#00008b" stroke-width="1.300"/>';
+  var PERRO = '<g transform="translate(48 0)"><path d="M10 50.500c6.500.5 9-4 7.500-9" stroke="#00008b" stroke-width="3.200"/>' +
+    '<path d="M-8 30C-12.500 38-13.500 49-11 54.500H11C13.500 49 12.500 38 8 30z" fill="#fff" stroke="#00008b" stroke-width="2.200"/><ellipse cx="0" cy="40" rx="4.600" ry="5.600" fill="#d9defb"/>' +
+    '<path d="M-2.500 47v6M2.500 47v6" stroke="#00008b" stroke-width="2"/><ellipse cx="-6.500" cy="54.500" rx="4.600" ry="2.800" fill="#fff" stroke="#00008b" stroke-width="2.200"/><ellipse cx="6.500" cy="54.500" rx="4.600" ry="2.800" fill="#fff" stroke="#00008b" stroke-width="2.200"/>' +
+    PERRO_CARA + '</g>';
+  var GATO = '<g transform="translate(48 1)"><path d="M8.500 50.500c7 1 10.500-3 8.500-8" stroke="#00008b" stroke-width="3.200"/>' +
+    '<path d="M-7 31C-10.500 38-11.500 47-9.500 52.500H9.500C11.500 47 10.500 38 7 31z" fill="#fff" stroke="#00008b" stroke-width="2.200"/>' +
+    '<path d="M-1.500 46v5M1.500 46v5" stroke="#00008b" stroke-width="2"/><ellipse cx="-5" cy="52.500" rx="4" ry="2.500" fill="#fff" stroke="#00008b" stroke-width="2.200"/><ellipse cx="5" cy="52.500" rx="4" ry="2.500" fill="#fff" stroke="#00008b" stroke-width="2.200"/>' +
+    '<path d="M-10.500 21l-.5-11.500 9 5z" fill="#8d98ee" stroke="#00008b" stroke-width="2.200"/><path d="M10.500 21l.5-11.500-9 5z" fill="#8d98ee" stroke="#00008b" stroke-width="2.200"/>' +
+    '<ellipse cx="0" cy="23" rx="11.500" ry="9.800" fill="#fff" stroke="#00008b" stroke-width="2.200"/><path d="M0 14.800v3M-3.200 15.400v2.200M3.200 15.400v2.200" stroke="#8d98ee" stroke-width="1.600"/>' +
+    '<circle cx="-4.700" cy="22.500" r="1.500" fill="#00008b"/><circle cx="4.700" cy="22.500" r="1.500" fill="#00008b"/><path d="M-1.400 25.600h2.800L0 27.300z" fill="#00008b" stroke="#00008b" stroke-width=".8"/>' +
+    '<path d="M0 27.300c-.6 1.400-2 1.600-2.900.8M0 27.300c.6 1.400 2 1.600 2.900.8M-8.500 25.500l-6-1M-8.500 27.500l-6 1M8.500 25.500l6-1M8.500 27.500l6 1" stroke="#00008b" stroke-width="1.200"/></g>';
+  var BRILLO = 'M0-6.500C.7-2.200 2.200-.7 6.500 0 2.200.7.7 2.200 0 6.500-.7 2.200-2.200.7-6.500 0-2.200-.7-.7-2.200 0-6.500z';
+  var CUADROS = (function () { var d = '', r, c; for (r = 0; r < 6; r++) for (c = 0; c < 5; c++) if ((r + c) % 2 === 0) d += 'M' + (28 + c * 8) + ' ' + (8.500 + r * 8) + 'h8v8h-8z'; return d; })();
   var IC = {
     sello: SVG('<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'),
     canje: SVG('<path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 20V7"/><path d="M12 7H8a2.5 2.5 0 010-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 000-5c-3 0-4 5-4 5z"/>'),
     cupon: SVG('<path d="M3 9a2 2 0 002-2V6h14v1a2 2 0 002 2v6a2 2 0 00-2 2v1H5v-1a2 2 0 00-2-2z"/><path d="M9 9l6 6M9.5 9.5h.01M14.5 14.5h.01"/>'),
     alta: SVG('<path d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z"/>'),
     x: SVG('<path d="M6 6l12 12M18 6L6 18"/>'),
-    cuerpo: SVG('<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><circle cx="12" cy="9" r="2"/><path d="M9 18v-3.5a3 3 0 016 0V18"/>'),
-    luz: SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
-    fondo: SVG('<rect x="3" y="3" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2"/>'),
-    camara: SVG('<path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.5"/>'),
-    una: SVG('<circle cx="6.5" cy="10" r="1.7"/><circle cx="10.5" cy="6.5" r="1.7"/><circle cx="15.5" cy="6.5" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-1.5 3-4 3s-4-1-4-3z"/>')
+    perro: ILU('<ellipse cx="48" cy="57.500" rx="17" ry="2.600" fill="#d9defb"/>' + PERRO +
+      '<path d="M24 13V9a4 4 0 014-4h4M64 5h4a4 4 0 014 4v4M72 52v4a4 4 0 01-4 4h-4M32 60h-4a4 4 0 01-4-4v-4" stroke="#00008b" stroke-width="2.400"/>' +
+      '<circle cx="11" cy="15" r="4.200" fill="#8d98ee"/><path d="M11 6.200v2.200M11 21.600v2.200M2.200 15h2.200M17.600 15h2.200M4.800 8.800l1.500 1.500M15.700 19.700l1.500 1.500M4.800 21.200l1.500-1.500M15.700 10.300l1.500-1.500" stroke="#8d98ee" stroke-width="2"/>' +
+      '<path d="M85 13v40M81.500 16.500L85 13l3.500 3.500M81.500 49.500L85 53l3.500-3.500" stroke="#8d98ee" stroke-width="2"/>'),
+    una: ILU('<rect x="22" y="5" width="52" height="54" rx="8" fill="#fff" stroke="#00008b" stroke-width="2.200"/><circle cx="48" cy="33" r="20" fill="#d9defb"/>' + GATO +
+      '<circle cx="77" cy="13" r="9.500" fill="#fff" stroke="#00008b" stroke-width="2.200"/><circle cx="77" cy="10" r="2.500" fill="#8d98ee"/><path d="M72.300 18.200a4.700 4.700 0 019.400 0z" fill="#8d98ee"/><path d="M70.600 19.400l12.800-12.800" stroke="#00008b" stroke-width="2.200"/>' +
+      '<path transform="translate(11 44)" d="M0 5C-5.500 1.200-6-3.600-3-4.500-1.500-4.900-.4-4 0-2.900.4-4 1.500-4.900 3-4.500 6-3.600 5.500 1.200 0 5z" fill="#8d98ee"/>'),
+    elegir: ILU('<rect x="17" y="11" width="40" height="42" rx="7" fill="#d9defb" stroke="#00008b" stroke-width="2.200" transform="rotate(-10 37 32)"/>' +
+      '<rect x="29" y="6" width="42" height="48" rx="7" fill="#fff" stroke="#00008b" stroke-width="2.200"/><rect x="34" y="11" width="32" height="30" rx="4" fill="#d9defb"/>' +
+      '<g transform="translate(50 9.500) scale(.78)">' + PERRO_CARA + '</g><path d="M39 47.500h14" stroke="#8d98ee" stroke-width="2.600"/>' +
+      '<path d="M70 30.500v-3.500M64.200 32.800l-2.600-2.600M75.800 32.800l2.600-2.600" stroke="#8d98ee" stroke-width="2.200"/>' +
+      '<path transform="translate(67 35)" d="M0 3a3 3 0 016 0v9.500l7.200 1.700a3.500 3.500 0 012.700 3.900l-.8 5.200a4 4 0 01-4 3.400H6.800a4 4 0 01-3.300-1.700l-5.600-8.200c-1-1.500.9-3.200 2.300-2L0 16.500z" fill="#fff" stroke="#00008b" stroke-width="2.200"/>'),
+    listo: ILU('<rect x="25" y="5" width="46" height="55" rx="8" fill="#fff"/><path d="' + CUADROS + '" fill="#d3d9fa"/>' +
+      '<rect x="25" y="5" width="46" height="55" rx="8" stroke="#8d98ee" stroke-width="2" stroke-dasharray="4 4.600"/>' + PERRO +
+      '<path transform="translate(12 17)" d="' + BRILLO + '" fill="#8d98ee"/><path transform="translate(84 27) scale(.62)" d="' + BRILLO + '" fill="#8d98ee"/><path transform="translate(15 46) scale(.5)" d="' + BRILLO + '" fill="#8d98ee"/>' +
+      '<circle cx="74" cy="52" r="9" fill="#00008b" stroke="#fff" stroke-width="2"/><path d="M69.800 52.200l3 3 5.600-6.200" stroke="#fff" stroke-width="2.400"/>')
   };
 
   var PASOS = [
-    { ic: 'cuerpo', t: 'Cuerpo entero', d: 'Que se vea de las orejas a las patas, sin cortar nada. Mejor si está sentado o de pie.' },
-    { ic: 'luz', t: 'Luz natural', d: 'Cerca de una ventana o a la sombra en la calle. Evita el flash y el contraluz.' },
-    { ic: 'fondo', t: 'Fondo simple', d: 'Un piso o muro liso que no sea del mismo color que su pelo. Así el recorte queda limpio.' },
-    { ic: 'camara', t: 'A su altura', d: 'Agáchate y toma la foto de frente, con el celular vertical y mirándolo a los ojos.' },
-    { ic: 'una', t: 'Solo tu mascota', d: 'Sin personas ni otros animales al lado, y sin filtros. Una foto nítida, sin movimiento.' }
+    { ic: 'perro', t: 'Cuerpo entero', d: 'De las orejas a las patas, con luz natural. Evita el flash y el contraluz.' },
+    { ic: 'una', t: 'Solo tu mascota', d: 'Sin personas ni otros animales, sin filtros y con un fondo simple.' },
+    { ic: 'elegir', t: 'Elige la foto', d: 'Toca el botón «Elegir foto de mi mascota» que está aquí abajo.' },
+    { ic: 'listo', t: 'Espera y listo', d: 'Quitamos el fondo solos. Ajusta el tamaño y toca «Usar en mis tarjetas».' }
   ];
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -218,10 +243,9 @@
       '<div class="fpp-l" style="margin-top:14px">Correo electrónico</div><input class="fpp-in" id="fpp-mail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@correo.com">' +
       '<div class="fpp-m" id="fpp-msg"></div>' +
       '<button type="button" class="fpp-b" id="fpp-gua" disabled>Guardar correo</button>' +
-      '<div class="fpp-h3">Foto de tu mascota</div>' +
-      '<div class="sub" style="margin:0">Con una buena foto, tu mascota queda perfecta en la tarjeta. Desliza para ver los consejos.</div>' +
+      '<div class="fpp-h3">Personaliza tu tarjeta digital</div>' +
+      '<div class="sub" style="margin:0">Aquí podrás reemplazar la mascota de la tarjeta por la tuya. A continuación te dejamos cómo hacerlo de la mejor forma.</div>' +
       '<div class="fpp-car" id="fpp-car"></div><div class="fpp-dots" id="fpp-dots"></div>' +
-      '<div class="fpp-vs"><div class="ok"><b>Sí</b>De frente, de cuerpo entero, con buena luz y fondo liso.</div><div class="no"><b>Evita</b>Fotos cortadas, de lejos, a contraluz o con filtros.</div></div>' +
       '<button type="button" class="fpp-b" id="fpp-foto">Elegir foto de mi mascota</button>';
     if (av) { var a = b.querySelector('.fpp-av'); a.style.backgroundImage = 'url(' + av + ')'; }
     var car = b.querySelector('#fpp-car'), dots = b.querySelector('#fpp-dots');
@@ -232,6 +256,7 @@
     });
     car.addEventListener('scroll', function () {
       var w = car.firstChild.getBoundingClientRect().width + 10, i = Math.min(PASOS.length - 1, Math.max(0, Math.round(car.scrollLeft / w)));
+      if (car.scrollLeft >= car.scrollWidth - car.clientWidth - 4) i = PASOS.length - 1;
       Array.prototype.forEach.call(dots.children, function (d, k) { d.className = k === i ? 'on' : ''; });
     });
     var mail = b.querySelector('#fpp-mail'), gua = b.querySelector('#fpp-gua'), msg = b.querySelector('#fpp-msg');
