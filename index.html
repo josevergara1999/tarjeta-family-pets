@@ -144,7 +144,7 @@ window.FX=FX})();
 </script>
 <script id="nfc-pre">
 /* Sello por NFC: la tarjeta del local abre la app con ?nfc=<codigo>. Se guarda en memoria y se limpia de la URL. */
-(function(){try{var u=new URL(location.href),c=u.searchParams.get("nfc");if(c==null)return;
+(function(){try{var u=new URL(location.href),c=u.searchParams.get("nfc");if(u.searchParams.get("demo")==="1")window.__fpDemo=true;if(c==null)return;
 if(c)window.__fpNfc={codigo:String(c).slice(0,80),demo:u.searchParams.get("demo")==="1"};
 u.searchParams.delete("nfc");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}})();
 </script>
@@ -184,6 +184,29 @@ u.searchParams.delete("nfc");history.replaceState(history.state,"",u.pathname+u.
 #fpnfc.rm .nfp{transform:none;opacity:0;transition:opacity .2s linear}
 #fpnfc.rm.on .nfp{opacity:1}
 @media (prefers-reduced-motion:reduce){#fpnfc .nfp{transform:none;opacity:0;transition:opacity .2s linear}#fpnfc.on .nfp{opacity:1}#fpnfc .nfo.no,#fpnfc.busy .nfo{animation:none}#fpnfc .nfo i,#fpnfc .nfk button{transition:none}}
+/* Espera de la tarjeta del local con la app abierta: ondas detrás de la tarjeta (#fpnwr) y textos + cancelar (#fpnw). */
+#fpnwr{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#fpnwr div{position:absolute;inset:0;transition:opacity .25s ease}
+#fpnwr.off div{opacity:0}
+#fpnwr i{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid rgba(0,0,139,.3);background:rgba(0,0,139,.04);opacity:0;will-change:transform,opacity;animation:nwring 2.7s cubic-bezier(.25,.6,.4,1) infinite}
+#fpnwr i:nth-child(2){animation-delay:.9s}
+#fpnwr i:nth-child(3){animation-delay:1.8s}
+@keyframes nwring{0%{transform:scale(.4);opacity:0}18%{opacity:1}100%{transform:scale(1);opacity:0}}
+#fpnwr.rm i{animation:none;opacity:.25}
+#fpnwr.rm i:nth-child(1){transform:scale(.62);opacity:.55}
+#fpnwr.rm i:nth-child(2){transform:scale(.8);opacity:.4}
+#fpnw{position:absolute;inset:0;z-index:150;font-family:Outfit,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent}
+#fpnw .nwb{position:absolute;left:0;right:0;bottom:0;padding:0 28px calc(26px + env(safe-area-inset-bottom,0px));text-align:center}
+#fpnw .nwt{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:21px;line-height:1.2;color:#14145e}
+#fpnw.e .nwt{color:#a93446}
+#fpnw .nwd{font-size:13.5px;font-weight:400;line-height:1.45;color:#565b8c;margin-top:3px;text-wrap:pretty}
+#fpnw .nwa{display:flex;gap:10px;justify-content:center;margin-top:14px}
+#fpnw .nwa button{height:44px;min-width:132px;padding:0 22px;border-radius:999px;border:1.5px solid rgba(0,0,139,.28);background:transparent;color:#00008b;font:600 13px/1 Outfit,sans-serif;letter-spacing:.04em;cursor:pointer;touch-action:manipulation}
+#fpnw .nwa button:active{background:rgba(0,0,139,.1)}
+#fpnw .nwa button.r{background:#00008b;border-color:#00008b;color:#f4f4ff}
+#fpnw .nwa button[hidden]{display:none}
+/* Pantallas bajas: el botón NFC ocupa el lugar de la ayuda para no chocar con el lector. */
+@media (max-height:735px){[data-fp-hint]:has(+ [data-fp-nfcbtn]){display:none}}
 </style>
 </head>
 <body>
@@ -353,7 +376,7 @@ input[type="date"]{color-scheme:light}
 
 <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
 <div data-screen-label="Mi tarjeta" ref="{{ homeRef }}" style="position:absolute;inset:0;animation:hm-fadeIn .45s both;display:flex;flex-direction:column;align-items:center;padding:64px 26px 150px;box-sizing:border-box">
-  <div style="display:flex;align-items:center;gap:12px;width:100%;animation:hm-fadeUp .5s both">
+  <div data-nw-fade="1" style="display:flex;align-items:center;gap:12px;width:100%;animation:hm-fadeUp .5s both">
     <img src="assets/fp-mark-n.png" alt="" style="width:40px;height:40px">
     <div style="display:flex;flex-direction:column;gap:1px">
       <span style="font-size:12.5px;font-weight:500;letter-spacing:2.4px;color:#14145e">CLUB FAMILY PET’S</span>
@@ -414,8 +437,9 @@ input[type="date"]{color-scheme:light}
     </div>
     </div>
   </div>
-  <div style="font-size:11px;font-weight:300;color:#6a6fa8;margin-top:14px;letter-spacing:.5px;animation:hm-fadeUp .6s .3s both">{{ flipHint }}</div>
-  <div style="margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:4px">
+  <div data-fp-hint="1" data-nw-fade="1" style="font-size:11px;font-weight:300;color:#6a6fa8;margin-top:14px;letter-spacing:.5px;animation:hm-fadeUp .6s .3s both">{{ flipHint }}</div>
+  <sc-if value="{{ nwBtnOn }}" hint-placeholder-val="{{ false }}"><button type="button" data-fp-nfcbtn="1" data-nw-fade="1" onClick="{{ nwTap }}" aria-label="Sumar mi sello con la tarjeta NFC del local" style="flex:none;margin-top:12px;height:42px;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid rgba(0,0,139,.25);background:rgba(0,0,139,.08);color:#00008b;font:600 13px/1 Outfit,sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:9px;cursor:pointer;position:relative;z-index:5;touch-action:manipulation;animation:hm-fadeUp .5s .35s both"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="11.5" height="12" rx="2.4"/><path d="M17 9.2a4.6 4.6 0 010 5.6"/><path d="M19.8 7a8 8 0 010 10"/></svg>Sello con NFC</button></sc-if>
+  <div data-nw-fade="1" style="margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:4px">
     <sc-if value="{{ demoScanOn }}" hint-placeholder-val="{{ false }}">
       <button onClick="{{ simulateScan }}" style="padding:12px 30px;border-radius:999px;border:1px solid rgba(36,112,208,.8);background:transparent;color:#00008b;font-family:Outfit,sans-serif;font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;cursor:pointer;animation:hm-fadeUp .4s both">Simular escáner</button>
     </sc-if>
@@ -489,10 +513,11 @@ class Component extends DCLogic {
   state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', pet: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '', nfcHide: !!window.__fpNfc, nfcInstant: false }, this.saved());
   saved() {
     // Demo del sello por NFC (?demo=1&nfc=demo): tarjeta de muestra, sin servidor y sin tocar la tarjeta real.
+    // Con ?demo=1 a secas pasa lo mismo, y aparece el botón «Sello con NFC» con una lectura simulada.
     const nf = window.__fpNfc;
-    if (nf && nf.demo) {
+    if ((nf && nf.demo) || window.__fpDemo) {
       this._demo = true;
-      if (nf.codigo === 'demo-reset') { try { localStorage.removeItem('fp_demo_nfc'); } catch (e) {} nf.codigo = 'demo'; }
+      if (nf && nf.codigo === 'demo-reset') { try { localStorage.removeItem('fp_demo_nfc'); } catch (e) {} nf.codigo = 'demo'; }
       let r = {};
       try { const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'); if (s && s.done) r = s; } catch (e) {}
       return { phase: 'home', sel: Math.min(r.sel == null ? 1 : r.sel, 3), name: r.name || 'Valentina Rojas', stamps: Math.min(this.demoData().stamps, 8), meta: 8 };
@@ -729,12 +754,15 @@ class Component extends DCLogic {
   nfcInit() {
     const q = window.__fpNfc; window.__fpNfc = null;
     if (!q || !q.codigo) { if (this.state.nfcHide) this.setState({ nfcHide: false }); return; }
-    const a = new Uint8Array(8); try { crypto.getRandomValues(a); } catch (e) {}
-    const hex = Array.prototype.map.call(a, b => ('0' + b.toString(16)).slice(-2)).join('');
-    // Una llave por acercada: reintentar la misma no suma dos veces.
-    this._nfc = { codigo: q.codigo, idem: 'nfc-' + Date.now().toString(36) + '-' + hex, late: false, homeAt: 0 };
+    this._nfc = this.nfcNew(q.codigo);
     this._nfcOn = true;
     this._nfcPoll = setInterval(() => this.nfcTryStart(), 100);
+  }
+  // Una llave por acercada: reintentar la misma no suma dos veces.
+  nfcNew(codigo) {
+    const a = new Uint8Array(8); try { crypto.getRandomValues(a); } catch (e) {}
+    const hex = Array.prototype.map.call(a, b => ('0' + b.toString(16)).slice(-2)).join('');
+    return { codigo, idem: 'nfc-' + Date.now().toString(36) + '-' + hex, late: false, homeAt: 0 };
   }
   // Espera a que la tarjeta esté a la vista: registro terminado, esqueleto fuera y sin pantallas de entrada encima.
   nfcTryStart() {
@@ -999,7 +1027,189 @@ class Component extends DCLogic {
     clearInterval(this._nfcPoll); this._nfcPoll = null;
     this._nfc = null; this._nfcOn = false; this.nfcPaw(false);
     if (this.state.nfcInstant || this.state.nfcHide) this.setState({ nfcInstant: false, nfcHide: false });
+    // Si partió desde el botón «Sello con NFC», la tarjeta agrandada vuelve a su lugar.
+    if (this._nw) { this._nfcOn = true; this.nwOut(); }
   }
+  // ── Tarjeta del local con la app ya abierta (botón «Sello con NFC», Web NFC) ──
+  // El lector baja, lo demás se desvanece, la tarjeta se agranda al centro y detrás quedan ondas
+  // esperando la tarjeta del local. Al leer una URL con ?nfc=<codigo> sigue el flujo de arriba
+  // (clave, sello) sin recargar y con la tarjeta ya agrandada. Solo se animan transform y opacity
+  // (WAAPI, sin tocar los estilos de la plantilla); al cancelar o terminar, todo vuelve a su lugar.
+  // Demo: ?demo=1 simula la lectura; ?demo=1&nw=denegado|apagado|otra|error simula cada falla.
+  nwCan() { return !!(this._demo || 'NDEFReader' in window); }
+  // ¿Hay tarjeta creada? Se consulta a lo más cada 2 s: el dibujo corre en cada cuadro con el giroscopio.
+  nwCard() {
+    const t = Date.now(), c = this._nwC;
+    if (c && t - c.t < 2000) return c.ok;
+    let ok = !!this._demo; if (!ok) { try { ok = !!(window.FP && window.FP.cred()); } catch (e) {} }
+    this._nwC = { t, ok }; return ok;
+  }
+  nwStart() {
+    const s = this.state, home = this.homeRef.current, wrap = this.cardWrapRef.current;
+    if (this._nw || this._nfcOn || this._vdrag || !home || !wrap || !wrap.animate) return;
+    if (s.phase !== 'home' || s.qr || s.reward || s.vPhase || s.vAnim || s.vCopy) return;
+    let reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    const w = this._nw = { reduce, ans: [], off: [], ac: null, hist: false, pend: false, err: false };
+    this._nfcOn = true;   // pausa giroscopio, inclinación, giro manual y arrastre
+    this.setState({ flipped: false, th: { x: 0, y: 0, on: false } });
+
+    // Destino: centrada entre el borde de arriba y el bloque de textos, sin pasarse del ancho.
+    const hr = home.getBoundingClientRect(), cr = wrap.getBoundingClientRect();
+    const W = hr.width, H = hr.height, top = 22, bot = 150;
+    const sc = reduce ? 1 : Math.max(.9, Math.min(1.3, (W - 60) / cr.width, (H - top - bot) / cr.height));
+    const dx = reduce ? 0 : hr.left + W / 2 - (cr.left + cr.width / 2);
+    const dy = reduce ? 0 : hr.top + top + (H - top - bot) / 2 - (cr.top + cr.height / 2);
+    const cx = cr.left + cr.width / 2 + dx - hr.left, cy = cr.top + cr.height / 2 + dy - hr.top;
+    const D = Math.round(Math.hypot(cr.width, cr.height) * sc + 56);
+
+    const rip = document.createElement('div'); rip.id = 'fpnwr'; rip.setAttribute('aria-hidden', 'true'); if (reduce) rip.className = 'rm';
+    const ring = '<i style="left:' + cx + 'px;top:' + cy + 'px;width:' + D + 'px;height:' + D + 'px;margin:' + (-D / 2) + 'px 0 0 ' + (-D / 2) + 'px"></i>';
+    rip.innerHTML = '<div>' + ring + ring + ring + '</div>';
+    const ui = document.createElement('div'); ui.id = 'fpnw'; ui.setAttribute('data-nfc-open', '1');
+    ui.innerHTML = '<div class="nwb"><div class="nwt" role="status" aria-live="polite"></div><div class="nwd"></div><div class="nwa"><button type="button" class="r" hidden>Reintentar</button><button type="button" class="c">Cancelar</button></div></div>';
+    home.appendChild(rip); home.appendChild(ui);
+    w.rip = rip; w.ui = ui;
+    ui.querySelector('.c').onclick = () => this.nwCancel();
+    ui.querySelector('.r').onclick = () => { this.nwMsg(); this.nwScan(); };   // mismo toque: vuelve a pedir el NFC
+    this.nwMsg();
+
+    const E = 'cubic-bezier(.22,1,.36,1)';
+    const an = (el, k0, k1, o) => {
+      if (!el || !el.animate) return;
+      try { w.ans.push({ el, k0, a: el.animate([k0, k1], Object.assign({ duration: reduce ? 200 : 620, easing: E, fill: 'both' }, o)) }); } catch (e) {}
+    };
+    const ver = { opacity: 1 }, nada = { opacity: 0 }, f = { duration: reduce ? 200 : 240, easing: 'ease' };
+    const dock = home.querySelector('[data-fp-dock]');
+    if (reduce) an(dock, ver, nada, f);
+    else {
+      an(wrap, { transform: 'translate3d(0,0,0) scale(1)' }, { transform: 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ')' });
+      an(dock, { transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,190px,0)' }, { duration: 520, easing: 'cubic-bezier(.5,0,.3,1)' });
+    }
+    an(dock && dock.nextElementSibling, ver, nada, f);   // brillo de la boca del lector
+    home.querySelectorAll('[data-nw-fade]').forEach(el => an(el, ver, nada, f));
+    const pp = document.getElementById('fp-pp-btn');
+    if (pp) { an(pp, ver, nada, f); pp.style.pointerEvents = 'none'; w.pp = pp; }
+    an(rip, nada, ver, { duration: 320, delay: reduce ? 0 : 260, easing: 'ease' });
+    if (reduce) an(ui.firstChild, nada, ver, f);
+    else an(ui.firstChild, { opacity: 0, transform: 'translate3d(0,10px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }, { duration: 360, delay: 300 });
+
+    // Atrás de Android, Escape y página oculta: cancelan.
+    try { history.pushState(Object.assign({}, history.state, { fpNw: 1 }), ''); w.hist = true; } catch (e) {}
+    w.pop = () => { w.hist = false; const n = this._nfc; if (!n) this.nwCancel(); else if (!n.stamping) this.nfcClose(); };
+    w.vis = () => { if (document.hidden && !this._nfc && !w.pend) this.nwCancel(); };
+    w.key = ev => { if (ev.key === 'Escape' && !this._nfc) this.nwCancel(); };
+    window.addEventListener('popstate', w.pop); document.addEventListener('visibilitychange', w.vis); document.addEventListener('keydown', w.key);
+    try { ui.querySelector('.c').focus({ preventScroll: true }); } catch (e) {}
+    this.nwScan();   // dentro del mismo toque: el permiso de NFC exige un gesto del usuario
+  }
+  // Textos de la espera. modo: '' esperando · 'aviso' (sigue leyendo) · 'error' (deja reintentar) · 'fin' (solo cerrar).
+  nwMsg(t, d, modo) {
+    const w = this._nw; if (!w || !w.ui) return;
+    const q = c => w.ui.querySelector(c), fijo = modo === 'error' || modo === 'fin';
+    q('.nwt').textContent = t || 'Acerca la tarjeta del local';
+    q('.nwd').textContent = d || 'Apoya la parte de atrás de tu celular sobre la tarjeta.';
+    w.ui.classList.toggle('e', !!modo);
+    q('.r').hidden = modo !== 'error';
+    q('.c').textContent = fijo ? 'Cerrar' : 'Cancelar';
+    w.rip.classList.toggle('off', fijo);
+  }
+  nwScan() {
+    const w = this._nw; if (!w || w.out || this._nfc) return;
+    this.nwStop(); w.err = false;
+    if (this._demo) {
+      let caso = ''; try { caso = new URL(location.href).searchParams.get('nw') || ''; } catch (e) {}
+      w.dt = setTimeout(() => {
+        if (this._nw !== w || w.out) return;
+        if (caso === 'denegado') this.nwFail({ name: 'NotAllowedError' });
+        else if (caso === 'apagado') this.nwFail({ name: 'NotReadableError' });
+        else if (caso === 'otra' || caso === 'error') this.nwBad(caso);
+        else this.nwRead('demo');
+      }, 2600);
+      return;
+    }
+    let rd, ac;
+    try { rd = new NDEFReader(); ac = new AbortController(); } catch (e) { this.nwFail(e || {}); return; }
+    w.ac = ac; w.pend = true;
+    const vivo = () => this._nw === w && w.ac === ac;
+    rd.onreading = ev => { if (!vivo()) return; const c = this.nwCode(ev && ev.message); if (c) this.nwRead(c); else this.nwBad('otra'); };
+    rd.onreadingerror = () => { if (vivo()) this.nwBad('error'); };
+    let p; try { p = rd.scan({ signal: ac.signal }); } catch (e) { p = Promise.reject(e); }
+    p.then(() => { if (w.ac === ac) w.pend = false; }, e => { if (!vivo()) return; w.pend = false; w.ac = null; this.nwFail(e || {}); });
+  }
+  nwStop() {
+    const w = this._nw; if (!w) return;
+    clearTimeout(w.dt); clearTimeout(w.bt); w.pend = false;
+    if (w.ac) { const ac = w.ac; w.ac = null; try { ac.abort(); } catch (e) {} }
+  }
+  // Código del local dentro del mensaje NDEF: un registro URL (o texto con la URL) que traiga ?nfc=<codigo>.
+  nwCode(msg) {
+    let dec = null; try { dec = new TextDecoder(); } catch (e) {}
+    const leer = recs => {
+      for (const r of Array.from(recs || [])) {
+        try {
+          const t = r.recordType;
+          if (t === 'smart-poster' && r.toRecords) { const c = leer(r.toRecords()); if (c) return c; }
+          if (t !== 'url' && t !== 'absolute-url' && t !== 'text') continue;
+          const c = new URL((dec && r.data ? dec.decode(r.data) : '').trim()).searchParams.get('nfc');
+          if (c) return String(c).slice(0, 80);
+        } catch (e) {}
+      }
+      return '';
+    };
+    return leer(msg && msg.records);
+  }
+  // Tarjeta leída y con código: se corta el escaneo, se van las ondas y sube la hoja de la clave.
+  nwRead(codigo) {
+    const w = this._nw; if (!w || w.out || this._nfc) return;
+    this.nwStop();
+    if (window.FX) FX.scan();
+    [w.rip, w.ui.firstChild].forEach(el => { try { w.off.push(el.animate([{ opacity: 0 }], { duration: 200, easing: 'ease', fill: 'forwards' })); } catch (e) {} });
+    const n = this._nfc = this.nfcNew(codigo); n.reduce = w.reduce;
+    this._nfcOn = true;
+    setTimeout(() => { if (this._nfc === n) this.nfcSheet(); }, w.reduce ? 0 : 220);
+  }
+  // Se leyó algo que no sirve (otra tarjeta, o lectura fallida): se avisa y se sigue esperando.
+  nwBad(k) {
+    const w = this._nw; if (!w || w.out || w.err || this._nfc) return;
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+    if (k === 'otra') this.nwMsg('Esa tarjeta no es del local', 'Acerca la tarjeta de Family Pet’s que tiene el cajero.', 'aviso');
+    else this.nwMsg('No pudimos leer la tarjeta', 'Acércala de nuevo y deja el celular quieto un momento.', 'aviso');
+    clearTimeout(w.bt); w.bt = setTimeout(() => { if (this._nw === w && !w.out && !w.err && !this._nfc) this.nwMsg(); }, 4200);
+  }
+  // El teléfono no dejó escanear: permiso denegado, NFC apagado o sin NFC.
+  nwFail(e) {
+    const w = this._nw; if (!w || w.out || this._nfc) return;
+    this.nwStop(); w.err = true;
+    const nm = e && e.name;
+    try { if (navigator.vibrate) navigator.vibrate([160, 70, 120]); } catch (x) {}
+    if (nm === 'NotAllowedError') this.nwMsg('Falta el permiso de NFC', 'Permite el NFC para este sitio en tu navegador y prueba otra vez.', 'error');
+    else if (nm === 'NotReadableError') this.nwMsg('El NFC está apagado', 'Actívalo en los ajustes de tu celular y prueba otra vez.', 'error');
+    else if (nm === 'NotSupportedError') this.nwMsg('Este celular no tiene NFC', 'Pide tu sello en caja con tu código de visita.', 'fin');
+    else this.nwMsg('No pudimos usar el NFC', 'Prueba otra vez en un momento.', 'error');
+  }
+  nwCancel() { if (this._nw && !this._nfc) this.nwOut(); }
+  // Salida: cada elemento vuelve desde donde esté (sirve igual a mitad de la entrada) hasta su estado normal.
+  nwOut() {
+    const w = this._nw; if (!w || w.out) return;
+    w.out = true; this.nwStop();
+    window.removeEventListener('popstate', w.pop); document.removeEventListener('visibilitychange', w.vis); document.removeEventListener('keydown', w.key);
+    if (w.hist) { w.hist = false; try { history.back(); } catch (e) {} }
+    w.ans.forEach(o => {
+      try {
+        const cs = getComputedStyle(o.el), from = {}, mueve = 'transform' in o.k0;
+        Object.keys(o.k0).forEach(k => { from[k] = cs[k]; });
+        o.b = o.el.animate([from, o.k0], { duration: w.reduce ? 200 : mueve ? 520 : 260, delay: !w.reduce && o.k0.opacity === 1 ? 160 : 0, easing: mueve ? 'cubic-bezier(.22,1,.36,1)' : 'ease', fill: 'both' });
+      } catch (e) {}
+    });
+    setTimeout(() => {
+      w.ans.forEach(o => { try { o.a.cancel(); if (o.b) o.b.cancel(); } catch (e) {} });
+      w.off.forEach(a => { try { a.cancel(); } catch (e) {} });
+      w.rip.remove(); w.ui.remove();
+      if (w.pp) w.pp.style.pointerEvents = '';
+      if (this._nw === w) { this._nw = null; this._nfcOn = !!this._nfc; }
+    }, w.reduce ? 260 : 600);
+  }
+
   // Servidor simulado para ?demo=1&nfc=demo (clave y sellos en localStorage `fp_demo_nfc`).
   // Otros códigos: demo-espera (aún no pasan 12 h), demo-sinred (sin internet), demo-reset (borra la demo); cualquier otro = tarjeta no válida.
   nfcDemo(pin, definir) {
@@ -1042,7 +1252,7 @@ class Component extends DCLogic {
     // Sello hecho con el código de 6 dígitos: se ve sin abrir el QR (consulta cada 15 s con la app a la vista).
     this._poll = setInterval(() => { if (!document.hidden && this.state.phase === 'home') this.refresh(); }, 15000);
   }
-  componentWillUnmount() { clearInterval(this._poll); clearInterval(this._nfcPoll); if (this._nfc && this._nfc.key) document.removeEventListener('keydown', this._nfc.key); document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
+  componentWillUnmount() { if (this._nw) { const w = this._nw; this.nwStop(); window.removeEventListener('popstate', w.pop); document.removeEventListener('visibilitychange', w.vis); document.removeEventListener('keydown', w.key); } clearInterval(this._poll); clearInterval(this._nfcPoll); if (this._nfc && this._nfc.key) document.removeEventListener('keydown', this._nfc.key); document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
 
   persist(extra) {
     if (this._demo) return;
@@ -1459,6 +1669,9 @@ class Component extends DCLogic {
       progressLine: s.stamps >= req ? 'Colección completa — premio de regalo' : s.stamps + ' de ' + req + ' visitas',
       holderCaps: (holder || 'Miembro').toUpperCase(),
       flipHint: s.qr ? 'Muestra el código o toca la tarjeta para ampliar el QR' : s.flipped ? 'Toca para ver el frente' : 'Toca la tarjeta para ver tus estampillas',
+      // Botón «Sello con NFC»: solo si el teléfono puede leer NFC desde la web (o en demo) y ya hay tarjeta.
+      nwBtnOn: s.phase === 'home' && !s.qr && this.nwCan() && this.nwCard(),
+      nwTap: () => this.nwStart(),
       demoOn: false,   // demo: abre la app con ?demo=1 para ver 'Reiniciar demo'; ?demo=0 lo oculta
       addStamp: () => this.addStamp(),
       stampBtnStyle: {

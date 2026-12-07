@@ -50,6 +50,9 @@
     '.fpp-vs .ok{background:rgba(47,143,107,.1);color:#1f6b4d}.fpp-vs .no{background:rgba(201,72,91,.1);color:#9a3447}' +
     '.fpp-vs b{display:block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:4px}';
 
+  // El botón flotante «Pon a tu mascota» se oculta desde la carga: ahora se entra por el perfil.
+  (function () { var s = document.createElement('style'); s.textContent = '#fp-pp-btn{display:none!important}'; document.head.appendChild(s); })();
+
   var SVG = function (p) { return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var IC = {
     sello: SVG('<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'),
