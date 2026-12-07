@@ -96,8 +96,8 @@
   var PASOS = [
     { ic: 'perro', t: 'Cuerpo entero', d: 'De las orejas a las patas, con luz natural. Evita el flash y el contraluz.' },
     { ic: 'una', t: 'Solo tu mascota', d: 'Sin personas ni otros animales, sin filtros y con un fondo simple.' },
-    { ic: 'elegir', t: 'Elige la foto', d: 'Toca el botón «Elegir foto de mi mascota» que está aquí abajo.' },
-    { ic: 'listo', t: 'Espera y listo', d: 'Quitamos el fondo solos. Ajusta el tamaño y toca «Usar en mis tarjetas».' }
+    { ic: 'elegir', t: 'Elige la foto', d: 'Toca «Elegir foto de mi mascota», aquí abajo, y después «Elegir foto».' },
+    { ic: 'listo', t: 'Espera y listo', d: 'Quitamos el fondo solos. Ajusta el tamaño y toca «Usar esta foto».' }
   ];
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }

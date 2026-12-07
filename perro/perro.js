@@ -260,9 +260,8 @@
       cargarBase().catch(function () {});
     }
     btn.onclick = abrir;
-    // Desde el perfil: abre la ventana y la galería en el mismo toque.
-    // El click del selector debe ir sin esperas o el navegador lo bloquea.
-    window.fpElegirFoto = function () { abrir(); $('fp-file').click(); };
+    // Desde el perfil: solo abre la ventana; la galería sale al tocar «Elegir foto».
+    window.fpElegirFoto = abrir;
     $('fp-cerrar').onclick = function () { ov.classList.remove('on'); };
     $('fp-elegir').onclick = $('fp-otra').onclick = function () { $('fp-file').click(); };
     $('fp-mas').onclick = function () { if (estado.zoom) estado.zoom(1.15); };
