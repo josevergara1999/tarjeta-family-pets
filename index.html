@@ -219,6 +219,12 @@ u.searchParams.delete("nfc");history.replaceState(history.state,"",u.pathname+u.
 #fpnw .nwa button[hidden]{display:none}
 /* Pantallas bajas: el botón NFC ocupa el lugar de la ayuda para no chocar con el lector. */
 @media (max-height:735px){[data-fp-hint]:has(+ [data-fp-nfcbtn]){display:none}}
+/* «Usar descuento» disponible: borde dorado, halo que late y un destello que lo cruza. */
+[data-fp-descbtn]{position:relative;overflow:hidden;isolation:isolate;border-color:#ffc53d!important;animation:fpglow 1.8s ease-in-out infinite}
+[data-fp-descbtn]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,226,140,.75),transparent);transform:translateX(-130%);animation:fpshine 2.4s ease-in-out infinite}
+@keyframes fpglow{0%,100%{box-shadow:0 0 0 0 rgba(255,197,61,.85),0 0 10px 2px rgba(255,197,61,.55);transform:scale(1)}50%{box-shadow:0 0 0 6px rgba(255,197,61,.22),0 0 22px 8px rgba(255,197,61,.75);transform:scale(1.05)}}
+@keyframes fpshine{0%{transform:translateX(-130%)}55%,100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){[data-fp-descbtn]{animation:none;box-shadow:0 0 0 3px rgba(255,197,61,.5),0 0 14px 4px rgba(255,197,61,.6)}[data-fp-descbtn]::after{display:none}}
 </style>
 </head>
 <body>
@@ -450,7 +456,7 @@ input[type="date"]{color-scheme:light}
     </div>
   </div>
   <div data-fp-hint="1" data-nw-fade="1" style="font-size:11px;font-weight:300;color:#6a6fa8;margin-top:14px;letter-spacing:.5px;animation:hm-fadeUp .6s .3s both">{{ flipHint }}</div>
-  <sc-if value="{{ nwBtnOn }}" hint-placeholder-val="{{ false }}"><div data-fp-nfcbtn="1" data-nw-fade="1" style="flex:none;margin-top:12px;display:flex;gap:8px;justify-content:center;position:relative;z-index:5"><button type="button" onClick="{{ nwTap }}" aria-label="Sumar mi sello con la tarjeta NFC del local" style="flex:none;height:42px;white-space:nowrap;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid rgba(0,0,139,.25);background:rgba(0,0,139,.08);color:#00008b;font:600 13px/1 Outfit,sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:9px;cursor:pointer;position:relative;z-index:5;touch-action:manipulation;animation:hm-fadeUp .5s .35s both"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="11.5" height="12" rx="2.4"/><path d="M17 9.2a4.6 4.6 0 010 5.6"/><path d="M19.8 7a8 8 0 010 10"/></svg>Sello con NFC</button><sc-if value="{{ nwDescOn }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ nwDescTap }}" aria-label="Usar mi descuento de bienvenida con la tarjeta NFC del local" style="flex:none;height:42px;white-space:nowrap;padding:0 16px;border-radius:999px;border:1.5px solid #00008b;background:#00008b;color:#f4f4ff;font:600 13px/1 Outfit,sans-serif;letter-spacing:.02em;cursor:pointer;touch-action:manipulation">Usar descuento</button></sc-if></div></sc-if>
+  <sc-if value="{{ nwBtnOn }}" hint-placeholder-val="{{ false }}"><div data-fp-nfcbtn="1" data-nw-fade="1" style="flex:none;margin-top:12px;display:flex;gap:8px;justify-content:center;position:relative;z-index:5"><button type="button" onClick="{{ nwTap }}" aria-label="Sumar mi sello con la tarjeta NFC del local" style="flex:none;height:42px;white-space:nowrap;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid rgba(0,0,139,.25);background:rgba(0,0,139,.08);color:#00008b;font:600 13px/1 Outfit,sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:9px;cursor:pointer;position:relative;z-index:5;touch-action:manipulation;animation:hm-fadeUp .5s .35s both"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="11.5" height="12" rx="2.4"/><path d="M17 9.2a4.6 4.6 0 010 5.6"/><path d="M19.8 7a8 8 0 010 10"/></svg>Sello con NFC</button><sc-if value="{{ nwDescOn }}" hint-placeholder-val="{{ false }}"><button type="button" data-fp-descbtn="1" onClick="{{ nwDescTap }}" aria-label="Usar mi descuento de bienvenida con la tarjeta NFC del local" style="flex:none;height:42px;white-space:nowrap;padding:0 16px;border-radius:999px;border:1.5px solid #00008b;background:#00008b;color:#f4f4ff;font:600 13px/1 Outfit,sans-serif;letter-spacing:.02em;cursor:pointer;touch-action:manipulation">Usar descuento</button></sc-if></div></sc-if>
   <div data-nw-fade="1" style="margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:4px">
     <sc-if value="{{ demoScanOn }}" hint-placeholder-val="{{ false }}">
       <button onClick="{{ simulateScan }}" style="padding:12px 30px;border-radius:999px;border:1px solid rgba(36,112,208,.8);background:transparent;color:#00008b;font-family:Outfit,sans-serif;font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;cursor:pointer;animation:hm-fadeUp .4s both">Simular escáner</button>
@@ -886,7 +892,7 @@ class Component extends DCLogic {
     n.view = 'pad'; n.pin = ''; n.busy = false; n.el.classList.remove('busy');
     const def = n.mode === 'define';
     const t = !def ? 'Escribe tu clave' : n.step === 2 ? 'Repite tu clave' : 'Crea tu clave de 4 dígitos';
-    const d = !def ? (n.soloDesc ? 'Tus 4 dígitos, para usar tu descuento de bienvenida y sumar el sello de hoy.' : 'Tus 4 dígitos, para sumar el sello de hoy.') : n.step === 2 ? 'Para confirmar que la escribiste bien.' : 'Es tu primera vez. La vas a usar cada vez que sumes un sello con la tarjeta del local.';
+    const d = !def ? (n.soloDesc ? 'Tus 4 dígitos, para usar tu descuento de bienvenida. No suma sello.' : 'Tus 4 dígitos, para sumar el sello de hoy.') : n.step === 2 ? 'Para confirmar que la escribiste bien.' : 'Es tu primera vez. La vas a usar cada vez que sumes un sello con la tarjeta del local.';
     let k = ''; for (let i = 1; i <= 9; i++) k += '<button type="button" data-k="' + i + '">' + i + '</button>';
     k += '<span></span><button type="button" data-k="0">0</button><button type="button" class="g" data-k="del" aria-label="Borrar">' + this.nfcIc('del', 27) + '</button>';
     n.body.innerHTML = '<div class="nfi">' + this.nfcIc('lock') + '</div><div class="nft" id="nft"></div><div class="nfd"></div><div class="nfo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="nfe" role="status" aria-live="polite"></div><div class="nfk">' + k + '</div>';
@@ -897,8 +903,9 @@ class Component extends DCLogic {
     // Si ya entró por «Usar descuento», la decisión está tomada y no se pregunta de nuevo.
     if (this.state.welcome && !n.soloDesc) {
       const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'nfc2' + (n.cupon ? ' on' : '');
-      cb.textContent = n.cupon ? 'Usaré mi descuento de bienvenida ✓' : 'Usar mi descuento de bienvenida';
-      cb.onclick = () => { n.cupon = !n.cupon; cb.classList.toggle('on', n.cupon); cb.textContent = n.cupon ? 'Usaré mi descuento de bienvenida ✓' : 'Usar mi descuento de bienvenida'; };
+      const rot = () => n.cupon ? 'Solo usaré mi descuento, sin sello ✓' : 'Usar mi descuento (no suma sello)';
+      cb.textContent = rot();
+      cb.onclick = () => { n.cupon = !n.cupon; cb.classList.toggle('on', n.cupon); cb.textContent = rot(); };
       n.body.appendChild(cb);
     }
     this.nfcMsg(msg || '', !!err);
@@ -936,7 +943,7 @@ class Component extends DCLogic {
       : !c ? Promise.reject(Object.assign(new Error('sin tarjeta'), { status: 401 }))
       : window.FP.api('/nfc', { codigo: c.codigo, clave: c.clave, nfc: n.codigo, pin, definir: !!definir, idem: n.idem, cupon: !!n.cupon && !!this.state.welcome });
     const vivo = () => this._nfc === n && !n.closing;
-    req.then(r => { if (!vivo()) return; n.busy = false; n.el.classList.remove('busy'); if (r && r.ok) this.nfcOk(r); else this.nfcMotivo(r || {}); },
+    req.then(r => { if (!vivo()) return; n.busy = false; n.el.classList.remove('busy'); if (r && r.ok && !r.solo_cupon) this.nfcOk(r); else this.nfcMotivo(r || {}); },
       err => { if (!vivo()) return; n.busy = false; n.el.classList.remove('busy'); this.nfcFail(err || {}); });
   }
   // Pantalla de aviso dentro de la misma hoja: siempre deja cerrar, y reintentar cuando sirve de algo.
@@ -968,12 +975,17 @@ class Component extends DCLogic {
   hoyStr() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   marcarCanje() { if (this._demo) return; try { localStorage.setItem('fp_canje_dia', this.hoyStr()); } catch (_) {} }
   canjeHoy() { try { return localStorage.getItem('fp_canje_dia') === this.hoyStr(); } catch (_) { return false; } }
-  // El servidor respondió bien pero no sumó (respuesta de fp_sellar con ok:false).
+  // Respuestas sin sello nuevo: uso del descuento (nunca suma sello) o fp_sellar con ok:false.
   nfcMotivo(r) {
     if (r.cupon && r.cupon.ok) {
       this.marcarCanje(); this.setState({ welcome: '', perk: this.canjeHoy() ? '✔ Ya canjeaste tu descuento de bienvenida' : '' }); if (!this._demo) this.refresh();
-      if (window.FX) { FX.canje(r.cupon.descripcion, 'El sello no se sumó ahora.'); this.nfcClose(); }
-      else this.nfcView({ ic: 'card', t: 'Descuento aplicado', d: 'Muéstrale esta pantalla al cajero. El sello no se sumó ahora, pero tu descuento ya quedó usado.' });
+      if (window.FX) { FX.canje(r.cupon.descripcion, ''); this.nfcClose(); }
+      else this.nfcView({ ic: 'card', t: 'Descuento aplicado', d: 'Muéstrale esta pantalla al cajero.' });
+      return;
+    }
+    if (r.solo_cupon) {
+      this.setState({ welcome: '' }); if (!this._demo) this.refresh();
+      this.nfcView({ ic: 'card', t: 'Descuento no disponible', d: 'Tu descuento de bienvenida ya fue usado o no está activo. Pregunta en caja.' });
       return;
     }
     if (r.motivo === 'muy_pronto') this.nfcView({ ic: 'clock', t: 'Todavía no se puede', d: 'Ya sumaste un sello hace poco. Puedes sumar otro en ' + (r.faltan_min ? this.nfcEspera(r.faltan_min) : 'unas horas') + '.' });
@@ -1246,13 +1258,16 @@ class Component extends DCLogic {
         return no(401, b ? 'Clave bloqueada 15 minutos por intentos fallidos' : 'Clave incorrecta', { quedan: b ? 0 : 5 - f, bloqueado: b });
       }
       this._demoFails = 0;
+      if (this._nfc.cupon) {
+        const cup = d.usado ? { ok: false, motivo: 'ya_usado' } : { ok: true, descripcion: '10% de descuento' };
+        d.usado = true; save();
+        return { ok: cup.ok, solo_cupon: true, saldo: d.stamps, meta: 8, cupon: cup };
+      }
       if (cod === 'demo-espera') return { ok: false, motivo: 'muy_pronto', faltan_min: 437, saldo: d.stamps, meta: 8 };
       if (d.stamps >= 8) return { ok: false, motivo: 'tarjeta_completa', saldo: d.stamps, meta: 8 };
       d.stamps += 1;
-      const cup = this._nfc.cupon && !d.usado ? { ok: true, descripcion: '10% de descuento' } : null;
-      if (cup) d.usado = true;
       save();
-      return { ok: true, repetido: false, saldo: d.stamps, meta: 8, listo: d.stamps >= 8, cupon: cup };
+      return { ok: true, repetido: false, saldo: d.stamps, meta: 8, listo: d.stamps >= 8 };
     });
   }
 
