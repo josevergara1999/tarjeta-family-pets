@@ -376,7 +376,6 @@ input[type="date"]{color-scheme:light}
       <div style="{{ celCh.emb }}"></div>
       <div style="{{ celCh.club }}">CLUB FAMILY PET’S<div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.98em;letter-spacing:.01em;margin-top:3px;opacity:.88">Fidelización</div></div>
       <span style="{{ celEngrave }}">{{ holder }}</span>
-      <div style="{{ celShine }}"></div>
       <div style="position:absolute;inset:0;border-radius:17px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.38) 50%,rgba(255,255,255,0) 62%);background-size:230% 100%;animation:hm-sheen 2.9s ease-in-out .5s 2 both"></div>
       <div style="position:absolute;inset:0;border-radius:17px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)"></div>
     </div>
@@ -411,7 +410,6 @@ input[type="date"]{color-scheme:light}
         <div style="{{ homeCh.emb }}"></div>
         <div style="{{ homeCh.club }}">CLUB FAMILY PET’S<div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.98em;letter-spacing:.01em;margin-top:3px;opacity:.88">Fidelización</div></div>
         <span style="{{ homeEngrave }}">{{ holder }}</span>
-        <div style="{{ homeShine }}"></div>
         <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></div>
       </div>
       <div style="position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);background:#00008b url(assets/fp-back.jpg) center/cover no-repeat;box-shadow:0 30px 56px -18px rgba(0,0,70,.5);display:flex;flex-direction:column;padding:22px;box-sizing:border-box">
@@ -1642,7 +1640,16 @@ class Component extends DCLogic {
       chosenEngraveStyle: this.engrave(chosen.light, 13),
       toHome: () => { this.persist(); this.go('home', { flipped: false }); },
       memberLine: holder ? 'Miembro · ' + holder : 'Miembro',
-      flip: () => { if (this._vMoved || this._nfcOn) return; if (s.qr) { this.setState({ qrZoom: true }); return; } this.setState({ flipped: !s.flipped }); },
+      flip: (e) => {
+        if (this._vMoved || this._nfcOn) return;
+        if (s.qr) { this.setState({ qrZoom: true }); return; }
+        // Tocar las redes (arriba a la derecha del frente) abre Instagram.
+        if (!s.flipped && e && e.currentTarget && e.clientX) {
+          const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          if (x > 0.56 && x < 0.95 && y > 0.02 && y < 0.135) { window.open('https://www.instagram.com/cfamilypets/', '_blank', 'noopener'); return; }
+        }
+        this.setState({ flipped: !s.flipped });
+      },
       homeRef: this.homeRef, cardWrapRef: this.cardWrapRef, qrRef: this.qrRef,
       vCopyOn: !!s.vCopy,
       vClipStyle: { position: 'absolute', left: 0, right: 0, top: 0, height: (this._vRootH || 874) - 112, overflow: 'hidden', zIndex: 135, pointerEvents: 'none' },

@@ -125,60 +125,41 @@
       return n > largo * 0.03;
     }
     return {
-      arriba: toca(w, function (i) { return w + i; }),
       abajo: toca(w, function (i) { return (h - 2) * w + i; }),
       izq: toca(h, function (i) { return i * w + 1; }),
       der: toca(h, function (i) { return i * w + w - 2; })
     };
   }
 
-  // Funde con el fondo los lados cortados que quedan a la vista. Si el corte
-  // coincide con el borde de la tarjeta (o queda fuera) no se toca.
-  var tmp = null;
-  function difuminar(cut, px, py, w, h, s) {
-    var l = cut.lados;
-    if (!l) return cut;
-    var F = 110; // largo máximo del fundido, en píxeles de la tarjeta
-    var lados = [
-      // [cortado, distancia al borde de la tarjeta, vertical, desde el final]
-      [l.arriba, py, true, false],
-      [l.abajo, H - (py + h), true, true],
-      [l.izq, px, false, false],
-      [l.der, W - (px + w), false, true]
-    ];
-    if (!tmp) tmp = document.createElement('canvas');
-    tmp.width = cut.width; tmp.height = cut.height;
-    var g = tmp.getContext('2d');
-    g.drawImage(cut, 0, 0);
-    g.globalCompositeOperation = 'destination-out';
-    lados.forEach(function (q) {
-      if (!q[0] || q[1] <= 1) return;
-      var largo = q[2] ? cut.height : cut.width;
-      var f = Math.min(Math.min(F, q[1] * 3) / s, largo * 0.3);
-      var a = q[3] ? largo : 0, b = q[3] ? largo - f : f;
-      var gr = q[2] ? g.createLinearGradient(0, a, 0, b) : g.createLinearGradient(a, 0, b, 0);
-      [[0, 1], [0.25, 0.84], [0.5, 0.5], [0.75, 0.16], [1, 0]].forEach(function (p) { gr.addColorStop(p[0], 'rgba(0,0,0,' + p[1] + ')'); });
-      g.fillStyle = gr;
-      g.fillRect(0, 0, cut.width, cut.height);
-    });
-    return tmp;
+  // Tamaño y posición de la mascota. Los lados cortados quedan siempre pegados
+  // al borde de la tarjeta (o fuera de ella), para que no se vea la línea recta.
+  function ubicar(n, cut, escala, off) {
+    var z = ZONAS[n], zw = z[2] - z[0], zh = z[3] - z[1], l = cut.lados || {}, M = 3;
+    var base = Math.min(zw / cut.width, zh / cut.height);
+    // Cortada por los dos lados: tiene que cubrir al menos todo el ancho.
+    if (l.izq && l.der) escala = Math.max(escala, (W + 2 * M) / (cut.width * base));
+    var w = cut.width * base * escala, h = cut.height * base * escala;
+    off = off || [0, 0];
+    var cx = z[0] + (zw - w) / 2, cy = z[3] - h;
+    var px = cx + off[0], py = cy + off[1];
+    if (l.izq && l.der) px = Math.max(W + M - w, Math.min(-M, px));
+    else if (l.izq) px = Math.min(-M, px);
+    else if (l.der) px = Math.max(W + M - w, px);
+    if (l.abajo) py = Math.max(H + M - h, py);
+    return { px: px, py: py, w: w, h: h, escala: escala, off: [px - cx, py - cy] };
   }
 
   // Dibuja el perro del cliente en la zona de la tarjeta N.
   function componer(n, fondo, tx, cut, escala, off) {
-    var z = ZONAS[n], zw = z[2] - z[0], zh = z[3] - z[1];
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
     x.drawImage(fondo, 0, 0, W, H);
     // Textos primero: la mascota va por delante de la frase.
     if (tx) x.drawImage(tx, 0, 0, W, H);
-    var s = Math.min(zw / cut.width, zh / cut.height) * escala;
-    var w = cut.width * s, h = cut.height * s;
-    off = off || [0, 0];
-    var px = z[0] + (zw - w) / 2 + off[0], py = z[3] - h + off[1];
+    var u = ubicar(n, cut, escala, off);
     x.save();
     x.shadowColor = 'rgba(0,0,40,.28)'; x.shadowBlur = 26; x.shadowOffsetY = 10;
-    x.drawImage(difuminar(cut, px, py, w, h, s), px, py, w, h);
+    x.drawImage(cut, u.px, u.py, u.w, u.h);
     x.restore();
     // La franja de arriba (logo y redes) se repinta encima: nunca queda tapada.
     if (tx) {
@@ -242,6 +223,8 @@
     var MINS = 0.05, MAXS = 40;
     function actual() { var n = parseInt(window.fpSel, 10); n = isFinite(n) ? n + 1 : 1; return (n >= 1 && n <= 4) ? n : 1; }
     function dibujar(n) {
+      var u = ubicar(n, estado.cut, estado.sc[n] || 1, estado.off[n]);
+      estado.sc[n] = u.escala; estado.off[n] = u.off;
       var c = componer(n, fondos[n], tops[n], estado.cut, estado.sc[n] || 1, estado.off[n]);
       var cv = estado.cv;
       if (!cv) {
