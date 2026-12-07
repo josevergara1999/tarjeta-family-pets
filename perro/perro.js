@@ -138,35 +138,45 @@
     '#fp-pp-btn{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:8000;border:0;border-radius:999px;padding:9px 13px;font:600 13px Outfit,system-ui,sans-serif;color:#fff;background:#00008b;box-shadow:0 6px 18px rgba(0,0,80,.35);cursor:pointer}' +
     '#fp-pp{position:fixed;inset:0;z-index:9500;background:rgba(10,10,60,.78);display:none;align-items:center;justify-content:center;font-family:Outfit,system-ui,sans-serif}' +
     '#fp-pp.on{display:flex}' +
-    '#fp-pp .box{background:#f4f4ff;color:#14145e;width:min(94vw,520px);max-height:94vh;overflow:auto;border-radius:20px;padding:18px 16px 16px}' +
-    '#fp-pp h2{margin:0 0 4px;font:700 20px "Baloo 2",Outfit,sans-serif}' +
-    '#fp-pp p{margin:0 0 12px;font-size:13px;color:#4a4f8a;line-height:1.45}' +
-    '#fp-pp .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}' +
-    '#fp-pp button.b{flex:1;min-width:120px;border:0;border-radius:12px;padding:12px;font:600 14px Outfit,sans-serif;cursor:pointer;background:#00008b;color:#fff}' +
-    '#fp-pp button.b.g{background:#dcdcf5;color:#14145e}' +
-    '#fp-pp button.b[disabled]{opacity:.45}' +
-    '#fp-pp .tira{display:flex;justify-content:center;padding:4px 2px 8px}' +
-    '#fp-pp .tira canvas{height:min(62vh,520px);width:auto;max-width:100%;cursor:grab;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,70,.25);touch-action:none;user-select:none}' +
-    '#fp-pp .zm{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;color:#4a4f8a}' +
-    '#fp-pp .zm button{width:40px;height:40px;border:0;border-radius:50%;font:700 22px Outfit,sans-serif;background:#dcdcf5;color:#14145e;cursor:pointer}' +
-    '#fp-pp .est{font-size:13px;margin:8px 0;min-height:18px;font-weight:500}' +
-    '#fp-pp input[type=range]{width:100%}';
+    '#fp-pp .box{position:relative;box-sizing:border-box;background:#f4f4ff;color:#14145e;width:min(92vw,420px);max-height:94vh;overflow:auto;border-radius:24px;padding:26px 20px 20px;text-align:center}' +
+    '#fp-pp h2{margin:0 36px 6px;font:700 21px/1.2 "Baloo 2",Outfit,sans-serif}' +
+    '#fp-pp p{margin:0 0 18px;font-size:14px;color:#4a4f8a;line-height:1.45}' +
+    '#fp-pp .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#e4e4f8;color:#14145e;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}' +
+    // Cada paso muestra solo lo suyo.
+    '#fp-pp .paso{display:none}' +
+    '#fp-pp[data-v=inicio] .p-inicio,#fp-pp[data-v=carga] .p-carga,#fp-pp[data-v=ajuste] .p-ajuste{display:block}' +
+    '#fp-pp button.b{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;border:0;border-radius:14px;padding:15px;font:600 16px Outfit,sans-serif;cursor:pointer;background:#00008b;color:#fff}' +
+    '#fp-pp button.t{display:block;margin:10px auto 0;border:0;background:none;padding:8px 12px;font:600 14px Outfit,sans-serif;color:#00008b;cursor:pointer}' +
+    '#fp-pp .rueda{width:46px;height:46px;margin:6px auto 16px;border-radius:50%;border:4px solid #dcdcf5;border-top-color:#00008b;animation:fp-gira .8s linear infinite}' +
+    '@keyframes fp-gira{to{transform:rotate(360deg)}}' +
+    '#fp-pp .tira{display:flex;justify-content:center}' +
+    '#fp-pp .tira canvas{height:min(52vh,460px);width:auto;max-width:100%;cursor:grab;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,70,.25);touch-action:none;user-select:none}' +
+    '#fp-pp .zm{display:flex;gap:12px;justify-content:center;align-items:center;margin:12px 0 14px;font-size:13px;color:#4a4f8a}' +
+    '#fp-pp .zm button{flex:none;width:40px;height:40px;border:0;border-radius:50%;font:700 22px Outfit,sans-serif;background:#dcdcf5;color:#14145e;cursor:pointer}' +
+    '#fp-pp .est{font-size:14px;font-weight:500;line-height:1.45}' +
+    '#fp-pp .est:not(:empty){margin:0 0 14px}';
 
   function ui() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var btn = document.createElement('button'); btn.id = 'fp-pp-btn'; btn.textContent = '🐾 Pon a tu mascota';
     var ov = document.createElement('div'); ov.id = 'fp-pp';
     ov.innerHTML =
-      '<div class="box"><h2>Pon a tu mascota en la tarjeta</h2>' +
-      '<p>Elige una foto de tu mascota (mejor de cuerpo entero y con buena luz). Se pone en la tarjeta que tienes elegida.</p>' +
+      '<div class="box">' +
+      '<button class="x" id="fp-cerrar" type="button" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>' +
+      '<h2 id="fp-tit"></h2>' +
       '<input id="fp-file" type="file" accept="image/*" style="display:none">' +
-      '<div class="est" id="fp-est"></div>' +
-      '<div class="tira" id="fp-tira"></div>' +
-      '<div id="fp-ctl" class="zm" style="display:none"><button id="fp-menos" type="button">−</button><button id="fp-mas" type="button">+</button><span style="flex-basis:100%;text-align:center">Pellizca con 2 dedos para el tamaño · arrastra para mover</span></div>' +
-      '<div class="row"><button class="b" id="fp-elegir">📷 Elegir foto</button>' +
-      '<button class="b" id="fp-usar" disabled>Usar en mis tarjetas</button></div>' +
-      '<div class="row"><button class="b g" id="fp-reset">Volver a los de muestra</button>' +
-      '<button class="b g" id="fp-cerrar">Cerrar</button></div></div>';
+      '<div class="est" id="fp-est" role="status"></div>' +
+      // Paso 1: elegir
+      '<div class="paso p-inicio"><p>De cuerpo entero y con buena luz queda mejor.</p>' +
+      '<button class="b" id="fp-elegir" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.8"/><path d="M21 15l-5-5L5 21"/></svg>Elegir foto</button>' +
+      '<button class="t" id="fp-reset" type="button">Volver a la mascota de muestra</button></div>' +
+      // Paso 2: esperar
+      '<div class="paso p-carga"><div class="rueda"></div><p>La primera vez puede tardar un poco.</p></div>' +
+      // Paso 3: ajustar y guardar
+      '<div class="paso p-ajuste"><div class="tira" id="fp-tira"></div>' +
+      '<div class="zm"><button id="fp-menos" type="button" aria-label="Achicar">−</button><span>Arrastra para mover</span><button id="fp-mas" type="button" aria-label="Agrandar">+</button></div>' +
+      '<button class="b" id="fp-usar" type="button">Usar esta foto</button>' +
+      '<button class="t" id="fp-otra" type="button">Cambiar foto</button></div></div>';
     document.body.appendChild(btn); document.body.appendChild(ov);
 
     var $ = function (id) { return document.getElementById(id); };
@@ -221,34 +231,49 @@
       if (!estado.cv.parentNode) t.appendChild(estado.cv);
     }
 
+    var TITULOS = { inicio: 'Pon a tu mascota en la tarjeta', carga: 'Preparando tu foto', ajuste: 'Acomoda a tu mascota' };
+    function vista(v) {
+      ov.setAttribute('data-v', v);
+      $('fp-tit').textContent = TITULOS[v];
+      $('fp-reset').style.display = get('fp_cut') ? 'block' : 'none';
+    }
+    vista('inicio');
+
+    // Una sola descarga de las tarjetas base; si falla, se reintenta la próxima vez.
+    var base = null;
+    function cargarBase() {
+      if (base) return base;
+      var f = {};
+      base = Promise.all([1, 2, 3, 4].map(function (n) {
+        return cargarImg('assets/fp-bg-' + n + '.jpg').then(function (im) { f[n] = im; });
+      }).concat([1, 2, 3, 4].map(function (n) {
+        return cargarImg('assets/fp-tx-' + n + '.png').then(function (im) { tops[n] = im; });
+      }))).then(function () { fondos = f; });
+      base.catch(function () { base = null; });
+      return base;
+    }
+
     function abrir() {
-      ov.classList.add('on'); msg('');
+      ov.classList.add('on');
       var nn = actual();
       if (estado.n !== nn) { estado.n = nn; if (estado.cut) pintar(); }
-      if (!fondos) {
-        fondos = {};
-        Promise.all([1, 2, 3, 4].map(function (n) {
-          return cargarImg('assets/fp-bg-' + n + '.jpg').then(function (im) { fondos[n] = im; });
-        }).concat([1, 2, 3, 4].map(function (n) {
-          return cargarImg('assets/fp-tx-' + n + '.png').then(function (im) { tops[n] = im; });
-        }))).catch(function () { msg('No pude cargar las tarjetas base.', true); });
-      }
+      cargarBase().catch(function () {});
     }
     btn.onclick = abrir;
     // Desde el perfil: abre la ventana y la galería en el mismo toque.
     // El click del selector debe ir sin esperas o el navegador lo bloquea.
     window.fpElegirFoto = function () { abrir(); $('fp-file').click(); };
     $('fp-cerrar').onclick = function () { ov.classList.remove('on'); };
-    $('fp-elegir').onclick = function () { $('fp-file').click(); };
+    $('fp-elegir').onclick = $('fp-otra').onclick = function () { $('fp-file').click(); };
     $('fp-mas').onclick = function () { if (estado.zoom) estado.zoom(1.15); };
     $('fp-menos').onclick = function () { if (estado.zoom) estado.zoom(1 / 1.15); };
 
     $('fp-file').onchange = function () {
       var f = this.files && this.files[0]; this.value = '';
       if (!f) return;
-      $('fp-usar').disabled = true;
       var prog = {}, pmax = 0;
-      msg('Quitando el fondo… la primera vez baja el modelo (unas decenas de MB) y puede tardar un rato.');
+      vista('carga');
+      msg('Quitando el fondo…');
       import(LIB).then(function (m) {
         var rb = m.removeBackground || (m.default && m.default.removeBackground) || m.default;
         return rb(f, {
@@ -260,7 +285,7 @@
               prog[key] = [cur, tot];
               var a = 0, b = 0; for (var k in prog) { a += prog[k][0]; b += prog[k][1]; }
               pmax = Math.max(pmax, Math.round(a / b * 100));
-              msg('Descargando modelo… ' + pmax + '%');
+              msg('Descargando… ' + pmax + '%');
             } else msg('Quitando el fondo…');
           }
         });
@@ -270,13 +295,13 @@
         var cut = recortar(im);
         if (!cut) throw new Error('No encontré a tu mascota en la foto.');
         estado.cut = cut; estado.sc = {}; estado.off = {}; estado.cv = null; estado.n = actual();
-        $('fp-ctl').style.display = 'block';
-        return (fondos ? Promise.resolve() : new Promise(function (r) { setTimeout(r, 800); })).then(function () {
-          pintar(); $('fp-usar').disabled = false;
-          msg('');
+        return cargarBase().then(function () {
+          pintar(); msg(''); vista('ajuste');
         });
       }).catch(function (e) {
-        msg('No se pudo quitar el fondo: ' + (e && e.message || e), true);
+        console.warn('fp foto', e);
+        vista('inicio');
+        msg('No pudimos preparar esa foto. Revisa tu internet o prueba con otra.', true);
       });
     };
 
