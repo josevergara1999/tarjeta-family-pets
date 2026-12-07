@@ -39,6 +39,10 @@
     '.fpp-b[disabled]{opacity:.45}.fpp-b.g{background:rgba(0,0,139,.09);color:#00008b}' +
     '.fpp-m{min-height:18px;font-size:12.5px;margin-top:8px;font-weight:500}' +
     '.fpp-h3{font:700 18px "Baloo 2",sans-serif;margin:26px 0 2px;color:#14145e}' +
+    '.fpp-base{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}' +
+    '.fpp-base button{position:relative;border:0;padding:0;aspect-ratio:750/1224;border-radius:10px;background:#e4e4fa center/100% 100% no-repeat;cursor:pointer;box-shadow:0 4px 10px -4px rgba(0,0,90,.35);outline:2.5px solid transparent;outline-offset:2px}' +
+    '.fpp-base button.on{outline-color:#00008b}' +
+    '.fpp-base button.on::after{content:"✓";position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;border:2px solid #f4f4ff;background:#00008b;color:#fff;font:700 12px/20px Outfit,sans-serif;text-align:center}' +
     '.fpp-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -20px 0;padding:2px 20px 6px;scrollbar-width:none}' +
     '.fpp-car::-webkit-scrollbar{display:none}' +
     '.fpp-st{flex:none;width:200px;scroll-snap-align:center;background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(8,14,90,.06)}' +
@@ -243,6 +247,9 @@
       '<div class="fpp-l" style="margin-top:14px">Correo electrónico</div><input class="fpp-in" id="fpp-mail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@correo.com">' +
       '<div class="fpp-m" id="fpp-msg"></div>' +
       '<button type="button" class="fpp-b" id="fpp-gua" disabled>Guardar correo</button>' +
+      '<div class="fpp-h3">Tu tarjeta base</div>' +
+      '<div class="sub" style="margin:0">Elige el diseño que quieres usar. Tus sellos se mantienen.</div>' +
+      '<div class="fpp-base" id="fpp-base" role="radiogroup" aria-label="Tarjeta base"></div>' +
       '<div class="fpp-h3">Personaliza tu tarjeta digital</div>' +
       '<div class="sub" style="margin:0">Aquí podrás reemplazar la mascota de la tarjeta por la tuya. A continuación te dejamos cómo hacerlo de la mejor forma.</div>' +
       '<div class="fpp-car" id="fpp-car"></div><div class="fpp-dots" id="fpp-dots"></div>' +
@@ -278,8 +285,28 @@
       perf.cerrar();
     };
   }
+  // Selector de la tarjeta base: se repinta en cada apertura (las miniaturas llevan la foto propia si la hay).
+  function basePintar() {
+    var cont = perf.body.querySelector('#fpp-base');
+    cont.innerHTML = '';
+    [1, 2, 3, 4].forEach(function (n) {
+      var on = (window.fpSel || 0) === n - 1;
+      var t = el('button', on ? 'on' : '');
+      t.type = 'button'; t.setAttribute('role', 'radio'); t.setAttribute('aria-checked', String(on)); t.setAttribute('aria-label', 'Diseño ' + n);
+      if (window.fpCardImg) t.style.backgroundImage = 'url("' + window.fpCardImg(String(n)) + '")';
+      t.onclick = function () {
+        if ((window.fpSel || 0) === n - 1) return;
+        window.fpSel = n - 1;
+        document.dispatchEvent(new CustomEvent('fp:tarjeta', { detail: n - 1 }));
+        if (window.FP && new URLSearchParams(location.search).get('demo') !== '1') window.FP.elegir('tarjeta' + n);
+        basePintar();
+      };
+      cont.appendChild(t);
+    });
+  }
   function perfilCargar() {
-    var b = perf.body, nm = b.querySelector('.fpp-nm'), ms = b.querySelector('.fpp-ms'), nom = b.querySelector('#fpp-nom'), mail = b.querySelector('#fpp-mail'), av = b.querySelector('.fpp-av span');
+    basePintar();
+    var b =perf.body, nm = b.querySelector('.fpp-nm'), ms = b.querySelector('.fpp-ms'), nom = b.querySelector('#fpp-nom'), mail = b.querySelector('#fpp-mail'), av = b.querySelector('.fpp-av span');
     if (!window.FP || !window.FP.cred()) { nm.textContent = ''; ms.textContent = 'Crea tu tarjeta para ver tu perfil.'; return; }
     window.FP.perfil().then(function (d) {
       nm.textContent = d.nombre || ''; nom.value = d.nombre || '';

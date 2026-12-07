@@ -1273,6 +1273,9 @@ class Component extends DCLogic {
     this.initGyro();
     this.cards.forEach(c => { const im = new Image(); im.src = c.img; });
     this.nfcInit();
+    // Cambio de tarjeta base desde el perfil.
+    this._base = (e) => { const sel = Math.min(this.cards.length - 1, Math.max(0, e.detail | 0)); this.setState({ sel }); this.persist({ sel }); };
+    document.addEventListener('fp:tarjeta', this._base);
     if (!this._demo) try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'), c = window.FP.cred();
       // Solo cuenta como registrada si el servidor le dio su tarjeta (codigo + clave).
@@ -1284,7 +1287,7 @@ class Component extends DCLogic {
     // Sello hecho con el código de 6 dígitos: se ve sin abrir el QR (consulta cada 15 s con la app a la vista).
     this._poll = setInterval(() => { if (!document.hidden && this.state.phase === 'home') this.refresh(); }, 15000);
   }
-  componentWillUnmount() { if (this._nw) { const w = this._nw; this.nwStop(); window.removeEventListener('popstate', w.pop); document.removeEventListener('visibilitychange', w.vis); document.removeEventListener('keydown', w.key); } clearInterval(this._poll); clearInterval(this._nfcPoll); if (this._nfc && this._nfc.key) document.removeEventListener('keydown', this._nfc.key); document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
+  componentWillUnmount() { document.removeEventListener('fp:tarjeta', this._base);if (this._nw) { const w = this._nw; this.nwStop(); window.removeEventListener('popstate', w.pop); document.removeEventListener('visibilitychange', w.vis); document.removeEventListener('keydown', w.key); } clearInterval(this._poll); clearInterval(this._nfcPoll); if (this._nfc && this._nfc.key) document.removeEventListener('keydown', this._nfc.key); document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
 
   persist(extra) {
     if (this._demo) return;
