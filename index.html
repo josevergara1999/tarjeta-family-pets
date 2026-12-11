@@ -432,7 +432,7 @@ input[type="date"]{color-scheme:light}
         </div>
         <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px;letter-spacing:.01em;color:#f4f4ff;margin-top:16px">Estampillas</div>
         <div style="font-size:11px;font-weight:300;color:rgba(244,244,255,.55);margin-top:3px;line-height:1.5">{{ goalLine }}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;justify-content:center">
+        <div style="display:flex;flex-wrap:wrap;gap:{{ stampGap }}px;margin-top:12px;justify-content:center">
           <sc-for list="{{ stampItems }}" as="st" hint-placeholder-count="5">
             <div style="{{ st.style }}">
               <div style="{{ st.imgStyle }}"></div>
@@ -553,7 +553,7 @@ class Component extends DCLogic {
     }
     try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null');
-      if (s && s.done) return { phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, 8) };
+      if (s && s.done) return { phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, 20) };
     } catch (e) {}
     return {};
   }
@@ -732,7 +732,7 @@ class Component extends DCLogic {
   }
   tTrans(t) { return t.on ? 'transform .09s ease-out' : 'transform .65s cubic-bezier(.22,1,.36,1)'; }
 
-  req() { return Math.min(8, Math.max(3, this.state.meta || this.props.requiredStamps || 8)); }
+  req() { return Math.min(20, Math.max(3, this.state.meta || this.props.requiredStamps || 8)); }
 
   // Estado real desde el servidor: sellos, descuento de bienvenida y premio. Los sellos los suma
   // el cajero al escanear el QR; aquí solo se leen.
@@ -746,7 +746,7 @@ class Component extends DCLogic {
       this._refreshing = false;
       if (e && 'nfcPin' in e) this._nfcPin = !!e.nfcPin;
       if (this._nfc && this._nfc.stamping) return;   // el sello NFC se está animando: al terminar se vuelve a consultar
-      const s = this.state, meta = Math.min(8, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
+      const s = this.state, meta = Math.min(20, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
       const up = { meta, code: this.fmtCode(e.socio.codigo6), welcome: (e.cupon && e.cupon.estado === 'activo') ? (e.cupon.descripcion || '') : '', sorteoTxt: e.sorteoTexto || '' };
       up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ' · en caja, muestra este código'
         : (this.canjeHoy() ? '✔ Ya canjeaste tu descuento de bienvenida' : '');
@@ -1027,7 +1027,7 @@ class Component extends DCLogic {
   nfcOk(r) {
     const n = this._nfc, s = this.state;
     n.stamping = true; this._nfcPin = true;
-    const meta = Math.min(8, Math.max(3, r.meta || this.req()));
+    const meta = Math.min(20, Math.max(3, r.meta || this.req()));
     const saldo = Math.max(0, Math.min(r.saldo == null ? s.stamps + 1 : r.saldo, meta));
     const subio = saldo > s.stamps, T = n.reduce ? 60 : 950, hold = n.reduce ? 600 : 650;
     this.nfcClose(() => {
@@ -1294,7 +1294,7 @@ class Component extends DCLogic {
     if (!this._demo) try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'), c = window.FP.cred();
       // Solo cuenta como registrada si el servidor le dio su tarjeta (codigo + clave).
-      if (s && s.done && c) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, c.meta || 8), meta: c.meta || 8, code: this.fmtCode(c.codigo6) });
+      if (s && s.done && c) this.setState({ phase: 'home', sel: Math.min(s.sel || 0, 3), name: s.name || '', email: s.email || '', dob: s.dob || '', pet: s.pet || '', stamps: Math.min(s.stamps || 0, Math.min(20, c.meta || 8)), meta: c.meta || 8, code: this.fmtCode(c.codigo6) });
     } catch (e) {}
     this.refresh();
     this._vis = () => { if (!document.hidden) this.refresh(); };
@@ -1498,13 +1498,14 @@ class Component extends DCLogic {
     });
 
     const stampItems = [];
+    const big = req <= 12, SZ = big ? 38 : 23, MK = big ? 26 : 16;
     for (let j = 0; j < req; j++) {
       const filled = j < s.stamps;
       stampItems.push({
         num: j + 1,
         img: 'assets/stamp-c' + ((j % 5) + 1) + '.png',
         style: {
-          width: 38, height: 38, borderRadius: '50%', position: 'relative',
+          width: SZ, height: SZ, borderRadius: '50%', position: 'relative',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: filled ? 'radial-gradient(circle at 35% 28%, #6db6ff, #2f86ea)' : 'transparent',
           border: filled ? '1.5px solid rgba(140,195,255,.9)' : '1.4px dashed rgba(244,244,255,.32)',
@@ -1512,8 +1513,8 @@ class Component extends DCLogic {
           boxSizing: 'border-box',
         },
         imgStyle: {
-          position: 'absolute', left: '50%', top: '50%', width: 26, height: 26,
-          margin: '-13px 0 0 -13px', borderRadius: '50%',
+          position: 'absolute', left: '50%', top: '50%', width: MK, height: MK,
+          margin: '-' + (MK / 2) + 'px 0 0 -' + (MK / 2) + 'px', borderRadius: '50%',
           backgroundImage: 'url("assets/fp-mark-w.png")',
           backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
           filter: 'drop-shadow(0 1px 2px rgba(0,0,60,.4))',
@@ -1522,7 +1523,7 @@ class Component extends DCLogic {
         },
         numStyle: {
           display: filled ? 'none' : 'block',
-          fontSize: 11, fontWeight: 300, color: 'rgba(244,244,255,.4)',
+          fontSize: big ? 11 : 9, fontWeight: 300, color: 'rgba(244,244,255,.4)',
         },
       });
     }
@@ -1710,14 +1711,14 @@ class Component extends DCLogic {
         transform: 'rotateY(' + (s.flipped ? 180 : 0) + 'deg)',
         transition: s.nfcInstant ? 'none' : 'transform .9s cubic-bezier(.35,.1,.2,1)',
       },
-      goalLine: 'Completa ' + req + ' visitas y elige un premio para tu mascota',
-      stampItems,
+      goalLine: 'Junta ' + req + ' sellos y elige tu premio',
+      stampItems, stampGap: big ? 9 : 4,
       progressBarStyle: {
         height: '100%', width: (s.stamps / req * 100) + '%',
         background: 'linear-gradient(90deg,#5aa9f5,#a8d0ff)', borderRadius: 2,
         transition: 'width .7s cubic-bezier(.22,1,.36,1)',
       },
-      progressLine: s.stamps >= req ? 'Colección completa — premio de regalo' : s.stamps + ' de ' + req + ' visitas',
+      progressLine: s.stamps >= req ? 'Colección completa — premio de regalo' : s.stamps + ' de ' + req + ' sellos',
       holderCaps: (holder || 'Miembro').toUpperCase(),
       flipHint: s.qr ? 'Muestra el código o toca la tarjeta para ampliar el QR' : s.flipped ? 'Toca para ver el frente' : 'Toca la tarjeta para ver tus estampillas',
       // Botón «Sello con NFC»: solo si el teléfono puede leer NFC desde la web (o en demo) y ya hay tarjeta.

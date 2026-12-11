@@ -38,6 +38,13 @@
     '.fpp-b{border:0;border-radius:999px;background:#00008b;color:#f4f4ff;font:500 13px Outfit,sans-serif;letter-spacing:2px;text-transform:uppercase;padding:14px 20px;cursor:pointer;width:100%;margin-top:12px}' +
     '.fpp-b[disabled]{opacity:.45}.fpp-b.g{background:rgba(0,0,139,.09);color:#00008b}' +
     '.fpp-m{min-height:18px;font-size:12.5px;margin-top:8px;font-weight:500}' +
+    '.fpp-hw{margin-top:12px;background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(8,14,90,.06);overflow:hidden}' +
+    '.fpp-hw summary{list-style:none;cursor:pointer;padding:15px 16px;font:600 15px Outfit,sans-serif;color:#14145e;display:flex;justify-content:space-between;align-items:center}' +
+    '.fpp-hw summary::-webkit-details-marker{display:none}.fpp-hw summary:after{content:"";width:8px;height:8px;border-right:2px solid #6a6fa8;border-bottom:2px solid #6a6fa8;transform:rotate(45deg);transition:transform .2s;margin-right:4px}' +
+    '.fpp-hw[open] summary:after{transform:rotate(-135deg)}' +
+    '.fpp-hw .c{padding:0 16px 16px;font-size:13px;line-height:1.5;color:#565b8c}.fpp-hw .c b{color:#14145e}' +
+    '.fpp-hw table{width:100%;border-collapse:collapse;margin:6px 0 4px;font-variant-numeric:tabular-nums}.fpp-hw td{padding:5px 0;border-bottom:1px solid #eceefa}.fpp-hw td:last-child{text-align:right;font-weight:600;color:#14145e}' +
+    '.fpp-hw h4{margin:14px 0 4px;font:700 14px "Baloo 2",sans-serif;color:#00008b}.fpp-hw p{margin:4px 0}' +
     '.fpp-h3{font:700 18px "Baloo 2",sans-serif;margin:26px 0 2px;color:#14145e}' +
     '.fpp-base{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}' +
     '.fpp-base button{position:relative;border:0;padding:0;aspect-ratio:750/1224;border-radius:10px;background:#e4e4fa center/100% 100% no-repeat;cursor:pointer;box-shadow:0 4px 10px -4px rgba(0,0,90,.35);outline:2.5px solid transparent;outline-offset:2px}' +
@@ -234,6 +241,18 @@
   var MASC = { perro: 'Perro', gato: 'Gato', ambos: 'Perro y gato', otro: 'Otra mascota' };
   var EMAIL_RE = /^[\w.+-]+@[\w.-]+\.\w{2,}$/;
 
+  var COMO =
+    '<h4>Cómo ganas sellos</h4><p>Cada compra suma sellos según cuánto gastas. Necesitas <b>20 sellos</b> para tu premio.</p>' +
+    '<table><tr><td>Desde $10.000</td><td>1 sello</td></tr><tr><td>Desde $20.000</td><td>2 sellos</td></tr><tr><td>Desde $30.000</td><td>3 sellos</td></tr><tr><td>Desde $40.000</td><td>4 sellos</td></tr>' +
+    '<tr><td>Desde $50.000</td><td>6 sellos</td></tr><tr><td>Desde $60.000</td><td>7 sellos</td></tr><tr><td>Desde $70.000</td><td>8 sellos</td></tr><tr><td>Desde $80.000</td><td>9 sellos</td></tr><tr><td>Desde $90.000</td><td>10 sellos</td></tr><tr><td>Desde $100.000</td><td>12 sellos</td></tr></table>' +
+    '<p>Compras bajo $10.000 no suman sellos. Puedes sumar sellos una vez cada 12 horas. Si pasas de 20, el resto queda para tu siguiente tarjeta.</p>' +
+    '<h4>Tu premio</h4><p>Al juntar 20 sellos eliges una de dos:</p>' +
+    '<p>• <b>Gift card de $50.000</b> para usar en el local.</p>' +
+    '<p>• <b>50 % de descuento en tu siguiente compra</b>: compra mínima $50.000, descuento máximo $50.000, un solo uso.</p>' +
+    '<h4>Descuento de bienvenida</h4><p>Al inscribirte tienes <b>25 % de descuento</b> en tu primera compra. Muestra tu código en caja. Dura <b>30 días</b> desde tu inscripción y se usa una sola vez.</p>' +
+    '<h4>Si llegaste por Instagram</h4><p>Las primeras 20 personas tienen <b>50 % de descuento</b> en su primera compra, hasta $100.000 de compra (descuento máximo $50.000). Dura <b>72 horas</b> desde que te inscribes. Si no lo usas a tiempo, te queda el 25 % de bienvenida. No se suman.</p>' +
+    '<h4>Importante</h4><p>Muestra siempre tu código o QR en caja antes de pagar. Los sellos y descuentos son personales.</p>';
+
   function perfilArmar() {
     css_(); perf = hoja('fp-perfil', 'Mi perfil', 'min(92vh,780px)');
     var b = perf.body;
@@ -247,6 +266,8 @@
       '<div class="fpp-l" style="margin-top:14px">Correo electrónico</div><input class="fpp-in" id="fpp-mail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@correo.com">' +
       '<div class="fpp-m" id="fpp-msg"></div>' +
       '<button type="button" class="fpp-b" id="fpp-gua" disabled>Guardar correo</button>' +
+      '<div class="fpp-h3">¿Cómo funciona?</div>' +
+      '<details class="fpp-hw"><summary>Sellos, descuentos y premios</summary><div class="c">' + COMO + '</div></details>' +
       '<div class="fpp-h3">Tu tarjeta base</div>' +
       '<div class="sub" style="margin:0">Elige el diseño que quieres usar. Tus sellos se mantienen.</div>' +
       '<div class="fpp-base" id="fpp-base" role="radiogroup" aria-label="Tarjeta base"></div>' +
