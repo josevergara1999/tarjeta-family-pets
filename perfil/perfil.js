@@ -253,6 +253,23 @@
     '<h4>Si llegaste por Instagram</h4><p>Las primeras 20 personas tienen <b>50 % de descuento</b> en su primera compra, hasta $100.000 de compra (descuento máximo $50.000). Dura <b>72 horas</b> desde que te inscribes. Si no lo usas a tiempo, te queda el 25 % de bienvenida. No se suman.</p>' +
     '<h4>Importante</h4><p>Muestra siempre tu código o QR en caja antes de pagar. Los sellos y descuentos son personales.</p>';
 
+  function demoHtml() {
+    var on = false; try { on = localStorage.getItem('fp_dev') === '1'; } catch (e) {}
+    if (!on) return '';
+    var B = [['50% Instagram', 'desc=ig&celebrar=1'], ['50% en la tarjeta', 'desc=ig'], ['50% con poco tiempo', 'desc=ig-urgente'], ['25% de bienvenida', 'desc=25'], ['Instagram vencido', 'desc=vencido']];
+    return '<div class="fpp-h3">Demo de descuentos</div>' +
+      '<details class="fpp-hw"><summary>Ver cómo se ven los descuentos</summary><div class="c">Datos de ejemplo: no usan el servidor ni tocan tu cuenta.' +
+      B.map(function (x) { return '<button type="button" class="fpp-b" data-fp-demo="' + x[1] + '" style="margin-top:8px">' + x[0] + '</button>'; }).join('') +
+      '<button type="button" class="fpp-b" data-fp-demo="" style="margin-top:8px;background:#fff;color:#00008b;border:1.5px solid #00008b">Salir de la demo</button></div></details>';
+  }
+
+  document.addEventListener('click', function (e) {
+    var d = e.target.closest && e.target.closest('[data-fp-demo]');
+    if (!d) return;
+    var q = d.getAttribute('data-fp-demo');
+    location.href = q ? './?demo=1&' + q : './';
+  });
+
   function perfilArmar() {
     css_(); perf = hoja('fp-perfil', 'Mi perfil', 'min(92vh,780px)');
     var b = perf.body;
@@ -268,6 +285,7 @@
       '<button type="button" class="fpp-b" id="fpp-gua" disabled>Guardar correo</button>' +
       '<div class="fpp-h3">¿Cómo funciona?</div>' +
       '<details class="fpp-hw"><summary>Sellos, descuentos y premios</summary><div class="c">' + COMO + '</div></details>' +
+      demoHtml() +
       '<div class="fpp-h3">Tu tarjeta base</div>' +
       '<div class="sub" style="margin:0">Elige el diseño que quieres usar. Tus sellos se mantienen.</div>' +
       '<div class="fpp-base" id="fpp-base" role="radiogroup" aria-label="Tarjeta base"></div>' +

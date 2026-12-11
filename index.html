@@ -156,7 +156,7 @@ window.FX=FX})();
 </script>
 <script id="nfc-pre">
 /* Sello por NFC: la tarjeta del local abre la app con ?nfc=<codigo>. Se guarda en memoria y se limpia de la URL. */
-(function(){try{var u=new URL(location.href),c=u.searchParams.get("nfc");if(u.searchParams.get("demo")==="1")window.__fpDemo=true;var o=u.searchParams.get("o");if(o&&/^[a-z0-9-]{1,12}$/.test(o)){try{localStorage.setItem("fp_origen",o)}catch(e){}}window.__fpDesc=u.searchParams.get("desc")||"";window.__fpCel=u.searchParams.get("celebrar")==="1";if(c==null)return;
+(function(){try{var u=new URL(location.href),c=u.searchParams.get("nfc");if(u.searchParams.get("demo")==="1")window.__fpDemo=true;var o=u.searchParams.get("o");if(o&&/^[a-z0-9-]{1,12}$/.test(o)){try{localStorage.setItem("fp_origen",o)}catch(e){}}var dv=u.searchParams.get("dev");if(dv==="jose-demo"){try{localStorage.setItem("fp_dev","1")}catch(e){}}else if(dv==="0"){try{localStorage.removeItem("fp_dev")}catch(e){}}window.__fpDesc=u.searchParams.get("desc")||"";window.__fpCel=u.searchParams.get("celebrar")==="1";if(c==null)return;
 if(c)window.__fpNfc={codigo:String(c).slice(0,80),demo:u.searchParams.get("demo")==="1"};
 u.searchParams.delete("nfc");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}})();
 </script>
