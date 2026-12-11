@@ -156,7 +156,7 @@ window.FX=FX})();
 </script>
 <script id="nfc-pre">
 /* Sello por NFC: la tarjeta del local abre la app con ?nfc=<codigo>. Se guarda en memoria y se limpia de la URL. */
-(function(){try{var u=new URL(location.href),c=u.searchParams.get("nfc");if(u.searchParams.get("demo")==="1")window.__fpDemo=true;if(c==null)return;
+(function(){try{var u=new URL(location.href),c=u.searchParams.get("nfc");if(u.searchParams.get("demo")==="1")window.__fpDemo=true;var o=u.searchParams.get("o");if(o&&/^[a-z0-9-]{1,12}$/.test(o)){try{localStorage.setItem("fp_origen",o)}catch(e){}}window.__fpDesc=u.searchParams.get("desc")||"";window.__fpCel=u.searchParams.get("celebrar")==="1";if(c==null)return;
 if(c)window.__fpNfc={codigo:String(c).slice(0,80),demo:u.searchParams.get("demo")==="1"};
 u.searchParams.delete("nfc");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}})();
 </script>
@@ -411,6 +411,7 @@ input[type="date"]{color-scheme:light}
     <div style="display:flex;flex-direction:column;gap:1px">
       <span style="font-size:12.5px;font-weight:500;letter-spacing:2.4px;color:#14145e">CLUB FAMILY PET’S</span>
       <span style="font-size:11px;font-weight:300;color:#6a6fa8">{{ memberLine }}</span>
+      <sc-if value="{{ ofertaOn }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;margin-top:2px;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:#fff;background:{{ ofertaChipBg }};border-radius:999px;padding:3px 10px;animation:hm-glow 2.6s ease-in-out infinite">🎁 {{ ofertaChip }}</span></sc-if>
     </div>
     <button type="button" data-fp-perfil="1" aria-label="Mi perfil" style="margin-left:auto;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(0,0,139,.25);background:rgba(0,0,139,.08);color:#00008b;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative;z-index:5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button>
   </div>
@@ -549,7 +550,8 @@ class Component extends DCLogic {
       if (nf && nf.codigo === 'demo-reset') { try { localStorage.removeItem('fp_demo_nfc'); } catch (e) {} nf.codigo = 'demo'; }
       let r = {};
       try { const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'); if (s && s.done) r = s; } catch (e) {}
-      return { phase: 'home', sel: Math.min(r.sel == null ? 1 : r.sel, 3), name: r.name || 'Valentina Rojas', stamps: Math.min(this.demoData().stamps, 8), meta: 8, welcome: this.demoData().usado ? '' : '10% de descuento' };
+      const dd = window.__fpDesc, hr = 3600000, of = dd === 'ig' ? { tipo: 'ig', pct: 50, tope: 100000, vence: Date.now() + 71 * hr } : dd === 'ig-urgente' ? { tipo: 'ig', pct: 50, tope: 100000, vence: Date.now() + 5 * hr } : dd === '25' ? { tipo: 'bi', pct: 25, vence: Date.now() + 29 * 24 * hr } : dd === 'vencido' ? { tipo: 'bi', pct: 25, vence: Date.now() + 30 * 24 * hr, igVencido: true } : null;
+      return { phase: window.__fpCel ? 'celebrate' : 'home', sel: Math.min(r.sel == null ? 1 : r.sel, 3), name: r.name || 'Valentina Rojas', stamps: Math.min(this.demoData().stamps, 8), meta: dd ? 20 : 8, code: '482 915', oferta: of, welcome: dd ? '' : (this.demoData().usado ? '' : '10% de descuento') };
     }
     try {
       const s = JSON.parse(localStorage.getItem(this.KEY) || 'null');
@@ -736,6 +738,27 @@ class Component extends DCLogic {
 
   // Estado real desde el servidor: sellos, descuento de bienvenida y premio. Los sellos los suma
   // el cajero al escanear el QR; aquí solo se leen.
+  // Descuento de entrada vigente: Instagram (50 %) tiene prioridad; si no, el de bienvenida (25 %).
+  ofertaDe(cs) {
+    if (!Array.isArray(cs)) return null;
+    const v = t => cs.find(c => c.tipo === t && c.vigente && c.vence_at);
+    const ig = v('instagram'), bi = v('bienvenida'), c = ig || bi;
+    if (!c) return null;
+    return { tipo: ig ? 'ig' : 'bi', pct: c.porcentaje || (ig ? 50 : 25), tope: c.tope_compra || 0, vence: new Date(c.vence_at).getTime(), alt: ig && bi ? (bi.porcentaje || 25) : 0 };
+  }
+  ofertaTxt(o) {
+    if (!o) return null;
+    const ms = o.vence - Date.now(); if (ms <= 0) return null;
+    const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), d = Math.floor(h / 24);
+    const resta = d >= 2 ? d + ' días' : h >= 1 ? h + ' h ' + (d < 1 ? m + ' min' : '') : m + ' min';
+    const money = n => '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const titulo = o.pct + '% en tu primera compra';
+    let sub;
+    if (o.tipo === 'ig') sub = 'Te quedan ' + resta.trim() + ' para usarlo en el local' + (o.tope ? ' (hasta ' + money(o.tope) + ' de compra)' : '') + '. Si no llegas a tiempo, te queda el ' + (o.alt || 25) + '% de bienvenida.';
+    else sub = (o.igVencido ? 'Tu 50% de Instagram venció. ' : '') + 'Úsalo en tu primera compra. Te quedan ' + resta.trim() + '.';
+    const corto = o.pct + '% · quedan ' + (d >= 2 ? d + ' d ' + (h - d * 24) + ' h' : h >= 1 ? h + ' h ' + m + ' min' : m + ' min');
+    return { titulo, corto, sub: sub.replace(/\s+\./g, '.'), urgente: ms < 12 * 3600000 };
+  }
   fmtCode(c) { return c ? String(c).slice(0, 3) + ' ' + String(c).slice(3) : ''; }
   refresh() {
     if (this._demo || (this._nfc && this._nfc.stamping)) return;
@@ -748,6 +771,7 @@ class Component extends DCLogic {
       if (this._nfc && this._nfc.stamping) return;   // el sello NFC se está animando: al terminar se vuelve a consultar
       const s = this.state, meta = Math.min(20, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
       const up = { meta, code: this.fmtCode(e.socio.codigo6), welcome: (e.cupon && e.cupon.estado === 'activo') ? (e.cupon.descripcion || '') : '', sorteoTxt: e.sorteoTexto || '' };
+      up.oferta = this.ofertaDe(e.cupones);
       up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ' · en caja, muestra este código'
         : (this.canjeHoy() ? '✔ Ya canjeaste tu descuento de bienvenida' : '');
       const subio = n > s.stamps;
@@ -1300,9 +1324,10 @@ class Component extends DCLogic {
     this._vis = () => { if (!document.hidden) this.refresh(); };
     document.addEventListener('visibilitychange', this._vis);
     // Sello hecho con el código de 6 dígitos: se ve sin abrir el QR (consulta cada 15 s con la app a la vista).
+    this._ofTick = setInterval(() => { if (this.state.oferta) this.setState({ _t: Date.now() }); }, 30000);
     this._poll = setInterval(() => { if (!document.hidden && this.state.phase === 'home') this.refresh(); }, 15000);
   }
-  componentWillUnmount() { document.removeEventListener('fp:tarjeta', this._base);if (this._nw) { const w = this._nw; this.nwStop(); window.removeEventListener('popstate', w.pop); document.removeEventListener('visibilitychange', w.vis); document.removeEventListener('keydown', w.key); } clearInterval(this._poll); clearInterval(this._nfcPoll); if (this._nfc && this._nfc.key) document.removeEventListener('keydown', this._nfc.key); document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
+  componentWillUnmount() { document.removeEventListener('fp:tarjeta', this._base);if (this._nw) { const w = this._nw; this.nwStop(); window.removeEventListener('popstate', w.pop); document.removeEventListener('visibilitychange', w.vis); document.removeEventListener('keydown', w.key); } clearInterval(this._poll); clearInterval(this._ofTick); clearInterval(this._nfcPoll); if (this._nfc && this._nfc.key) document.removeEventListener('keydown', this._nfc.key); document.removeEventListener('visibilitychange', this._vis); this.rmListeners(); cancelAnimationFrame(this._cf); cancelAnimationFrame(this._qra); clearInterval(this._qrTick); }
 
   persist(extra) {
     if (this._demo) return;
@@ -1371,7 +1396,7 @@ class Component extends DCLogic {
     requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ dockAnim: 'in' })));
     // Mientras corre la animación se crea la tarjeta de verdad en el servidor.
     const s0 = this.state;
-    const reg = window.FP.cred() ? Promise.resolve() : window.FP.registrar({ nombre: s0.name.trim().replace(/\s+/g, ' '), email: s0.email, tarjeta: this.cards[s0.sel].id, acepta: !!s0.consent, nacimiento: s0.dob, mascota: s0.pet, sorteo: !!s0.sorteo });
+    const reg = window.FP.cred() ? Promise.resolve() : window.FP.registrar({ nombre: s0.name.trim().replace(/\s+/g, ' '), email: s0.email, tarjeta: this.cards[s0.sel].id, acepta: !!s0.consent, nacimiento: s0.dob, mascota: s0.pet, sorteo: !!s0.sorteo, origen: (function () { try { return localStorage.getItem('fp_origen') || undefined; } catch (e) {} })() });
     setTimeout(() => {
       reg.then(() => {
         const c = window.FP.cred();
@@ -1693,8 +1718,12 @@ class Component extends DCLogic {
       demoScanOn: false,
       simulateScan: () => this.simulateScan(),
       qrDataUrl: this._qrData || '',
-      welcomeMain: s.welcome || 'Descuento de bienvenida',
-      welcomeSub: 'En caja, muestra este código',
+      welcomeMain: (this.ofertaTxt(s.oferta) || {}).titulo || s.welcome || 'Descuento de bienvenida',
+      welcomeSub: (this.ofertaTxt(s.oferta) || {}).sub || 'En caja, muestra este código',
+      ofUrg: !!(this.ofertaTxt(s.oferta) || {}).urgente,
+      ofertaOn: !!this.ofertaTxt(s.oferta),
+      ofertaChip: (this.ofertaTxt(s.oferta) || {}).corto || '',
+      ofertaChipBg: (this.ofertaTxt(s.oferta) || {}).urgente ? '#c62828' : '#00008b',
       welcomeCode: s.code || '',
       welcomeSorteo: s.sorteoTxt ? 'Participas en el sorteo mensual' : '',
       perkLine: s.perk || '',
