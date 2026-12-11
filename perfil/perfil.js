@@ -270,6 +270,20 @@
     location.href = q ? './?demo=1&' + q : './';
   });
 
+  var demoHoja = null;
+  document.addEventListener('click', function (e) {
+    var l = e.target.closest && e.target.closest('[data-fp-logo]');
+    if (!l) return;
+    var on = false; try { on = localStorage.getItem('fp_dev') === '1'; } catch (x) {}
+    if (!on) return;
+    if (!demoHoja) {
+      css_(); demoHoja = hoja('fp-demo', 'Demo de descuentos', 'min(70vh,560px)');
+      var h = demoHtml().replace(/<div class="fpp-h3">[^<]*<\/div>/, '').replace(/<details class="fpp-hw"><summary>[^<]*<\/summary><div class="c">/, '<div class="c">').replace(/<\/div><\/details>$/, '</div>');
+      demoHoja.body.innerHTML = h;
+    }
+    demoHoja.abrir();
+  });
+
   var _devN = 0, _devT = 0;
   document.addEventListener('click', function (e) {
     var h = e.target.closest && e.target.closest('.fpp-h3');
