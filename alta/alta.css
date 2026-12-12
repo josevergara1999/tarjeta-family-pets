@@ -296,3 +296,10 @@
   .fp-campana::after { animation: none; }
   .fp-boton { transition: none; }
 }
+
+.fp-guia { text-align: center; margin-top: 22px; }
+.fp-guia-ic { display: inline-flex; width: 72px; height: 72px; border-radius: 20px; background: #eef; color: #00008b; align-items: center; justify-content: center; margin-bottom: 14px; }
+.fp-guia-ic svg { width: 34px; height: 34px; }
+.fp-flecha { text-align: center; font-size: 44px; line-height: 1; color: #00008b; margin-top: 18px; animation: fp-rebote 1.1s ease-in-out infinite; }
+@keyframes fp-rebote { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .fp-flecha { animation: none; } }

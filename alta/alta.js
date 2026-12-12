@@ -42,6 +42,34 @@
   // entrar por aquí es un callejón sin salida si no se avisa.
   var esInterno = /Instagram|FBAN|FBAV|FBIOS|FB_IAB|Line\/|TikTok|BytedanceWebview|Snapchat|Pinterest|LinkedInApp|Twitter|MicroMessenger/i.test(ua);
 
+
+  // Origen de la visita (p. ej. ?o=ig). En iPhone la tarjeta instalada no comparte memoria con
+  // Safari, así que lo guardamos aquí y además lo metemos en la dirección de inicio de la app.
+  var ORIGEN = (function () {
+    try {
+      var o = new URL(location.href).searchParams.get('o');
+      if (o && /^[a-z0-9-]{1,12}$/.test(o)) { guardar('fp_origen', o); return o; }
+    } catch (e) {}
+    return leer('fp_origen') || '';
+  })();
+  var DESDE_IG = ORIGEN === 'ig';
+
+  (function manifestConOrigen() {
+    if (!ORIGEN || !window.Blob || !window.URL) return;
+    try {
+      var l = document.querySelector('link[rel="manifest"]');
+      if (!l) return;
+      var base = new URL('./', location.href).href;
+      fetch(l.href).then(function (r) { return r.json(); }).then(function (m) {
+        m.start_url = base + '?o=' + ORIGEN;
+        m.scope = base;
+        m.id = new URL(m.id || './', base).href;
+        if (m.icons) m.icons.forEach(function (i) { i.src = new URL(i.src, base).href; });
+        l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+
   var hayAvisos = ('Notification' in window);
 
   function estaInstalada() {
@@ -59,6 +87,7 @@
     bajar:     '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>',
     agregar:   '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
     puntos:    '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
+    menu:      '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>',
     puntosV:   '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>',
     safari:    '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
     ajustes:   '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.32 1.77l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.6 1.6 0 00-1.77-.32 1.6 1.6 0 00-1 1.47V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1.05-1.47 1.6 1.6 0 00-1.77.32l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.6 1.6 0 00.32-1.77 1.6 1.6 0 00-1.47-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.47-1.05 1.6 1.6 0 00-.32-1.77l-.06-.06a2 2 0 112.83-2.83l.06.06a1.6 1.6 0 001.77.32H9a1.6 1.6 0 001-1.47V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.47 1.6 1.6 0 001.77-.32l.06-.06a2 2 0 112.83 2.83l-.06.06a1.6 1.6 0 00-.32 1.77V9a1.6 1.6 0 001.47 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.47 1z"/></svg>',
@@ -137,23 +166,49 @@
   // ── 1 · Instalar ─────────────────────────────────────────────────────────
 
   function pantallaIOS() {
+    var titulo = DESDE_IG ? 'Instala la tarjeta y accede a tu 50% off' : 'Guarda tu tarjeta';
+    var bajada = DESDE_IG
+      ? 'Agrégala a tu pantalla de inicio e inscríbete en el Club Family Pet&rsquo;s. Tu 50% de descuento te espera ahí.'
+      : 'Queda como una aplicación en tu pantalla de inicio. Se abre rápido y no ocupa espacio.';
     pintar(
-      cabecera('Guarda tu tarjeta',
-        'Queda como una aplicación en tu pantalla de inicio. Se abre rápido y no ocupa espacio.',
-        'Family Pet&rsquo;s') +
-      '<ul class="fp-pasos fp-entra-3">' +
-        paso(IC.puntos,    'Paso 1', 'Toca <b>los tres puntos</b>, abajo a la derecha.') +
-        paso(IC.compartir, 'Paso 2', 'Elige <b>Compartir</b>.') +
-        paso(IC.agregar,   'Paso 3', 'Baja y elige <b>Agregar a inicio</b>.') +
-        paso(IC.abrir,     'Paso 4', 'Cierra Safari y <b>abre la tarjeta desde su ícono</b>. Aquí dentro no funciona.', true) +
-      '</ul>' +
+      cabecera(titulo, bajada, DESDE_IG ? 'Club Family Pet&rsquo;s' : 'Family Pet&rsquo;s') +
       '<div class="fp-abajo">' +
-        '<p class="fp-nota">Si tu Safari muestra el ícono de compartir en la barra de abajo, tócalo directamente.</p>' +
+        '<button class="fp-boton" id="fp-instalar" type="button">Instalar mi tarjeta</button>' +
+        '<p class="fp-nota">Te mostramos los toques paso a paso. Toma menos de un minuto.</p>' +
         '<button class="fp-menor" id="fp-saltar" type="button">Ya la agregué</button>' +
       '</div>'
     );
+    al('fp-instalar', function () { guiaIOS(0); });
     al('fp-saltar', saltarInstalacion);
   }
+
+  // Guía de iPhone: un paso por pantalla, con una flecha hacia la barra de Safari.
+  function guiaIOS(n) {
+    var pasos = [
+      { ic: IC.menu,      t: 'Toca el ícono <b>&#8801;</b>',        d: 'Está en la barra de abajo de Safari. Si ves los tres puntos &#8943;, toca esos.' },
+      { ic: IC.compartir, t: 'Elige <b>Compartir</b>',              d: 'Aparece en la lista que se abre.' },
+      { ic: IC.agregar,   t: 'Baja y elige <b>Agregar a inicio</b>', d: 'Después toca <b>Agregar</b>, arriba a la derecha.' },
+      { ic: IC.abrir,     t: 'Abre la tarjeta desde su <b>ícono</b>', d: 'Cierra Safari y entra desde la pantalla de inicio. Aquí dentro no funciona.' }
+    ];
+    var p = pasos[n], ultimo = n === pasos.length - 1;
+    pintar(
+      '<div class="fp-logo fp-entra"><span>FAMILY</span><span>PET&rsquo;S</span></div>' +
+      '<p class="fp-eyebrow fp-entra-2">Paso ' + (n + 1) + ' de ' + pasos.length + '</p>' +
+      '<div class="fp-guia fp-entra-3"><span class="fp-guia-ic">' + p.ic + '</span>' +
+        '<h1 class="fp-titulo">' + p.t + '</h1><p class="fp-bajada">' + p.d + '</p></div>' +
+      (n < 3 ? '<div class="fp-flecha" aria-hidden="true">&#8595;</div>' : '') +
+      '<div class="fp-abajo">' +
+        (ultimo
+          ? '<button class="fp-boton" id="fp-listo" type="button">Listo, ya la agregué</button>'
+          : '<button class="fp-boton" id="fp-sig" type="button">Siguiente</button>') +
+        '<button class="fp-menor" id="fp-atras" type="button">' + (n ? 'Volver al paso anterior' : 'Volver') + '</button>' +
+      '</div>'
+    );
+    al('fp-sig', function () { guiaIOS(n + 1); });
+    al('fp-listo', saltarInstalacion);
+    al('fp-atras', function () { if (n) guiaIOS(n - 1); else pantallaIOS(); });
+  }
+
 
   function pantallaAndroid() {
     var conBoton = !!promptAndroid;
