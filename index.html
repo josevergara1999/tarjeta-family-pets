@@ -92,20 +92,10 @@ function ctx(){if(!C){try{C=new(window.AudioContext||window.webkitAudioContext)(
 var k=C.createDynamicsCompressor(),o=C.createGain(),m=C.createGain();
 k.threshold.value=-18;k.knee.value=12;k.ratio.value=8;k.attack.value=.002;k.release.value=.15;
 m.gain.value=1;o.gain.value=1.35;m.connect(k);k.connect(o);o.connect(C.destination);M=m}catch(e){}}return C}
-// iOS sin audioSession (anterior a 16.4): un <audio> mudo en bucle saca el WebAudio del canal que calla el interruptor de silencio.
-function quiet(){if(SA){if(SA.paused&&!document.hidden)SA.play().catch(function(){});return}
-var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-if(!ios||navigator.audioSession)return;
-try{var N=4000,b=new Uint8Array(44+N),v=new DataView(b.buffer),i;
-[[0,"RIFF"],[8,"WAVEfmt "],[36,"data"]].forEach(function(p){for(i=0;i<p[1].length;i++)b[p[0]+i]=p[1].charCodeAt(i)});
-v.setUint32(4,36+N,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);v.setUint32(40,N,true);
-for(i=44;i<44+N;i++)b[i]=128;
-var a=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));a.loop=true;a.setAttribute("playsinline","");a.setAttribute("x-webkit-airplay","deny");
-SA=a;a.play().catch(function(){SA=null});
-document.addEventListener("visibilitychange",function(){if(SA&&document.hidden)SA.pause()})}catch(e){SA=null}}
-// Primer toque: sesión de audio "playback" (iOS 16.4+: suena aunque el teléfono esté en silencio) y se despierta el contexto.
-function unlock(){try{var s=navigator.audioSession;if(s&&s.type!=="playback")s.type="playback"}catch(e){}
-var c=ctx();if(c&&c.state!=="running")c.resume().catch(function(){});quiet()}
+// Audio "ambient": se mezcla con lo que ya suena (Spotify, etc.) y no lo pausa. Sin bucle mudo ni sesión "playback".
+function quiet(){}
+function unlock(){try{var s=navigator.audioSession;if(s&&s.type!=="ambient")s.type="ambient"}catch(e){}
+var c=ctx();if(c&&c.state!=="running")c.resume().catch(function(){})}
 ["pointerdown","touchstart","click","keydown"].forEach(function(ev){addEventListener(ev,unlock,{capture:true,passive:true})});
 // Una nota: oscilador con ataque rápido y caída suave. Todo se sintetiza aquí, sin archivos de audio.
 function n(f,t,d,o){var c=ctx();if(!c||c.state!=="running")return;o=o||{};var s=c.currentTime+t,g=c.createGain(),os=c.createOscillator(),fl=null;
