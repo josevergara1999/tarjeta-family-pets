@@ -30,11 +30,12 @@
     capa.innerHTML =
       '<img src="assets/fp-logo.png" alt="Family Pet’s">' +
       '<h1>Ya tengo mi tarjeta</h1>' +
-      '<p>Escribe el código que te enviaron por WhatsApp. Sirve una sola vez.</p>' +
+      '<p>Escribe el código que te enviaron por WhatsApp o por correo. Sirve una sola vez.</p>' +
       '<input id="fpe-c" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX">' +
       '<div class="er" id="fpe-e"></div>' +
       '<button class="bt" id="fpe-ok" type="button">Entrar a la tarjeta</button>' +
-            '<button class="vo" id="fpe-no" type="button">Volver</button>';
+      '<button class="vo" id="fpe-perdi" type="button">Perdí mi tarjeta</button>' +
+      '<button class="vo" id="fpe-no" type="button">Volver</button>';
     document.body.appendChild(capa);
     var inp = capa.querySelector('#fpe-c'), er = capa.querySelector('#fpe-e'), ok = capa.querySelector('#fpe-ok');
     function formato() {
@@ -53,7 +54,7 @@
     ok.onclick = enviar;
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') enviar(); });
     capa.querySelector('#fpe-no').onclick = function () { capa.remove(); capa = null; };
-    // «Perdí mi tarjeta» oculto hasta tener correo (Resend)
+    capa.querySelector('#fpe-perdi').onclick = function () { recuperar(); };
     setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
   }
 
