@@ -309,6 +309,10 @@ input[type="date"]{color-scheme:light}
         <input type="checkbox" checked="{{ sorteo }}" onChange="{{ onSorteo }}" style="margin-top:2px;width:18px;height:18px;flex:none;accent-color:#00008b">
         <span>Quiero participar en el sorteo mensual (opcional).</span>
       </label>
+      <sc-if value="{{ verIg }}" hint-placeholder-val="{{ false }}">      <label style="display:flex;gap:10px;align-items:flex-start;font-size:12px;font-weight:300;line-height:1.45;color:#565b8c">
+        <input type="checkbox" checked="{{ igManual }}" onChange="{{ onIg }}" style="margin-top:2px;width:18px;height:18px;flex:none;accent-color:#00008b">
+        <span>Llegué por el enlace de Instagram y quiero mi 50% en la primera compra.</span>
+      </label></sc-if>
     </div>
     <button onClick="{{ submit }}" style="{{ submitStyle }}">Crear mi tarjeta</button>
     <div style="font-size:11px;font-weight:300;color:rgba(86,91,140,.65);text-align:center;margin-top:-8px">Tus datos solo se usan para personalizar tu tarjeta.</div>
@@ -536,7 +540,7 @@ class Component extends DCLogic {
     { id: 'tarjeta3', img: window.fpCardImg('3'), layers: window.fpCardLayers('3'), light: false, emblem: false },
     { id: 'tarjeta4', img: window.fpCardImg('4'), layers: window.fpCardLayers('4'), light: true, emblem: false },
   ];
-  state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', pet: '', consent: false, sorteo: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '', nfcHide: !!window.__fpNfc, nfcInstant: false }, this.saved());
+  state = Object.assign({ phase: 'intro', name: '', email: '', dob: '', pet: '', consent: false, sorteo: false, igManual: false, sel: 1, dx: 0, dy: 0, dragging: false, mode: null, docking: false, pressed: false, dockCopy: null, dockAnim: false, flipped: false, stamps: 0, justStamped: -1, reward: false, tc: { x: 0, y: 0, on: false }, th: { x: 0, y: 0, on: false }, vdy: 0, vDragging: false, vPhase: null, vCopy: null, vAnim: null, qr: false, meta: 0, perk: '', code: '', welcome: '', sorteoTxt: '', nfcHide: !!window.__fpNfc, nfcInstant: false }, this.saved());
   saved() {
     // Demo del sello por NFC (?demo=1&nfc=demo): tarjeta de muestra, sin servidor y sin tocar la tarjeta real.
     // Con ?demo=1 a secas pasa lo mismo, y aparece el botón «Sello con NFC» con una lectura simulada.
@@ -1394,7 +1398,7 @@ class Component extends DCLogic {
     requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ dockAnim: 'in' })));
     // Mientras corre la animación se crea la tarjeta de verdad en el servidor.
     const s0 = this.state;
-    const reg = window.FP.cred() ? Promise.resolve() : window.FP.registrar({ nombre: s0.name.trim().replace(/\s+/g, ' '), email: s0.email, tarjeta: this.cards[s0.sel].id, acepta: !!s0.consent, nacimiento: s0.dob, mascota: s0.pet, sorteo: !!s0.sorteo, origen: (function () { try { return localStorage.getItem('fp_origen') || undefined; } catch (e) {} })() });
+    const reg = window.FP.cred() ? Promise.resolve() : window.FP.registrar({ nombre: s0.name.trim().replace(/\s+/g, ' '), email: s0.email, tarjeta: this.cards[s0.sel].id, acepta: !!s0.consent, nacimiento: s0.dob, mascota: s0.pet, sorteo: !!s0.sorteo, origen: (function () { try { return localStorage.getItem('fp_origen') || (s0.igManual ? 'ig' : undefined); } catch (e) { return s0.igManual ? 'ig' : undefined; } })() });
     setTimeout(() => {
       reg.then(() => {
         const c = window.FP.cred();
@@ -1567,6 +1571,9 @@ class Component extends DCLogic {
       consent: !!s.consent, sorteo: !!s.sorteo,
       onConsent: e => this.setState({ consent: !!e.target.checked }),
       onSorteo: e => this.setState({ sorteo: !!e.target.checked }),
+      verIg: this.fpInstalada() && !(function () { try { return localStorage.getItem('fp_origen'); } catch (e) {} })(),
+      igManual: !!s.igManual,
+      onIg: e => this.setState({ igManual: !!e.target.checked }),
       submit: () => { if (this.canSubmit()) this.go('select'); },
       submitStyle: {
         width: '100%', padding: 16, borderRadius: 999, border: 'none',

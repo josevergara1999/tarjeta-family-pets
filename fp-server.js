@@ -5,6 +5,14 @@
   var slug = 'family-pets';
   try { localStorage.setItem('fp_slug', slug); } catch (e) {}
 
+  // Si abren el enlace con origen (?o=ig), se avisa al servidor: respaldo para iPhone, donde la app instalada lo pierde.
+  try {
+    var o0 = q.get('o');
+    if (o0 && /^[a-z0-9-]{1,12}$/.test(o0) && !localStorage.getItem('fp_cred_' + slug)) {
+      fetch(API + '/api/fp/' + slug + '/visita', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origen: o0 }), keepalive: true }).catch(function () {});
+    }
+  } catch (e) {}
+
   var CRED = 'fp_cred_' + slug;
   function cred() { try { return JSON.parse(localStorage.getItem(CRED) || 'null'); } catch (e) { return null; } }
   function guardar(c) { try { localStorage.setItem(CRED, JSON.stringify(c)); } catch (e) {} }
