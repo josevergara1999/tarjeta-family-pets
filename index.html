@@ -775,7 +775,9 @@ class Component extends DCLogic {
       up.oferta = this.ofertaDe(e.cupones);
       up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ' · en caja, muestra este código'
         : (this.canjeHoy() ? '✔ Ya canjeaste tu descuento de bienvenida' : '');
-      const subio = n > s.stamps;
+      // Celular nuevo (recién entró con invitación): los sellos que ya tenía no son "nuevos", no se celebran.
+      let primera = false; try { const g = JSON.parse(localStorage.getItem(this.KEY) || 'null'); primera = !(g && g.done); } catch (e2) {}
+      const subio = n > s.stamps && !primera;
       if (n !== s.stamps) { up.stamps = n; up.justStamped = subio ? n - 1 : -1; this._rewardOff = false; }
       const premio = !!e.puedeCanjear && !this._rewardOff;
       if (subio && window.FX && !this._nfcOn) { if (premio) FX.ok('¡Completaste tu colección!', 'Pide tu premio en caja', { big: true }); else FX.ok('¡Sello sumado!', n + ' de ' + meta + ' sellos'); }
