@@ -84,6 +84,7 @@
 
   var IC = {
     compartir: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>',
+    vermas:    '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/></svg>',
     bajar:     '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>',
     agregar:   '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
     puntos:    '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
@@ -190,7 +191,7 @@
       '<ul class="fp-pasos fp-entra-3">' +
         paso(IC.menu, 'Paso 1', 'Toca el ícono <b>&#8801;</b> de la barra de abajo de Safari. Si ves los tres puntos &#8943;, toca esos.') +
         paso(IC.compartir, 'Paso 2', 'Elige <b>Compartir</b>.') +
-        paso(IC.menu, 'Paso 3', 'Toca <b>Ver más</b>. Es la última opción de la lista.') +
+        paso(IC.vermas, 'Paso 3', 'Toca <b>Ver más</b>. Es la última opción de la lista.') +
         paso(IC.agregar, 'Paso 4', 'Ahora sí aparece <b>Agregar a inicio</b>. Tócalo y luego toca <b>Agregar</b>, arriba a la derecha.') +
         paso(IC.abrir, 'Paso 5', 'Cierra Safari y abre la tarjeta desde su <b>ícono</b> en la pantalla de inicio. Dentro de Safari no funciona.', true) +
       '</ul>' +
