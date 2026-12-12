@@ -63,6 +63,16 @@
   function perfil() { return conCred('/perfil'); }
   function perfilCorreo(email) { return conCred('/perfil/correo', { email: email }); }
   function historial() { return conCred('/historial'); }
+  function invitar() { return conCred('/invitar'); }
+  // Abre en este celular la tarjeta de otra persona con un código de invitación (un solo uso).
+  function entrar(inv) {
+    return api('/entrar', { invitacion: inv }).then(function (r) {
+      guardar({ codigo: r.codigo, clave: r.clave, codigo6: r.codigo6, qrSeg: r.qrSeg || 120, meta: r.meta || 8 });
+      var sel = parseInt(String(r.tarjeta || '').slice(-1), 10);
+      try { localStorage.setItem('familypets_club_v1', JSON.stringify({ done: true, sel: sel >= 1 && sel <= 4 ? sel - 1 : 0, name: r.nombre || '', email: '', dob: '', pet: '', stamps: 0 })); } catch (e) {}
+      return r;
+    });
+  }
 
   // QR que cambia solo: FP1.<codigo>.<ventana>.<firma>. La clave nunca viaja; el servidor
   // recalcula la firma con la que tiene guardada. Una foto del QR deja de servir en unos minutos.
@@ -91,5 +101,5 @@
     return cv;
   }
 
-  window.FP = { slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, perfil: perfil, perfilCorreo: perfilCorreo, historial: historial, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
+  window.FP = { slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, perfil: perfil, perfilCorreo: perfilCorreo, historial: historial, invitar: invitar, entrar: entrar, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
 })();

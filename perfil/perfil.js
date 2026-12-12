@@ -301,6 +301,9 @@
       '<div class="fpp-l" style="margin-top:14px">Correo electrónico</div><input class="fpp-in" id="fpp-mail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@correo.com">' +
       '<div class="fpp-m" id="fpp-msg"></div>' +
       '<button type="button" class="fpp-b" id="fpp-gua" disabled>Guardar correo</button>' +
+      '<div class="fpp-h3">Invitar a mi familia</div>' +
+      '<div class="sub" style="margin:0">Comparte tu tarjeta con quien compra por ti: los sellos se juntan en la misma cuenta. La invitación sirve una sola vez y vence en 24 horas.</div>' +
+      '<button type="button" class="fpp-b" id="fpp-inv">Invitar por WhatsApp</button><div class="fpp-m" id="fpp-invm"></div>' +
       '<div class="fpp-h3">¿Cómo funciona?</div>' +
       '<details class="fpp-hw"><summary>Sellos, descuentos y premios</summary><div class="c">' + COMO + '</div></details>' +
       '<div class="fpp-h3">Tu tarjeta base</div>' +
@@ -335,6 +338,9 @@
         try { var k = Object.keys(localStorage).filter(function (x) { return /^fp_state|^family_pets_state|state/i.test(x) && x.indexOf('fp_card') < 0; }); k.forEach(function (x) { try { var o = JSON.parse(localStorage.getItem(x)); if (o && o.done && 'email' in o) { o.email = orig; localStorage.setItem(x, JSON.stringify(o)); } } catch (e) {} }); } catch (e) {}
       }).catch(function (e) { msg.style.color = '#c9485b'; msg.textContent = (e && e.message) || 'No se pudo guardar.'; gua.disabled = false; })
         .then(function () { gua.textContent = 'Guardar correo'; if (mail.value.trim().toLowerCase() === orig) gua.disabled = true; });
+    };
+    b.querySelector('#fpp-inv').onclick = function () {
+      if (window.FPEntrar) window.FPEntrar.invitar(b.querySelector('#fpp-inv'), b.querySelector('#fpp-invm'));
     };
     b.querySelector('#fpp-foto').onclick = function () {
       if (window.fpElegirFoto) window.fpElegirFoto();
