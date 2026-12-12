@@ -571,6 +571,13 @@ class Component extends DCLogic {
     if (this._going) return; this._going = true;
     this.fade(this.screenEl(), 280, () => { this._going = false; this.setState(Object.assign({ phase }, extra || {})); });
   }
+  // «Cancelar código»: el código de 6 dígitos actual se invalida en el servidor y se guarda uno nuevo.
+  cancelCode() {
+    if (this._closing) return;
+    const F = window.FP;
+    if (F && F.cred() && F.rotarCodigo) F.rotarCodigo().then(r => { if (r && r.codigo6) this.setState({ code: this.fmtCode(r.codigo6) }); }).catch(() => {});
+    this.closeQR();
+  }
   closeQR(cb) {
     if (this._closing) return; this._closing = true;
     cancelAnimationFrame(this._qra);
@@ -1529,7 +1536,7 @@ class Component extends DCLogic {
       vEngrave: this.engrave(chosen.light, 13),
       visitDown: e => this.startVisitDrag(e),
       qr: s.qr, qrGap: s.qr ? 112 : 0,
-      qrClose: e => { e.stopPropagation(); this.closeQR(); },
+      qrClose: e => { e.stopPropagation(); this.cancelCode(); },
       demoScanOn: false,
       simulateScan: () => this.simulateScan(),
       qrDataUrl: this._qrData || '',

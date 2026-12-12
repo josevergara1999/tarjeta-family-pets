@@ -64,6 +64,10 @@
   function perfilCorreo(email) { return conCred('/perfil/correo', { email: email }); }
   function historial() { return conCred('/historial'); }
   function invitar() { return conCred('/invitar'); }
+  // Cancela el código de 6 dígitos y guarda el nuevo; el siguiente deslizamiento muestra ese.
+  function rotarCodigo() {
+    return conCred('/codigo/rotar').then(function (r) { var c = cred(); if (c && r && r.codigo6) { c.codigo6 = r.codigo6; guardar(c); } return r; });
+  }
   // Abre en este celular la tarjeta de otra persona con un código de invitación (un solo uso).
   // Pide un código de recuperación al correo con que se inscribió. La respuesta es la misma exista o no.
   function recuperar(email) { return api('/recuperar', { email: email }); }
@@ -76,18 +80,12 @@
     });
   }
 
-  // QR que cambia solo: FP1.<codigo>.<ventana>.<firma>. La clave nunca viaja; el servidor
-  // recalcula la firma con la que tiene guardada. Una foto del QR deja de servir en unos minutos.
-  function ventana() { var c = cred(); return Math.floor(Date.now() / 1000 / ((c && c.qrSeg) || 120)); }
+  // QR único: FP2.<6 dígitos>, el mismo código que se teclea. Dura hasta que la caja lo usa
+  // (sale uno nuevo), el cliente lo cancela, o pasan 24 h. "ventana" es el código vigente.
+  function ventana() { var c = cred(); return (c && c.codigo6) || ''; }
   function qrText() {
-    var c = cred(); if (!c) return Promise.reject(new Error('sin tarjeta'));
-    var t = ventana(), enc = new TextEncoder();
-    return crypto.subtle.importKey('raw', enc.encode(c.clave), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-      .then(function (k) { return crypto.subtle.sign('HMAC', k, enc.encode(c.codigo + '.' + t)); })
-      .then(function (sig) {
-        var hex = Array.prototype.map.call(new Uint8Array(sig), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-        return 'FP1.' + c.codigo + '.' + t + '.' + hex.slice(0, 16);
-      });
+    var c = cred(); if (!c || !c.codigo6) return Promise.reject(new Error('sin tarjeta'));
+    return Promise.resolve('FP2.' + c.codigo6);
   }
 
   // Dibuja el QR en un canvas cuadrado con margen blanco.
@@ -103,5 +101,5 @@
     return cv;
   }
 
-  window.FP = { slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, perfil: perfil, perfilCorreo: perfilCorreo, historial: historial, invitar: invitar, entrar: entrar, recuperar: recuperar, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
+  window.FP = { slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, perfil: perfil, perfilCorreo: perfilCorreo, historial: historial, invitar: invitar, rotarCodigo: rotarCodigo, entrar: entrar, recuperar: recuperar, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
 })();
