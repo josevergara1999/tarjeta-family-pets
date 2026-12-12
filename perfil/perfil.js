@@ -288,19 +288,6 @@
     demoHoja.abrir();
   });
 
-  var _devN = 0, _devT = 0;
-  document.addEventListener('click', function (e) {
-    var h = e.target.closest && e.target.closest('.fpp-h3');
-    if (!h || h.textContent.trim() !== '¿Cómo funciona?') return;
-    var now = Date.now(); _devN = (now - _devT < 1500) ? _devN + 1 : 1; _devT = now;
-    if (_devN < 5) return;
-    _devN = 0;
-    var on = false; try { on = localStorage.getItem('fp_dev') === '1'; localStorage.setItem('fp_dev', on ? '0' : '1'); } catch (x) {}
-    var w = h.nextElementSibling; if (!w) return;
-    var ex = w.parentNode.querySelector('.fpp-demo-w');
-    if (ex) ex.innerHTML = on ? '' : demoHtml();
-  });
-
   function perfilArmar() {
     css_(); perf = hoja('fp-perfil', 'Mi perfil', 'min(92vh,780px)');
     var b = perf.body;
@@ -316,7 +303,6 @@
       '<button type="button" class="fpp-b" id="fpp-gua" disabled>Guardar correo</button>' +
       '<div class="fpp-h3">¿Cómo funciona?</div>' +
       '<details class="fpp-hw"><summary>Sellos, descuentos y premios</summary><div class="c">' + COMO + '</div></details>' +
-      '<div class="fpp-demo-w">' + demoHtml() + '</div>' +
       '<div class="fpp-h3">Tu tarjeta base</div>' +
       '<div class="sub" style="margin:0">Elige el diseño que quieres usar. Tus sellos se mantienen.</div>' +
       '<div class="fpp-base" id="fpp-base" role="radiogroup" aria-label="Tarjeta base"></div>' +
