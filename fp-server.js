@@ -65,6 +65,8 @@
   function historial() { return conCred('/historial'); }
   function invitar() { return conCred('/invitar'); }
   // Abre en este celular la tarjeta de otra persona con un código de invitación (un solo uso).
+  // Pide un código de recuperación al correo con que se inscribió. La respuesta es la misma exista o no.
+  function recuperar(email) { return api('/recuperar', { email: email }); }
   function entrar(inv) {
     return api('/entrar', { invitacion: inv }).then(function (r) {
       guardar({ codigo: r.codigo, clave: r.clave, codigo6: r.codigo6, qrSeg: r.qrSeg || 120, meta: r.meta || 8 });
@@ -101,5 +103,5 @@
     return cv;
   }
 
-  window.FP = { slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, perfil: perfil, perfilCorreo: perfilCorreo, historial: historial, invitar: invitar, entrar: entrar, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
+  window.FP = { slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, perfil: perfil, perfilCorreo: perfilCorreo, historial: historial, invitar: invitar, entrar: entrar, recuperar: recuperar, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
 })();
