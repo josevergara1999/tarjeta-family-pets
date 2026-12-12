@@ -617,12 +617,30 @@ class Component extends DCLogic {
       } catch (e) {}
       this.setState({ vCopy: { x, y, dIn, k, dOut: 0 } });
     }
-    this.setState({ vdy: Math.max(0, dy * 0.95), vDragging: true, th: { x: 0, y: 0, on: false } });
+    const v = Math.max(0, dy * 0.95);
+    // Espera de 12 h activa: la tarjeta llega a la mitad del recorrido y rebota.
+    if (this._lockUntil > Date.now() && v >= 85) { this.visitBounce(); return; }
+    this.setState({ vdy: v, vDragging: true, th: { x: 0, y: 0, on: false } });
+  }
+  lockMsg() {
+    const ms = (this._lockUntil || 0) - Date.now(); if (ms <= 0) return null;
+    const m = Math.ceil(ms / 60000), h = Math.floor(m / 60), r = m % 60;
+    return 'Te quedan ' + (h > 0 ? h + ' h' + (r ? ' ' + r + ' min' : '') : m + ' min') + ' para volver a comprar o canjear';
+  }
+  visitBounce() {
+    if (this._vmv) { window.removeEventListener('pointermove', this._vmv); window.removeEventListener('pointerup', this._vup); window.removeEventListener('pointercancel', this._vup); this._vmv = null; }
+    this._vdrag = null;
+    this.setState({ vdy: 85, vDragging: false });
+    setTimeout(() => this.setState({ vAnim: 'back', vdy: 0 }), 30);
+    setTimeout(() => { this.setState({ vCopy: null, vAnim: null, vdy: 0 }); this._vMoved = false; }, 560);
+    const t = this.lockMsg();
+    if (window.FX && t) FX.err('Aún no puedes', t); else { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
   }
   visitEnd() {
     if (this._vmv) { window.removeEventListener('pointermove', this._vmv); window.removeEventListener('pointerup', this._vup); window.removeEventListener('pointercancel', this._vup); this._vmv = null; }
     const d = this._vdrag; this._vdrag = null;
     if (!d || !d.started) return;
+    if (this._lockUntil > Date.now()) { const t = this.lockMsg(); if (window.FX && t) FX.err('Aún no puedes', t); }
     if (this.state.vdy > 170) this.insertVisit();
     else {
       this.setState({ vAnim: 'back', vDragging: false, vdy: 0 });
@@ -773,6 +791,7 @@ class Component extends DCLogic {
       const s = this.state, meta = Math.min(20, Math.max(3, e.meta || 8)), n = Math.min(e.socio.saldo, meta);
       const up = { meta, code: this.fmtCode(e.socio.codigo6), welcome: (e.cupon && e.cupon.estado === 'activo') ? (e.cupon.descripcion || '') : '', sorteoTxt: e.sorteoTexto || '' };
       up.oferta = this.ofertaDe(e.cupones);
+      this._lockUntil = (e.puedeSellar === false && e.faltanMin > 0) ? Date.now() + e.faltanMin * 60000 : 0;
       up.perk = e.cupon && e.cupon.estado === 'activo' ? '🎁 ' + (e.cupon.descripcion || 'Descuento de bienvenida') + ' · en caja, muestra este código'
         : (this.canjeHoy() ? '✔ Ya canjeaste tu descuento de bienvenida' : '');
       // Celular nuevo (recién entró con invitación): los sellos que ya tenía no son "nuevos", no se celebran.
