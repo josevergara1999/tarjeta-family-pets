@@ -249,8 +249,8 @@
     '<h4>Tu premio</h4><p>Al juntar 20 sellos eliges una de dos:</p>' +
     '<p>• <b>Gift card de $50.000</b> para usar en el local.</p>' +
     '<p>• <b>50 % de descuento en tu siguiente compra</b>: compra mínima $50.000, descuento máximo $50.000, un solo uso.</p>' +
-    '<h4>Descuento de bienvenida</h4><p>Al inscribirte tienes <b>25 % de descuento</b> en tu primera compra. Muestra tu código en caja. Dura <b>30 días</b> desde tu inscripción y se usa una sola vez.</p>' +
-    '<h4>Si llegaste por Instagram</h4><p>Las primeras 20 personas tienen <b>50 % de descuento</b> en su primera compra, hasta $100.000 de compra (descuento máximo $50.000). Dura <b>72 horas</b> desde que te inscribes. Si no lo usas a tiempo, te queda el 25 % de bienvenida. No se suman.</p>' +
+    '<h4>Descuento de bienvenida</h4><p>Al inscribirte tienes <b>25 % de descuento</b> en tu primera compra. Muestra tu código en caja. Dura <b>30 días</b> desde tu inscripción y se usa una sola vez.</p><p><b>Ojo:</b> la compra en que usas un descuento de bienvenida (el 25 % o el de Instagram) <b>no suma sellos</b>, sea cual sea el monto. Desde tu siguiente compra, sin descuento de entrada, empiezas a sumar normal.</p>' +
+    '<h4>Si llegaste por Instagram</h4><p>Las primeras 20 personas tienen <b>50 % de descuento</b> en su primera compra, hasta $100.000 de compra (descuento máximo $50.000). Dura <b>72 horas</b> desde que te inscribes. Si no lo usas a tiempo, te queda el 25 % de bienvenida. No se suman, y esa primera compra tampoco suma sellos.</p>' +
     '<h4>Importante</h4><p>Muestra siempre tu código o QR en caja antes de pagar. Los sellos y descuentos son personales.</p>';
 
   function demoHtml() {
