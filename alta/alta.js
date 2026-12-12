@@ -174,39 +174,32 @@
       cabecera(titulo, bajada, DESDE_IG ? 'Club Family Pet&rsquo;s' : 'Family Pet&rsquo;s') +
       '<div class="fp-abajo">' +
         '<button class="fp-boton" id="fp-instalar" type="button">Instalar mi tarjeta</button>' +
-        '<p class="fp-nota">Te mostramos los toques paso a paso. Toma menos de un minuto.</p>' +
+        '<p class="fp-nota">Te mostramos los 4 pasos en una sola lista. Toma menos de un minuto.</p>' +
         '<button class="fp-menor" id="fp-saltar" type="button">Ya la agregué</button>' +
       '</div>'
     );
-    al('fp-instalar', function () { guiaIOS(0); });
+    al('fp-instalar', function () { guiaIOS(); });
     al('fp-saltar', saltarInstalacion);
   }
 
-  // Guía de iPhone: un paso por pantalla, con una flecha hacia la barra de Safari.
-  function guiaIOS(n) {
-    var pasos = [
-      { ic: IC.menu,      t: 'Toca el ícono <b>&#8801;</b>',        d: 'Está en la barra de abajo de Safari. Si ves los tres puntos &#8943;, toca esos.' },
-      { ic: IC.compartir, t: 'Elige <b>Compartir</b>',              d: 'Aparece en la lista que se abre.' },
-      { ic: IC.agregar,   t: 'Baja y elige <b>Agregar a inicio</b>', d: 'Después toca <b>Agregar</b>, arriba a la derecha.' },
-      { ic: IC.abrir,     t: 'Abre la tarjeta desde su <b>ícono</b>', d: 'Cierra Safari y entra desde la pantalla de inicio. Aquí dentro no funciona.' }
-    ];
-    var p = pasos[n], ultimo = n === pasos.length - 1;
+  // Guía de iPhone: lista completa en una sola pantalla (el menú de Safari tapa la vista).
+  function guiaIOS() {
     pintar(
       '<div class="fp-logo fp-entra"><span>FAMILY</span><span>PET&rsquo;S</span></div>' +
-      '<p class="fp-eyebrow fp-entra-2">Paso ' + (n + 1) + ' de ' + pasos.length + '</p>' +
-      '<div class="fp-guia fp-entra-3"><span class="fp-guia-ic">' + p.ic + '</span>' +
-        '<h1 class="fp-titulo">' + p.t + '</h1><p class="fp-bajada">' + p.d + '</p></div>' +
-      (n < 3 ? '<div class="fp-flecha" aria-hidden="true">&#8595;</div>' : '') +
+      '<p class="fp-eyebrow fp-entra-2">Son 4 pasos. Léelos antes de empezar</p>' +
+      '<ul class="fp-pasos fp-entra-3">' +
+        paso(IC.menu, 'Paso 1', 'Toca el ícono <b>&#8801;</b> de la barra de abajo de Safari. Si ves los tres puntos &#8943;, toca esos.') +
+        paso(IC.compartir, 'Paso 2', 'Elige <b>Compartir</b>.') +
+        paso(IC.agregar, 'Paso 3', 'Baja y elige <b>Agregar a inicio</b>. Luego toca <b>Agregar</b>, arriba a la derecha.') +
+        paso(IC.abrir, 'Paso 4', 'Cierra Safari y abre la tarjeta desde su <b>ícono</b> en la pantalla de inicio. Dentro de Safari no funciona.', true) +
+      '</ul>' +
       '<div class="fp-abajo">' +
-        (ultimo
-          ? '<button class="fp-boton" id="fp-listo" type="button">Listo, ya la agregué</button>'
-          : '<button class="fp-boton" id="fp-sig" type="button">Siguiente</button>') +
-        '<button class="fp-menor" id="fp-atras" type="button">' + (n ? 'Volver al paso anterior' : 'Volver') + '</button>' +
+        '<button class="fp-boton" id="fp-listo" type="button">Listo, ya la agregué</button>' +
+        '<button class="fp-menor" id="fp-atras" type="button">Volver</button>' +
       '</div>'
     );
-    al('fp-sig', function () { guiaIOS(n + 1); });
     al('fp-listo', saltarInstalacion);
-    al('fp-atras', function () { if (n) guiaIOS(n - 1); else pantallaIOS(); });
+    al('fp-atras', pantallaIOS);
   }
 
 
