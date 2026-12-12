@@ -174,7 +174,7 @@
       cabecera(titulo, bajada, DESDE_IG ? 'Club Family Pet&rsquo;s' : 'Family Pet&rsquo;s') +
       '<div class="fp-abajo">' +
         '<button class="fp-boton" id="fp-instalar" type="button">Instalar mi tarjeta</button>' +
-        '<p class="fp-nota">Te mostramos los 4 pasos en una sola lista. Toma menos de un minuto.</p>' +
+        '<p class="fp-nota">Te mostramos los 5 pasos en una sola lista. Toma menos de un minuto.</p>' +
         '<button class="fp-menor" id="fp-saltar" type="button">Ya la agregué</button>' +
       '</div>'
     );
@@ -186,12 +186,13 @@
   function guiaIOS() {
     pintar(
       '<div class="fp-logo fp-entra"><span>FAMILY</span><span>PET&rsquo;S</span></div>' +
-      '<p class="fp-eyebrow fp-entra-2">Son 4 pasos. Léelos antes de empezar</p>' +
+      '<p class="fp-eyebrow fp-entra-2">Son 5 pasos. Léelos antes de empezar</p>' +
       '<ul class="fp-pasos fp-entra-3">' +
         paso(IC.menu, 'Paso 1', 'Toca el ícono <b>&#8801;</b> de la barra de abajo de Safari. Si ves los tres puntos &#8943;, toca esos.') +
         paso(IC.compartir, 'Paso 2', 'Elige <b>Compartir</b>.') +
-        paso(IC.agregar, 'Paso 3', 'Baja y elige <b>Agregar a inicio</b>. Luego toca <b>Agregar</b>, arriba a la derecha.') +
-        paso(IC.abrir, 'Paso 4', 'Cierra Safari y abre la tarjeta desde su <b>ícono</b> en la pantalla de inicio. Dentro de Safari no funciona.', true) +
+        paso(IC.menu, 'Paso 3', 'Toca <b>Ver más</b>. Es la última opción de la lista.') +
+        paso(IC.agregar, 'Paso 4', 'Ahora sí aparece <b>Agregar a inicio</b>. Tócalo y luego toca <b>Agregar</b>, arriba a la derecha.') +
+        paso(IC.abrir, 'Paso 5', 'Cierra Safari y abre la tarjeta desde su <b>ícono</b> en la pantalla de inicio. Dentro de Safari no funciona.', true) +
       '</ul>' +
       '<div class="fp-abajo">' +
         '<button class="fp-boton" id="fp-listo" type="button">Listo, ya la agregué</button>' +
