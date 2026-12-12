@@ -200,8 +200,20 @@
         '<button class="fp-menor" id="fp-atras" type="button">Volver</button>' +
       '</div>'
     );
-    al('fp-listo', saltarInstalacion);
+    al('fp-listo', iosRevisaInicio);
     al('fp-atras', pantallaIOS);
+  }
+
+  // Tras "Listo": no se sigue en Safari; se manda a abrir la tarjeta desde el ícono.
+  function iosRevisaInicio() {
+    pintar(
+      cabecera('Revisa tu pantalla de inicio',
+        'Cierra Safari y abre la tarjeta desde su <b>ícono</b> de Family Pet&rsquo;S. Ahí termina tu inscripción y se activa tu descuento. Dentro de Safari no funciona.') +
+      '<div class="fp-abajo">' +
+        '<button class="fp-menor" id="fp-atras" type="button">Aún no la agrego</button>' +
+      '</div>'
+    );
+    al('fp-atras', guiaIOS);
   }
 
 
