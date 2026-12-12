@@ -54,19 +54,12 @@
   })();
   var DESDE_IG = ORIGEN === 'ig';
 
+  // iOS ignora los manifest generados en memoria (blob): usamos un archivo real con ?o=ig en su start_url.
   (function manifestConOrigen() {
-    if (!ORIGEN || !window.Blob || !window.URL) return;
+    if (ORIGEN !== 'ig') return;
     try {
       var l = document.querySelector('link[rel="manifest"]');
-      if (!l) return;
-      var base = new URL('./', location.href).href;
-      fetch(l.href).then(function (r) { return r.json(); }).then(function (m) {
-        m.start_url = base + '?o=' + ORIGEN;
-        m.scope = base;
-        m.id = new URL(m.id || './', base).href;
-        if (m.icons) m.icons.forEach(function (i) { i.src = new URL(i.src, base).href; });
-        l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
-      }).catch(function () {});
+      if (l) l.href = new URL('./manifest-ig.webmanifest', location.href).href;
     } catch (e) {}
   })();
 

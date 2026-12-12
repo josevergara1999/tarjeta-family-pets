@@ -1,0 +1,15 @@
+{
+  "id": "/?app=cliente",
+  "name": "Tarjeta Family Pet's",
+  "short_name": "Family Pet's",
+  "start_url": "./?o=ig",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#cfd6f2",
+  "theme_color": "#00008b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
