@@ -468,7 +468,6 @@ input[type="date"]{color-scheme:light}
     </div>
   </div>
   <div data-fp-hint="1" data-nw-fade="1" style="font-size:11px;font-weight:300;color:#6a6fa8;margin-top:14px;letter-spacing:.5px;animation:hm-fadeUp .6s .3s both">{{ flipHint }}</div>
-  <sc-if value="{{ nwBtnOn }}" hint-placeholder-val="{{ false }}"><div data-fp-nfcbtn="1" data-nw-fade="1" style="flex:none;margin-top:12px;display:flex;gap:8px;justify-content:center;position:relative;z-index:5"><button type="button" onClick="{{ nwTap }}" aria-label="Sumar mi sello con la tarjeta NFC del local" style="flex:none;height:42px;white-space:nowrap;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid rgba(0,0,139,.25);background:rgba(0,0,139,.08);color:#00008b;font:600 13px/1 Outfit,sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:9px;cursor:pointer;position:relative;z-index:5;touch-action:manipulation;animation:hm-fadeUp .5s .35s both"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="11.5" height="12" rx="2.4"/><path d="M17 9.2a4.6 4.6 0 010 5.6"/><path d="M19.8 7a8 8 0 010 10"/></svg>Sello con NFC</button><sc-if value="{{ nwDescOn }}" hint-placeholder-val="{{ false }}"><button type="button" data-fp-descbtn="1" onClick="{{ nwDescTap }}" aria-label="Usar mi descuento de bienvenida con la tarjeta NFC del local" style="flex:none;height:42px;white-space:nowrap;padding:0 16px;border-radius:999px;border:1.5px solid #00008b;background:#00008b;color:#f4f4ff;font:600 13px/1 Outfit,sans-serif;letter-spacing:.02em;cursor:pointer;touch-action:manipulation">Usar descuento</button></sc-if></div></sc-if>
   <div data-nw-fade="1" style="margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:4px">
     <sc-if value="{{ demoScanOn }}" hint-placeholder-val="{{ false }}">
       <button onClick="{{ simulateScan }}" style="padding:12px 30px;border-radius:999px;border:1px solid rgba(36,112,208,.8);background:transparent;color:#00008b;font-family:Outfit,sans-serif;font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;cursor:pointer;animation:hm-fadeUp .4s both">Simular escáner</button>
@@ -903,7 +902,15 @@ class Component extends DCLogic {
     };
     return '<svg width="' + (sz || 26) + '" height="' + (sz || 26) + '" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true">' + P[k] + '</svg>';
   }
+  // El NFC ya no suma sellos ni descuentos: solo identifica. Al terminar la entrada se abre el QR y el
+  // código de 6 dígitos para que el cajero escanee y registre la compra con su monto.
   nfcSheet() {
+    const n = this._nfc; if (!n) return;
+    this.nfcEnd();
+    const c = window.FP && window.FP.cred();
+    this.setState({ qr: true, flipped: true, qrZoom: false, code: c ? this.fmtCode(c.codigo6) : this.state.code, th: { x: 0, y: 0, on: false } });
+  }
+  nfcSheetViejo() {
     const n = this._nfc, root = this.confRef.current && this.confRef.current.parentElement;
     if (!n) return;
     if (!root) { this.nfcEnd(); return; }
@@ -1763,10 +1770,6 @@ class Component extends DCLogic {
       holderCaps: (holder || 'Miembro').toUpperCase(),
       flipHint: s.qr ? 'Muestra el código o toca la tarjeta para ampliar el QR' : s.flipped ? 'Toca para ver el frente' : 'Toca la tarjeta para ver tus estampillas',
       // Botón «Sello con NFC»: solo si el teléfono puede leer NFC desde la web (o en demo) y ya hay tarjeta.
-      nwBtnOn: s.phase === 'home' && !s.qr && this.nwCan() && this.nwCard(),
-      nwTap: () => this.nwStart(),
-      nwDescOn: !!s.welcome,
-      nwDescTap: () => this.nwStart(true),
       demoOn: false,   // demo: abre la app con ?demo=1 para ver 'Reiniciar demo'; ?demo=0 lo oculta
       addStamp: () => this.addStamp(),
       stampBtnStyle: {
