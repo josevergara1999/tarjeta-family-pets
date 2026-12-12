@@ -297,6 +297,7 @@
       '<div class="fpp-av"' + (av ? ' style="background-color:#e4e4fa;background-size:contain;background-position:center bottom"' : '') + '><span></span></div>' +
       '<div class="fpp-nm"><span class="sk" style="display:inline-block;width:150px;height:24px"></span></div>' +
       '<div class="fpp-ms"></div>' +
+      '<div id="fpp-ver"></div>' +
       '<div class="fpp-l">Nombre</div><input class="fpp-in" id="fpp-nom" readonly value="">' +
       '<div class="fpp-l" style="margin-top:14px">Correo electrónico</div><input class="fpp-in" id="fpp-mail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@correo.com">' +
       '<div class="fpp-m" id="fpp-msg"></div>' +
@@ -312,7 +313,11 @@
       '<div class="fpp-h3">Personaliza tu tarjeta digital</div>' +
       '<div class="sub" style="margin:0">Aquí podrás reemplazar la mascota de la tarjeta por la tuya. A continuación te dejamos cómo hacerlo de la mejor forma.</div>' +
       '<div class="fpp-car" id="fpp-car"></div><div class="fpp-dots" id="fpp-dots"></div>' +
-      '<button type="button" class="fpp-b" id="fpp-foto">Elegir foto de mi mascota</button>';
+      '<button type="button" class="fpp-b" id="fpp-foto">Elegir foto de mi mascota</button>' +
+      '<div class="fpp-h3">Mis datos</div>' +
+      '<div class="sub" style="margin:0">Tus datos se usan solo para tu tarjeta, tus beneficios y tus avisos. <a href="privacidad.html" style="color:#00008b">Ver política de privacidad</a>.</div>' +
+      '<button type="button" class="fpp-b" id="fpp-av" style="background:#fff;color:#00008b;border:1px solid #00008b">Apagar avisos en este celular</button><div class="fpp-m" id="fpp-avm"></div>' +
+      '<button type="button" class="fpp-b" id="fpp-del" style="background:#fff;color:#c9485b;border:1px solid #c9485b">Borrar mi cuenta</button><div class="fpp-m" id="fpp-delm"></div>';
     if (av) { var a = b.querySelector('.fpp-av'); a.style.backgroundImage = 'url(' + av + ')'; }
     var car = b.querySelector('#fpp-car'), dots = b.querySelector('#fpp-dots');
     PASOS.forEach(function (p, i) {
@@ -336,11 +341,49 @@
       window.FP.perfilCorreo(v).then(function (r) {
         orig = r.email || v; mail.value = orig; msg.style.color = '#2f8f6b'; msg.textContent = 'Correo actualizado.';
         try { var k = Object.keys(localStorage).filter(function (x) { return /^fp_state|^family_pets_state|state/i.test(x) && x.indexOf('fp_card') < 0; }); k.forEach(function (x) { try { var o = JSON.parse(localStorage.getItem(x)); if (o && o.done && 'email' in o) { o.email = orig; localStorage.setItem(x, JSON.stringify(o)); } } catch (e) {} }); } catch (e) {}
-      }).catch(function (e) { msg.style.color = '#c9485b'; msg.textContent = (e && e.message) || 'No se pudo guardar.'; gua.disabled = false; })
+        perf.ver(orig, false);
+      }).catch(function (e) {
+        msg.style.color = '#c9485b'; msg.textContent = (e && e.message) || 'No se pudo guardar.'; gua.disabled = false;
+        var sg = e && e.data && e.data.sugerencia;
+        if (sg) { msg.textContent = '¿Quisiste decir ' + sg + '? Toca aquí para usarlo.'; msg.style.cursor = 'pointer'; msg.onclick = function () { mail.value = sg; gua.disabled = false; msg.textContent = ''; msg.style.cursor = ''; msg.onclick = null; }; }
+      })
         .then(function () { gua.textContent = 'Guardar correo'; if (mail.value.trim().toLowerCase() === orig) gua.disabled = true; });
     };
     b.querySelector('#fpp-inv').onclick = function () {
       if (window.FPEntrar) window.FPEntrar.invitar(b.querySelector('#fpp-inv'), b.querySelector('#fpp-invm'));
+    };
+    // Cartel de verificación del correo (sorteo mensual) y datos personales.
+    var verBox = b.querySelector('#fpp-ver');
+    perf.ver = function (email, verificado, sorteo) {
+      var base = 'border-radius:14px;padding:14px;margin:0 0 16px;font-size:14px;line-height:1.4;';
+      if (verificado && sorteo) { verBox.innerHTML = '<div style="' + base + 'background:#e8f6ef;color:#1f6b4c"><b>Correo verificado.</b> Ya participas en el sorteo mensual.</div>'; return; }
+      if (verificado) {
+        verBox.innerHTML = '<div style="' + base + 'background:#eef0ff;color:#14145e"><b>Correo verificado.</b> Toca el botón para participar en el sorteo mensual de $100.000.<button type="button" id="fpp-pbtn" style="display:block;margin-top:10px;border:0;border-radius:12px;background:#00008b;color:#fff;font:600 14px Outfit,system-ui,sans-serif;padding:10px 14px">Participar en el sorteo</button><div id="fpp-pmsg" style="margin-top:6px;font-size:13px"></div></div>';
+        var pb = verBox.querySelector('#fpp-pbtn'), pm = verBox.querySelector('#fpp-pmsg');
+        pb.onclick = function () { pb.disabled = true; window.FP.perfilVerificar().then(function () { perf.ver(email, true, true); }).catch(function (e) { pb.disabled = false; pm.style.color = '#c9485b'; pm.textContent = (e && e.message) || 'No se pudo.'; }); };
+        return;
+      }
+      if (!email) { verBox.innerHTML = '<div style="' + base + 'background:#eef0ff;color:#14145e"><b>Agrega tu correo</b> y verifícalo para participar en el sorteo mensual de $100.000.</div>'; return; }
+      verBox.innerHTML = '<div style="' + base + 'background:#eef0ff;color:#14145e"><b>Verifica tu correo para participar en el sorteo mensual de $100.000.</b><div style="margin-top:6px;opacity:.75">Te enviamos un enlace a ' + email.replace(/[<>&"]/g, '') + '. Tócalo y listo.</div><button type="button" class="fpp-b" id="fpp-vbtn" style="margin-top:10px">Enviar enlace a mi correo</button><div class="fpp-m" id="fpp-vmsg"></div></div>';
+      var vb = verBox.querySelector('#fpp-vbtn'), vm = verBox.querySelector('#fpp-vmsg');
+      vb.onclick = function () {
+        vb.disabled = true; vb.textContent = 'Enviando…';
+        window.FP.perfilVerificar().then(function () { vm.style.color = '#2f8f6b'; vm.textContent = 'Listo. Revisa tu correo (y la carpeta de spam).'; vb.textContent = 'Enlace enviado'; })
+          .catch(function (e) { vm.style.color = '#c9485b'; vm.textContent = (e && e.message) || 'No se pudo enviar.'; vb.disabled = false; vb.textContent = 'Enviar enlace a mi correo'; });
+      };
+    };
+    b.querySelector('#fpp-av').onclick = function () {
+      var m = b.querySelector('#fpp-avm'); m.style.color = '#2f8f6b'; m.textContent = 'Apagando…';
+      window.FP.apagarAvisos().then(function () { try { localStorage.setItem('fp_push_no_' + window.FP.slug, String(Date.now() + 3650 * 86400000)); } catch (e) {} m.textContent = 'Listo: no recibirás avisos en este celular.'; })
+        .catch(function () { m.style.color = '#c9485b'; m.textContent = 'No se pudo apagar. Desactívalos desde los ajustes de tu celular.'; });
+    };
+    b.querySelector('#fpp-del').onclick = function () {
+      var m = b.querySelector('#fpp-delm'), btn = b.querySelector('#fpp-del');
+      if (!window.confirm('¿Borrar tu cuenta? Se eliminan tus datos, tus sellos y tus descuentos. No se puede deshacer.')) return;
+      if (!window.confirm('Última confirmación: se borrará tu tarjeta de Club Family Pet\'s para siempre.')) return;
+      btn.disabled = true; m.style.color = '#6a6fa8'; m.textContent = 'Borrando…';
+      window.FP.borrarCuenta().then(function () { try { window.FP.apagarAvisos(); } catch (e) {} location.replace(location.pathname); })
+        .catch(function (e) { btn.disabled = false; m.style.color = '#c9485b'; m.textContent = (e && e.message) || 'No se pudo borrar. Intenta de nuevo.'; });
     };
     b.querySelector('#fpp-foto').onclick = function () {
       if (window.fpElegirFoto) window.fpElegirFoto();
@@ -378,6 +421,7 @@
       if (d.desde) { try { partes.push('Miembro desde ' + new Intl.DateTimeFormat('es-CL', { timeZone: TZ, month: 'long', year: 'numeric' }).format(new Date(d.desde))); } catch (e) {} }
       ms.textContent = partes.join(' · ');
       mail.value = d.email || ''; perf.orig((d.email || '').toLowerCase());
+      perf.ver((d.email || '').toLowerCase(), !!d.verificado, !!d.sorteo);
     }).catch(function (e) { nm.textContent = ''; ms.style.color = '#c9485b'; ms.textContent = (e && e.message) || 'No se pudo cargar tu perfil.'; });
   }
   function perfilAbrir() {

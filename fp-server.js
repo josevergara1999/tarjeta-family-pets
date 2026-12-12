@@ -62,6 +62,24 @@
   }
   function perfil() { return conCred('/perfil'); }
   function perfilCorreo(email) { return conCred('/perfil/correo', { email: email }); }
+  function revisarCorreo(email) { return api('/correo/revisar', { email: email }); }
+  function perfilVerificar() { return conCred('/perfil/verificar'); }
+  function verificarCorreo(token) { return api('/verificar', { token: token }); }
+  // Borra la cuenta en el servidor y deja este celular sin tarjeta.
+  function borrarCuenta() {
+    return conCred('/borrar').then(function (r) {
+      try { localStorage.removeItem(CRED); Object.keys(localStorage).forEach(function (k) { if (/^familypets_|^fp_/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+      return r;
+    });
+  }
+  // Apaga los avisos en este celular: baja la suscripción en el servidor y en el navegador.
+  function apagarAvisos() {
+    var c = cred(); if (!c || !('serviceWorker' in navigator)) return Promise.resolve();
+    return Promise.race([navigator.serviceWorker.ready, new Promise(function (ok) { setTimeout(function () { ok(null); }, 4000); })]).then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; }).then(function (sub) {
+      if (!sub) return;
+      return api('/push/baja', { codigo: c.codigo, clave: c.clave, endpoint: sub.endpoint }).catch(function () {}).then(function () { return sub.unsubscribe(); });
+    });
+  }
   function historial() { return conCred('/historial'); }
   function invitar() { return conCred('/invitar'); }
   // Cancela el código de 6 dígitos y guarda el nuevo; el siguiente deslizamiento muestra ese.
@@ -101,5 +119,20 @@
     return cv;
   }
 
-  window.FP = { slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, perfil: perfil, perfilCorreo: perfilCorreo, historial: historial, invitar: invitar, rotarCodigo: rotarCodigo, entrar: entrar, recuperar: recuperar, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
+  // Enlace del correo de verificación: /?verif=<token>. Se canjea solo y se avisa con un cartel.
+  try {
+    var vt = q.get('verif');
+    if (vt && /^[a-f0-9]{48}$/.test(vt)) {
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      var avisar = function (txt, bien) {
+        var d = document.createElement('div');
+        d.setAttribute('style', 'position:fixed;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:99999;max-width:420px;margin:0 auto;border-radius:16px;padding:14px 16px;font:500 14px/1.4 Outfit,system-ui,sans-serif;color:#fff;box-shadow:0 10px 30px rgba(0,0,60,.3);background:' + (bien ? '#1f8f5f' : '#c9485b'));
+        d.textContent = txt; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 7000);
+      };
+      var go = function () { verificarCorreo(vt).then(function () { avisar('¡Correo verificado! Ya participas en el sorteo mensual.', true); }, function (e) { avisar((e && e.message) || 'No se pudo verificar el correo.', false); }); };
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+    }
+  } catch (e) {}
+
+  window.FP = { revisarCorreo: revisarCorreo, perfilVerificar: perfilVerificar, verificarCorreo: verificarCorreo, borrarCuenta: borrarCuenta, apagarAvisos: apagarAvisos, slug: slug, cred: cred, api: api, registrar: registrar, estado: estado, elegir: elegir, perfil: perfil, perfilCorreo: perfilCorreo, historial: historial, invitar: invitar, rotarCodigo: rotarCodigo, entrar: entrar, recuperar: recuperar, qrText: qrText, qrCanvas: qrCanvas, ventana: ventana };
 })();

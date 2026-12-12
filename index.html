@@ -1158,7 +1158,7 @@ class Component extends DCLogic {
     if (this._mv) { window.removeEventListener('pointermove', this._mv); window.removeEventListener('pointerup', this._up); window.removeEventListener('pointercancel', this._up); this._mv = null; }
   }
   startCardDrag(i, e) {
-    if (this.state.phase !== 'select' || this.state.docking || this.state.dockAnim) return;
+    if (this.state.phase !== 'select' || this.state.docking || this.state.dockAnim || this._revisando) return;
     e.preventDefault();
     this._drag = { i, x0: e.clientX, y0: e.clientY, mode: null };
     this._mv = ev => this.dragMove(ev); this._up = () => this.dragEnd();
@@ -1211,6 +1211,26 @@ class Component extends DCLogic {
     this.setState({ sel: ns, dx: 0, dy: 0, dragging: false, mode: null, pressed: false });
   }
   dock() {
+    // Antes de la animación se revisa el correo (formato, dominio real, errores de tipeo). Sin tarjeta creada todavía.
+    if (!window.FP.cred() && new URLSearchParams(location.search).get('demo') !== '1' && !this._correoOk) {
+      if (this._revisando) return;
+      this._revisando = true;
+      const mail = this.state.email.trim();
+      window.FP.revisarCorreo(mail).then(r => {
+        this._revisando = false;
+        if (r && r.sugerencia && window.confirm('¿Quisiste decir ' + r.sugerencia + '?\n\nAceptar: usar ese correo. Cancelar: dejar el que escribiste.')) { this.setState({ email: r.sugerencia }); this._volver(); return; }
+        if (r && r.ok === false) { alert(r.error || 'Ese correo no parece válido.'); this._volver(); return; }
+        this._correoOk = true; this.dock(); this._correoOk = false;
+      }).catch(() => { this._revisando = false; this._correoOk = true; this.dock(); this._correoOk = false; });
+      return;
+    }
+    this.dock2();
+  }
+  _volver() {
+    this.setState({ dockAnim: 'back', dragging: false, pressed: false, dx: 0, dy: 0, mode: null });
+    setTimeout(() => this.setState({ dockCopy: null, dockAnim: null }), 500);
+  }
+  dock2() {
     this.setState({ docking: true, dragging: false, mode: 'pull', pressed: false });
     requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ dockAnim: 'in' })));
     // Mientras corre la animación se crea la tarjeta de verdad en el servidor.
