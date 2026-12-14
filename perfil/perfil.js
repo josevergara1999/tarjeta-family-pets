@@ -354,9 +354,15 @@
     };
     // Cartel de verificación del correo (sorteo mensual) y datos personales.
     var verBox = b.querySelector('#fpp-ver');
-    perf.ver = function (email, verificado, sorteo) {
+    perf.ver = function (email, verificado, sorteo, entradas) {
       var base = 'border-radius:14px;padding:14px;margin:0 0 16px;font-size:14px;line-height:1.4;';
-      if (verificado && sorteo) { verBox.innerHTML = '<div style="' + base + 'background:#e8f6ef;color:#1f6b4c"><b>Correo verificado.</b> Ya participas en el sorteo mensual.</div>'; return; }
+      if (verificado && sorteo) {
+        var n = Number(entradas) || 1;
+        verBox.innerHTML = '<div style="' + base + 'background:#e8f6ef;color:#1f6b4c"><b>Correo verificado.</b> Ya participas en el sorteo mensual.' +
+          '<div style="margin-top:10px;display:flex;align-items:center;gap:12px"><div style="font:700 32px Outfit,system-ui,sans-serif;line-height:1">' + n + '</div>' +
+          '<div style="font-size:13px"><b>' + (n === 1 ? 'entrada' : 'entradas') + ' este mes</b><br>Cada premio que canjeas suma una entrada más.</div></div></div>';
+        return;
+      }
       if (verificado) {
         verBox.innerHTML = '<div style="' + base + 'background:#eef0ff;color:#14145e"><b>Correo verificado.</b> Toca el botón para participar en el sorteo mensual de $100.000.<button type="button" id="fpp-pbtn" style="display:block;margin-top:10px;border:0;border-radius:12px;background:#00008b;color:#fff;font:600 14px Outfit,system-ui,sans-serif;padding:10px 14px">Participar en el sorteo</button><div id="fpp-pmsg" style="margin-top:6px;font-size:13px"></div></div>';
         var pb = verBox.querySelector('#fpp-pbtn'), pm = verBox.querySelector('#fpp-pmsg');
@@ -421,7 +427,7 @@
       if (d.desde) { try { partes.push('Miembro desde ' + new Intl.DateTimeFormat('es-CL', { timeZone: TZ, month: 'long', year: 'numeric' }).format(new Date(d.desde))); } catch (e) {} }
       ms.textContent = partes.join(' · ');
       mail.value = d.email || ''; perf.orig((d.email || '').toLowerCase());
-      perf.ver((d.email || '').toLowerCase(), !!d.verificado, !!d.sorteo);
+      perf.ver((d.email || '').toLowerCase(), !!d.verificado, !!d.sorteo, d.entradas);
     }).catch(function (e) { nm.textContent = ''; ms.style.color = '#c9485b'; ms.textContent = (e && e.message) || 'No se pudo cargar tu perfil.'; });
   }
   function perfilAbrir() {
