@@ -357,10 +357,10 @@
     perf.ver = function (email, verificado, sorteo, entradas) {
       var base = 'border-radius:14px;padding:14px;margin:0 0 16px;font-size:14px;line-height:1.4;';
       if (verificado && sorteo) {
-        var n = Number(entradas) || 1;
+        var n = Number(entradas) || 0;
         verBox.innerHTML = '<div style="' + base + 'background:#e8f6ef;color:#1f6b4c"><b>Correo verificado.</b> Ya participas en el sorteo mensual.' +
           '<div style="margin-top:10px;display:flex;align-items:center;gap:12px"><div style="font:700 32px Outfit,system-ui,sans-serif;line-height:1">' + n + '</div>' +
-          '<div style="font-size:13px"><b>' + (n === 1 ? 'entrada' : 'entradas') + ' este mes</b><br>Cada premio que canjeas suma una entrada más.</div></div></div>';
+          '<div style="font-size:13px"><b>' + (n === 1 ? 'entrada' : 'entradas') + ' este mes</b><br>Cada sello que ganes en el mes es una entrada.</div></div></div>';
         return;
       }
       if (verificado) {
