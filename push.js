@@ -20,6 +20,9 @@
         if (!k.clave) throw new Error('sin clave');
         return navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
           return reg.pushManager.getSubscription().then(function (s) {
+            // Suscripción hecha con otra llave del servidor: se reemplaza, o los avisos no llegarían.
+            var antes = s && s.options && s.options.applicationServerKey;
+            if (antes && new Uint8Array(antes).join() !== b64(k.clave).join()) return s.unsubscribe().then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.clave) }); });
             return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.clave) });
           });
         });

@@ -1,6 +1,6 @@
 /* Conexión de la tarjeta con el servidor de fidelización (multiempresa: el programa sale de ?p=<slug>). */
 (function () {
-  var API = 'https://cvytwyvaxccbcpfqezlr.supabase.co/functions/v1/fp';
+  var API = 'https://agzdruiewktwyfmaerba.supabase.co/functions/v1/fp';
   var q = new URLSearchParams(location.search);
   var slug = 'family-pets';
   try { localStorage.setItem('fp_slug', slug); } catch (e) {}
